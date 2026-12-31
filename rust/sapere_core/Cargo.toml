@@ -31,7 +31,7 @@ pulldown-cmark = { version = "0.13", default-features = false, features = ["html
 roxmltree = "0.21"
 rten = { version = "0.28", default-features = false, features = ["mmap", "onnx_format", "random"] }
 rten-tensor = "0.28"
-safetensors = "0.7"
+safetensors = "0.8"
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 unicode-normalization = "0.1.24"
 xn = "0.2.16"
