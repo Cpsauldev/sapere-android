@@ -1,0 +1,234 @@
+name: Release
+
+# Publishes the version in sapere-android/app/build.gradle.kts, unless it's already released.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - sapere-android/app/build.gradle.kts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Apart from the signing, so that no build tool can reach the key
+  build:
+    name: Build
+    if: ${{ github.repository == 'Cpsauldev/sapere-android' && github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      number: ${{ steps.version.outputs.number }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check whether this version is new
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          name="$(sed -nE 's/^ *versionName = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' sapere-android/app/build.gradle.kts)"
+          number="$(sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p' sapere-android/app/build.gradle.kts)"
+          test -n "$name" && test -n "$number"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          released="$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.draft | not) | .tag_name')"
+          if grep -qxF "v$name" <<< "$released"; then
+            echo "::notice::v$name is already released."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the Android target for Rust, and the NDK
+        if: ${{ steps.version.outputs.new == 'true' }}
+        run: |
+          rustup target add aarch64-linux-android
+          ndk="$(sed -nE 's/^ *ndkVersion = "([0-9.]+)"$/\1/p' sapere-android/app/build.gradle.kts)"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+
+      - name: Setup Java
+        if: ${{ steps.version.outputs.new == 'true' }}
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build
+        if: ${{ steps.version.outputs.new == 'true' }}
+        working-directory: sapere-android
+        env:
+          # Where the crashes are sent, if the person turns it on. It isn't secret, because every APK has it. It's here
+          # and not in the app so that whoever builds it on their own doesn't send theirs to this project.
+          SENTRY_DSN: https://cfe08e84dda9d62aa9bf9477dd7b6bad@o4512613765414912.ingest.de.sentry.io/4512684443697232
+        run: |
+          set -euo pipefail
+          # Without the mapping of each one, Sentry can't show the names of the code
+          keep() {
+            mkdir -p "$GITHUB_WORKSPACE/symbols/$1"
+            cp app/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/symbols/$1/"
+            sed -nE 's/.* SENTRY_MAPPING = "([0-9a-f-]+)";$/\1/p' \
+              app/build/generated/source/buildConfig/release/com/cpsauldev/sapere/BuildConfig.java > "$GITHUB_WORKSPACE/symbols/$1/uuid.txt"
+            test -s "$GITHUB_WORKSPACE/symbols/$1/uuid.txt"
+          }
+          ./gradlew :app:assembleRelease
+          keep github
+          # The one for Google Play is another version, without tips
+          ./gradlew :app:bundleRelease -Pplay
+          keep play
+          cp ../rust/target/aarch64-linux-android/release/libsapere_android.so "$GITHUB_WORKSPACE/symbols/"
+
+      - name: Check that the version for Google Play has no tips
+        if: ${{ steps.version.outputs.new == 'true' }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/bundle"
+          unzip -q sapere-android/app/build/outputs/bundle/release/app-release.aab 'base/dex/*' -d "$RUNNER_TEMP/bundle"
+          # Google doesn't allow asking for money outside its own payments
+          if grep -raq 'ko-fi\.com' "$RUNNER_TEMP/bundle"; then
+            echo "::error::The version for Google Play has the link to Ko-fi"
+            exit 1
+          fi
+
+      - name: Upload the symbols
+        if: ${{ steps.version.outputs.new == 'true' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: symbols
+          path: symbols
+          if-no-files-found: error
+
+      - name: Upload what has to be signed
+        if: ${{ steps.version.outputs.new == 'true' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unsigned
+          path: |
+            sapere-android/app/build/outputs/apk/release/app-release.apk
+            sapere-android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Sign and publish
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' && needs.build.outputs.new == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      # Lets this job log in to Infisical without any stored password
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.name }}
+      NUMBER: ${{ needs.build.outputs.number }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download what has to be signed
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: unsigned
+          path: unsigned
+
+      # The identity can only read the key from the main branch
+      - name: Read the signing key from Infisical
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+        with:
+          method: oidc
+          identity-id: 1a77a80a-6ba8-479d-ab67-74c08fe21d11
+          domain: https://eu.infisical.com
+          project-slug: sapere-cp9g
+          env-slug: prod
+
+      - name: Sign and verify
+        env:
+          # The certificate of every release. With any other, updates would not install.
+          CERTIFICATE: d92167769a5dc22f9d9cf223e45d16c6315a7fc4f41e7f6258c3e683bd9750ba
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$SAPERE_KEYSTORE_BASE64"
+          keys="$(mktemp -d "$RUNNER_TEMP/keys.XXXXXX")"
+          trap 'rm -rf "$keys"' EXIT
+          printf %s "$SAPERE_KEYSTORE_BASE64" | base64 -d > "$keys/android.keystore"
+
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -name '[0-9]*' | sort -V | tail -1)"
+          apk="Sapere-$VERSION.apk"
+          "$tools/zipalign" -f -P 16 4 unsigned/apk/release/app-release.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$keys/android.keystore" --ks-key-alias "$SAPERE_KEY_ALIAS" \
+            --ks-pass env:SAPERE_KEYSTORE_PASSWORD --key-pass env:SAPERE_KEY_PASSWORD \
+            --v4-signing-enabled false --out "$apk" "$RUNNER_TEMP/aligned.apk"
+
+          signature="$("$tools/apksigner" verify --print-certs "$apk")"
+          echo "$signature"
+          grep -q "SHA-256 digest: $CERTIFICATE" <<< "$signature"
+          badging="$("$tools/aapt2" dump badging "$apk")"
+          grep -q "^package: name='com.cpsauldev.sapere' versionCode='$NUMBER' versionName='$VERSION'" <<< "$badging"
+
+          # The file that Google Play takes. It arrives with the signature of the test key.
+          bundle="Sapere-$VERSION.aab"
+          cp unsigned/bundle/release/app-release.aab "$bundle"
+          zip -q -d "$bundle" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+          jarsigner -keystore "$keys/android.keystore" -storepass:env SAPERE_KEYSTORE_PASSWORD \
+            -keypass:env SAPERE_KEY_PASSWORD "$bundle" "$SAPERE_KEY_ALIAS" > /dev/null
+          jarsigner -verify "$bundle" | grep -q "jar verified"
+          fingerprint="$(keytool -printcert -jarfile "$bundle" | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          grep -q "$CERTIFICATE" <<< "$fingerprint"
+
+      - name: Keep the file for Google Play
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: google-play
+          path: Sapere-*.aab
+          if-no-files-found: error
+
+      - name: Publish to GitHub Releases
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" "Sapere-$VERSION.apk" --target "$GITHUB_SHA" \
+            --title "Sapere $VERSION" --notes-file "metadata/en-US/changelogs/$NUMBER.txt"
+
+      # After publishing, because a problem in Sentry must not stop a release
+      - name: Download the symbols
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: symbols
+          path: symbols
+
+      # SENTRY_AUTH_TOKEN comes from Infisical, with the signing key
+      - name: Send the symbols to Sentry
+        continue-on-error: true
+        env:
+          SENTRY_ORG: cpsauldev
+          SENTRY_PROJECT: sapere
+        run: |
+          set -euo pipefail
+          test -n "${SENTRY_AUTH_TOKEN:-}"
+          cli="$(mktemp -d "$RUNNER_TEMP/sentry-cli.XXXXXX")"
+          curl --proto '=https' -fsSL --retry 5 -o "$cli/cli.tgz" \
+            https://registry.npmjs.org/@sentry/cli-linux-x64/-/cli-linux-x64-3.8.4.tgz
+          echo "f5e6709a130b0933b82cfef0dd4728c94f957b6be1ed5374ae3cceb854d11d4c  $cli/cli.tgz" | sha256sum -c -
+          tar -xzf "$cli/cli.tgz" -C "$cli"
+          for version in github play; do
+            "$cli/package/bin/sentry-cli" proguard upload --require-one \
+              --uuid "$(cat "symbols/$version/uuid.txt")" "symbols/$version/mapping.txt"
+          done
+          "$cli/package/bin/sentry-cli" debug-files upload symbols/libsapere_android.so

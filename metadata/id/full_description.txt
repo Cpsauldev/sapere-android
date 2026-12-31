@@ -1,0 +1,31 @@
+Sapere adalah aplikasi untuk menulis dengan tangan dan membaca buku, untuk ponsel, tablet, dan pembaca tinta elektronik.
+
+Menulis
+• Halaman dibalik ke samping seperti buku, dan tampil dua sekaligus dalam posisi mendatar.
+• Pulpen tinta, bolpoin, pensil, stabilo, dan bentuk.
+• Tulis di atas PDF dan foto.
+• Kertas bergaris dan kotak-kotak, perencana, dan jurnal titik, juga yang gelap.
+• Catatan audio yang direkam sambil menulis.
+• Daftar isi di setiap buku catatan.
+
+Membaca
+• Membuka EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX, dan format lain tanpa perlindungan salinan.
+• Sorotan, penanda, dan catatan, diketik atau ditulis tangan.
+• Kamus yang berfungsi tanpa koneksi.
+• Dengarkan buku EPUB dengan suara AI yang bekerja di perangkat. Tidak tersedia di tinta elektronik.
+
+Asisten membaca (opsional)
+• Menjelaskan, menerjemahkan, atau meringkas apa yang kamu lingkari, dan mengubah tulisan tangan menjadi teks. Memakai akun ChatGPT atau kunci API Gemini milikmu, dan mengirim bagian yang dilingkari ke OpenAI atau ke Google.
+
+Mengatur
+• Folder, dan sampul buku catatan dengan pola, warna, atau foto.
+• Tempat sampah yang menyimpan yang terhapus selama 30 hari.
+• Buku catatan yang dilindungi kata sandi dan dienkripsi di perangkat.
+• Cadangan otomatis di tempat pilihanmu.
+• Sinkronisasi opsional dengan server Nextcloud atau akun Drime milikmu, dienkripsi sebelum keluar dari perangkat.
+
+Tanpa iklan dan pelacak. Laporan kerusakan hanya dikirim jika kamu menyetujuinya.
+
+Ini perangkat lunak bebas (GPL-3.0) yang berawal dari Saber karya Adil Hanney, dengan format catatan yang sama. Kodenya: github.com/Cpsauldev/sapere-android
+
+Dukungan untuk pembaca tinta elektronik masih eksperimental.

@@ -1,0 +1,31 @@
+Sapere is an app for writing by hand and reading books, for phones, tablets and electronic ink readers.
+
+Writing
+• Pages turn sideways, like in a book, or two at a time on a wide screen.
+• Fountain pen, ballpoint pen, pencil, highlighter and shapes.
+• Write over your PDFs and photos.
+• Lined and squared papers, planners and dot journal, also dark.
+• Audio notes, recorded while you write.
+• An index for each notebook.
+
+Reading
+• Opens EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX and other formats, without copy protection.
+• Highlights, bookmarks and notes, typed or handwritten.
+• Dictionaries that work without a connection.
+• Listen to your EPUB books with AI voices that work on the device. Not on electronic ink.
+
+Reading assistant (optional)
+• Explains, translates or summarizes what you circle, and converts handwriting to text. It uses your own ChatGPT account or Gemini API key, and sends what you circle to OpenAI or to Google.
+
+Organizing
+• Folders, and notebook covers with patterns, colors or a photo.
+• A trash that keeps what you delete for 30 days.
+• Notebooks protected with a password and encrypted on the device.
+• Automatic backup to the place you choose.
+• Optional sync with your Nextcloud server or your Drime account, encrypted before it leaves the device.
+
+Without ads or trackers. Crash reports are only sent if you accept them.
+
+It's free software (GPL-3.0), and comes from Saber, by Adil Hanney. It opens and saves notes in the same format. Its code is at github.com/Cpsauldev/sapere-android
+
+Support for electronic ink readers is experimental.

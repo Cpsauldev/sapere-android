@@ -1,0 +1,31 @@
+Sapere es una app para escribir a mano y leer libros, para móviles, tablets y lectores de tinta electrónica.
+
+Escribir
+• Las páginas se pasan de lado, como en un libro, y en apaisado se ven dos juntas.
+• Pluma, bolígrafo, lápiz, subrayador y formas.
+• Escribe encima de tus PDF y tus fotos.
+• Papel con líneas o cuadrículas, planificadores y diario por puntos, también oscuro.
+• Notas de audio, grabadas mientras escribes.
+• Un índice en cada cuaderno.
+
+Leer
+• Abre EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX y otros formatos, sin protección anticopia.
+• Subrayados, marcadores y notas, con teclado o a mano.
+• Diccionarios que funcionan sin conexión.
+• Escucha tus libros EPUB con voces de IA que funcionan en el dispositivo. No en tinta electrónica.
+
+Asistente de lectura (opcional)
+• Explica, traduce o resume lo que rodeas, y convierte la escritura a mano en texto. Usa tu cuenta de ChatGPT o tu clave de API de Gemini, y envía lo que rodeas a OpenAI o a Google.
+
+Organizar
+• Carpetas, y portadas de cuaderno con dibujos, colores o una foto.
+• Una papelera que guarda lo borrado durante 30 días.
+• Cuadernos protegidos con contraseña y cifrados en el dispositivo.
+• Copia automática en el sitio que elijas.
+• Sincronización opcional con tu servidor de Nextcloud o tu cuenta de Drime, cifrada antes de salir del dispositivo.
+
+Sin anuncios ni rastreadores. Los informes de fallos solo se envían si los aceptas.
+
+Es software libre (GPL-3.0) y parte de Saber, de Adil Hanney. Abre y guarda las notas en el mismo formato. Su código está en github.com/Cpsauldev/sapere-android
+
+La compatibilidad con lectores de tinta electrónica es experimental.

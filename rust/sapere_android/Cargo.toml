@@ -1,0 +1,18 @@
+[package]
+name = "sapere_android"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "GPL-3.0-only"
+description = "Une el núcleo de Sapere con la app de Kotlin"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+material-colors = "0.5.0"
+sapere_core = { path = "../sapere_core" }
+serde_json = "1.0.157"
+zeroize = "1.9.2"

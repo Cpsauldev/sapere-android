@@ -1,0 +1,31 @@
+Sapere je aplikace pro psaní rukou a čtení knih pro telefony, tablety a čtečky s elektronickým inkoustem.
+
+Psaní
+• Stránky se otáčejí do strany jako v knize, na šířku jsou vidět dvě vedle sebe.
+• Plnicí pero, kuličkové pero, tužka, zvýrazňovač a tvary.
+• Pište do svých PDF a fotografií.
+• Linkovaný a čtverečkovaný papír, plánovače a bodový deník, i tmavý.
+• Zvukové poznámky nahrávané při psaní.
+• Obsah v každém sešitu.
+
+Čtení
+• Otevírá EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX a další formáty bez ochrany proti kopírování.
+• Zvýraznění, záložky a poznámky, psané na klávesnici nebo rukou.
+• Slovníky, které fungují bez připojení.
+• Poslouchejte knihy EPUB s hlasy AI, které fungují přímo v zařízení. Ne na elektronickém inkoustu.
+
+Pomocník pro čtení (volitelný)
+• Vysvětlí, přeloží nebo shrne to, co zakroužkujete, a převede rukopis na text. Používá váš účet ChatGPT nebo váš klíč API Gemini a zakroužkovanou část posílá do OpenAI nebo do Googlu.
+
+Uspořádání
+• Složky a obálky sešitů se vzory, barvami nebo fotografií.
+• Koš, který smazané uchová 30 dnů.
+• Sešity chráněné heslem a šifrované v zařízení.
+• Automatická záloha na místo, které si zvolíte.
+• Volitelná synchronizace s vaším serverem Nextcloud nebo účtem Drime, šifrovaná ještě v zařízení.
+
+Bez reklam a sledování. Hlášení o pádech se odesílají, jen pokud je povolíte.
+
+Je to svobodný software (GPL-3.0) a vychází z aplikace Saber od Adila Hanneyho. Používá stejný formát poznámek. Kód: github.com/Cpsauldev/sapere-android
+
+Podpora čteček s elektronickým inkoustem je experimentální.

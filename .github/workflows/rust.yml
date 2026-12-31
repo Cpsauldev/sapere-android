@@ -1,0 +1,36 @@
+name: Test Rust core
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - rust/**
+      - test/demo_notes/**
+      - test/sbn_examples/**
+      - test/protected_examples/**
+      - .github/workflows/rust.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test Rust core
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: cargo test --locked --workspace
+      - run: cargo clippy --locked --workspace --all-targets -- --deny warnings
+      - run: cargo fmt --all --check

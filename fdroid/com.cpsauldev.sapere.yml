@@ -1,0 +1,13 @@
+Categories:
+  - Note
+  - Ebook Reader
+License: GPL-3.0-only
+AuthorName: cpsauldev
+SourceCode: https://github.com/Cpsauldev/sapere-android
+IssueTracker: https://github.com/Cpsauldev/sapere-android/issues
+Changelog: https://github.com/Cpsauldev/sapere-android/releases
+Name: Sapere
+AntiFeatures:
+  NonFreeNet:
+    en-US: The optional assistant uses ChatGPT or Gemini, and Drime is one of the optional places to sync.
+AllowedAPKSigningKeys: d92167769a5dc22f9d9cf223e45d16c6315a7fc4f41e7f6258c3e683bd9750ba

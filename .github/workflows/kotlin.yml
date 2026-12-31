@@ -1,0 +1,97 @@
+name: Test Kotlin app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "metadata/**"]
+  pull_request:
+    paths:
+      - rust/**
+      - sapere-android/**
+      - .github/workflows/kotlin.yml
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test Kotlin app
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: sapere-android
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Android target for Rust, and the NDK
+        run: |
+          rustup target add aarch64-linux-android
+          ndk="$(sed -nE 's/^ *ndkVersion = "([0-9.]+)"$/\1/p' app/build.gradle.kts)"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+
+      - name: Setup Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Sapere-Kotlin
+          path: sapere-android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Check that it only has free software
+        run: |
+          libraries="$(./gradlew :app:dependencies --configuration releaseRuntimeClasspath)"
+          if grep -E "com\.google\.(mlkit|android\.gms|firebase)|com\.onyx" <<< "$libraries"; then
+            echo "::error::There are libraries that aren't free software"
+            exit 1
+          fi
+
+  # Apart, because the server of Onyx isn't always available
+  onyx:
+    name: Build with the Onyx pen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: sapere-android
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Android target for Rust, and the NDK
+        run: |
+          rustup target add aarch64-linux-android
+          ndk="$(sed -nE 's/^ *ndkVersion = "([0-9.]+)"$/\1/p' app/build.gradle.kts)"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+
+      - name: Setup Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: ./gradlew :app:assembleRelease -Ponyx
+
+      - name: Upload APK
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Sapere-Kotlin-Onyx
+          path: sapere-android/app/build/outputs/apk/release/app-release.apk

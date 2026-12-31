@@ -1,0 +1,24 @@
+[package]
+name = "pokka_core"
+version = "1.2.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "The part of Pokka, by bgub, that runs its models on the processor"
+publish = false
+
+[dependencies]
+half = "2"
+ndarray = "0.16"
+realfft = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-general-category = "1.1.0"
+unicode-normalization = "0.1.24"
+
+# It's kept as its author wrote it
+[lints.rust]
+dead_code = "allow"
+unexpected_cfgs = "allow"
+
+[lints.clippy]
+all = "allow"

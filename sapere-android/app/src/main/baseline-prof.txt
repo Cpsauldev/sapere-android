@@ -1,0 +1,3 @@
+# Android compiles this when the app is installed, instead of after using it for some time
+HSPLcom/cpsauldev/sapere/**;->**(**)**
+Lcom/cpsauldev/sapere/**;

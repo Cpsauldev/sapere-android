@@ -1,0 +1,122 @@
+name: F-Droid repository
+
+# Offers the versions of GitHub Releases, with the same signature, to the F-Droid app.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fdroid
+  cancel-in-progress: false
+
+jobs:
+  # Apart from the signing, so that fdroidserver and its libraries can't reach the key
+  build:
+    name: Make the repository
+    if: >-
+      ${{ github.repository == 'Cpsauldev/sapere-android' && github.ref == 'refs/heads/main'
+      && !github.event.repository.private
+      && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the last three versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tags="$(gh release list --exclude-drafts --exclude-pre-releases --limit 3 --json tagName --jq '.[].tagName')"
+          test -n "$tags"
+          for tag in $tags; do gh release download "$tag" --pattern 'Sapere-*.apk' --dir "$RUNNER_TEMP/apks"; done
+
+      - name: Install fdroidserver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fdroid"
+          "$RUNNER_TEMP/fdroid/bin/pip" install --quiet fdroidserver==2.4.6
+          echo "$RUNNER_TEMP/fdroid/bin" >> "$GITHUB_PATH"
+
+      - name: Make the repository
+        run: bash fdroid/build.sh "$RUNNER_TEMP/apks" "$RUNNER_TEMP/site"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unsigned-repository
+          path: ${{ runner.temp }}/site
+          if-no-files-found: error
+          retention-days: 1
+
+  # Without `environment:`, because the identity of Infisical only accepts the main branch
+  sign:
+    name: Sign the repository
+    needs: build
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Lets this job log in to Infisical without any stored password
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the repository
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: unsigned-repository
+          path: ${{ runner.temp }}/site
+
+      - name: Read the signing key from Infisical
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
+        with:
+          method: oidc
+          identity-id: 1a77a80a-6ba8-479d-ab67-74c08fe21d11
+          domain: https://eu.infisical.com
+          project-slug: sapere-cp9g
+          env-slug: prod
+
+      - name: Check and sign
+        env:
+          CERTIFICATE: d92167769a5dc22f9d9cf223e45d16c6315a7fc4f41e7f6258c3e683bd9750ba
+        run: |
+          set -euo pipefail
+          umask 077
+          keys="$(mktemp -d "$RUNNER_TEMP/keys.XXXXXX")"
+          trap 'rm -rf "$keys"' EXIT
+          printf %s "$SAPERE_KEYSTORE_BASE64" | base64 -d > "$keys/android.keystore"
+          bash fdroid/sign.sh "$RUNNER_TEMP/site" "$keys/android.keystore"
+          chmod -R a+rX "$RUNNER_TEMP/site"
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    name: Publish it in GitHub Pages
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://cpsauldev.github.io/sapere-android/fdroid/repo
+    steps:
+      - uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0

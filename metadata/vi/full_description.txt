@@ -1,0 +1,31 @@
+Sapere là ứng dụng để viết tay và đọc sách, dành cho điện thoại, máy tính bảng và máy đọc mực điện tử.
+
+Viết
+• Trang lật ngang như sách, và hiện hai trang cạnh nhau khi xoay ngang.
+• Bút máy, bút bi, bút chì, bút dạ quang và hình vẽ.
+• Viết lên tệp PDF và ảnh của bạn.
+• Giấy kẻ dòng, kẻ ô, trang kế hoạch và nhật ký chấm, có cả giấy tối.
+• Ghi chú âm thanh, ghi trong khi bạn viết.
+• Mục lục cho mỗi cuốn sổ.
+
+Đọc
+• Mở EPUB, PDF, MOBI, AZW3, FB2, CBZ, DOCX và các định dạng khác không có khóa chống sao chép.
+• Tô sáng, dấu trang và ghi chú, gõ phím hoặc viết tay.
+• Từ điển dùng được khi không có mạng.
+• Nghe sách EPUB bằng giọng AI chạy ngay trên thiết bị. Không có trên mực điện tử.
+
+Trợ lý đọc (tùy chọn)
+• Giải thích, dịch hoặc tóm tắt phần bạn khoanh tròn và chuyển chữ viết tay thành văn bản. Trợ lý dùng tài khoản ChatGPT hoặc khóa API Gemini của bạn và gửi phần khoanh tròn đến OpenAI hoặc Google.
+
+Sắp xếp
+• Thư mục, và bìa sổ với họa tiết, màu sắc hoặc ảnh.
+• Thùng rác giữ những gì đã xóa trong 30 ngày.
+• Sổ được bảo vệ bằng mật khẩu và mã hóa trên thiết bị.
+• Tự động sao lưu vào nơi bạn chọn.
+• Tùy chọn đồng bộ với máy chủ Nextcloud hoặc tài khoản Drime của bạn, được mã hóa trước khi rời thiết bị.
+
+Không quảng cáo, không trình theo dõi. Báo cáo lỗi chỉ được gửi nếu bạn đồng ý.
+
+Đây là phần mềm tự do (GPL-3.0), bắt nguồn từ Saber của Adil Hanney và dùng cùng định dạng ghi chú. Mã nguồn: github.com/Cpsauldev/sapere-android
+
+Hỗ trợ máy đọc mực điện tử vẫn là thử nghiệm.
