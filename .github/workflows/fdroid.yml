@@ -117,6 +117,6 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: https://cpsauldev.github.io/sapere-android/fdroid/repo
+      url: https://fdroid.cpsaul.com/fdroid/repo
     steps:
       - uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0

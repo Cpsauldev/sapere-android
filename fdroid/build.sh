@@ -8,7 +8,7 @@ apks="$(realpath "$1")"
 mkdir -p "$2"
 output="$(realpath "$2")"
 source="$(realpath "$(dirname "$0")/..")"
-site="${FDROID_SITE:-https://cpsauldev.github.io/sapere-android/fdroid}"
+site="${FDROID_SITE:-https://fdroid.cpsaul.com/fdroid}"
 app=com.cpsauldev.sapere
 
 work="$(mktemp -d)"
