@@ -177,7 +177,7 @@ private fun Step(step: WelcomeStep, settings: Settings) = Box(Modifier.fillMaxSi
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun Picture(
+private fun Picture(
     @DrawableRes icon: Int,
     color: Color = MaterialTheme.colorScheme.primaryContainer,
     tint: Color = MaterialTheme.colorScheme.onPrimaryContainer,

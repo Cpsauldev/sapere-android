@@ -15,17 +15,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -69,7 +65,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -87,7 +82,7 @@ import com.cpsauldev.sapere.inGrays
 import com.cpsauldev.sapere.isWide
 import com.cpsauldev.sapere.library.Empty
 import com.cpsauldev.sapere.library.LocalSections
-import com.cpsauldev.sapere.library.SectionTitle
+import com.cpsauldev.sapere.library.NoActions
 import com.cpsauldev.sapere.library.selectable
 import java.io.File
 import java.io.IOException
@@ -180,20 +175,12 @@ fun BooksScreen() {
         }
     }
     val picker = rememberLauncherForActivityResult(OpenMultipleDocuments()) { screen.import(store, context, it, shelf) }
-    val hasSections = LocalSections.current != null
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
-        if (hasSections) Modifier.nestedScroll(scroll.nestedScrollConnection) else Modifier,
+        Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            if (screen.selected.isEmpty() && hasSections) {
-                TopAppBar({ SectionTitle(stringResource(R.string.books)) }, scrollBehavior = scroll)
-            } else if (screen.selected.isEmpty()) {
-                // The title moves with the books, but they don't go under the clock
-                Spacer(
-                    Modifier.fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.background)
-                        .windowInsetsTopHeight(TopAppBarDefaults.windowInsets),
-                )
+            if (screen.selected.isEmpty()) {
+                TopAppBar({ LocalSections.current() }, actions = { NoActions() }, scrollBehavior = scroll)
             } else {
                 SelectionBar(store, screen, onMove = { isMoving = true }, onDelete = { isDeleting = true })
             }
@@ -215,24 +202,13 @@ fun BooksScreen() {
             contentPadding = PaddingValues(
                 start = padding.calculateStartPadding(direction) + 16.dp,
                 end = padding.calculateEndPadding(direction) + 16.dp,
-                // The bar of the selection goes over the title, so that the books don't move
-                top = if (hasSections) padding.calculateTopPadding() else TopAppBarDefaults.windowInsets.asPaddingValues().calculateTopPadding(),
+                top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + 96.dp,
             ),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
-            if (!hasSections) {
-                item(span = full) {
-                    // With the space below, as tall as the bar of the selection
-                    Box(Modifier.padding(top = 16.dp).heightIn(min = 32.dp), Alignment.CenterStart) {
-                        if (screen.selected.isEmpty()) {
-                            Text(stringResource(R.string.books), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                        }
-                    }
-                }
-            }
             if (screen.isImporting) item(span = full) { Working() }
             val current = books?.maxByOrNull { it.openedAt }?.takeIf { it.openedAt > 0 && !it.isFinished }
             if (current != null && shown == ALL && screen.selected.isEmpty()) {

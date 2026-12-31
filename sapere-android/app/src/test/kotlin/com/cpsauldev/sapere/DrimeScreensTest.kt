@@ -65,6 +65,7 @@ class DrimeScreensTest {
     private fun offersDrime(name: String) {
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.onNodeWithText("Ajustes").performClick()
+            compose.onNodeWithText("Nube y copias").performClick()
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Conectar con Drime"))
             screenshot("drime_${name}_ajustes")
             compose.onNodeWithText("Conectar con Drime").performClick()

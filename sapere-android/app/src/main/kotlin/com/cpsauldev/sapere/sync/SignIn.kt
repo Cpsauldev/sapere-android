@@ -135,7 +135,7 @@ fun SignInDialog(syncer: Syncer, service: SyncService, onClose: () -> Unit) {
             onDismiss = onClose,
             canCancel = true,
         ) {
-            Text(stringResource(if (model.isBusy) R.string.sign_in_waiting else R.string.drime_details))
+            Text(stringResource(if (model.isBusy) R.string.sign_in_waiting else R.string.sync_details))
         }
         return
     }

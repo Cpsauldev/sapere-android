@@ -156,20 +156,24 @@ fun LibraryScreen(library: LibraryViewModel, onOpen: (File) -> Unit, onTrash: ()
                 }
             } else {
                 TopAppBar(
-                    title = {
-                        // The path below has the name of the folder too
-                        SectionTitle(if (folder == library.store.root) stringResource(R.string.folders) else folder.name)
-                    },
+                    title = { LocalSections.current() },
                     navigationIcon = {
-                        if (folder != library.store.root) {
+                        // On a phone there's only space for the path below, which also goes back
+                        if (folder != library.store.root && isWide()) {
                             ActionButton(R.drawable.ic_arrow_back, R.string.back) { library.openParent() }
                         }
                     },
                     actions = {
-                        ActionButton(R.drawable.ic_download, R.string.import_notes) { picker.launch(arrayOf("*/*")) }
-                        ActionButton(R.drawable.ic_create_new_folder, R.string.new_folder) { dialog = Dialog.NewFolder }
-                        OrderMenu(settings.noteOrder, library::sort)
-                        ActionButton(R.drawable.ic_auto_delete, R.string.trash, onClick = onTrash)
+                        val import = { picker.launch(arrayOf("*/*")) }
+                        val createFolder = { dialog = Dialog.NewFolder }
+                        if (isWide()) {
+                            ActionButton(R.drawable.ic_download, R.string.import_notes, onClick = import)
+                            ActionButton(R.drawable.ic_create_new_folder, R.string.new_folder, onClick = createFolder)
+                            OrderMenu(settings.noteOrder, library::sort)
+                            ActionButton(R.drawable.ic_auto_delete, R.string.trash, onClick = onTrash)
+                        } else {
+                            LibraryMenu(settings.noteOrder, library::sort, import, createFolder, onTrash)
+                        }
                     },
                     scrollBehavior = scroll,
                 )
@@ -354,25 +358,58 @@ private fun SelectionMenu(library: LibraryViewModel, all: List<File>, prompts: V
     }
 }
 
+/** What has its own buttons on a tablet, because next to the sections there's only space for one. */
+@Composable
+private fun LibraryMenu(
+    order: NoteOrder,
+    onOrder: (NoteOrder) -> Unit,
+    onImport: () -> Unit,
+    onCreateFolder: () -> Unit,
+    onTrash: () -> Unit,
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    var isSorting by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Item(icon: Int, label: Int, onClick: () -> Unit) = MenuItem(icon, label) {
+        isOpen = false
+        onClick()
+    }
+    Box {
+        ActionButton(R.drawable.ic_more_vert, R.string.more) { isOpen = true }
+        Menu(isOpen, { isOpen = false }) {
+            Item(R.drawable.ic_download, R.string.import_notes, onImport)
+            Item(R.drawable.ic_create_new_folder, R.string.new_folder, onCreateFolder)
+            Item(R.drawable.ic_sort, R.string.sort) { isSorting = true }
+            Item(R.drawable.ic_auto_delete, R.string.trash, onTrash)
+        }
+        Orders(isSorting, { isSorting = false }, order, onOrder)
+    }
+}
+
 @Composable
 private fun OrderMenu(current: NoteOrder, onSelect: (NoteOrder) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     Box {
         ActionButton(R.drawable.ic_sort, R.string.sort) { isOpen = true }
-        Menu(isOpen, { isOpen = false }) {
-            for (order in NoteOrder.entries) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(order.label)) },
-                    leadingIcon = { RadioButton(order == current, onClick = null) },
-                    onClick = {
-                        isOpen = false
-                        onSelect(order)
-                    },
-                )
-            }
-        }
+        Orders(isOpen, { isOpen = false }, current, onSelect)
     }
 }
+
+@Composable
+private fun Orders(isOpen: Boolean, onClose: () -> Unit, current: NoteOrder, onSelect: (NoteOrder) -> Unit) =
+    Menu(isOpen, onClose) {
+        for (order in NoteOrder.entries) {
+            DropdownMenuItem(
+                text = { Text(stringResource(order.label)) },
+                leadingIcon = { RadioButton(order == current, onClick = null) },
+                onClick = {
+                    onClose()
+                    onSelect(order)
+                },
+            )
+        }
+    }
 
 private val NoteOrder.label
     get() = when (this) {

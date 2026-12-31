@@ -74,7 +74,7 @@ Para recibir las actualizaciones, añádela a [**Obtainium**](https://apps.obtai
   escuchas una muestra, ves lo que ocupa (de 60 a 230 MB, y menos si ya tienes otra)
   y descargas solo esa. En móviles y tablets, no en tinta electrónica.
 - Tamaño y tipo de letra, interlineado, márgenes y color de la página.
-- Se sincronizan con tus cuadernos por Drime, cifrados, con el punto por donde vas,
+- Se sincronizan con tus cuadernos por Nextcloud o Drime, cifrados, con el punto por donde vas,
   los subrayados, los marcadores y las notas. Aún no entran en la copia automática.
 
 ### Organizar
@@ -108,7 +108,7 @@ Muchos modelos de estas marcas no lo cumplen.
 | Lenovo Smart Paper (SP101FU) | Automático | Lo dibuja el sistema, más rápido | Sí, en las pausas o desde el menú |
 | Onyx Boox | Automático | Normal, más lento. El rápido va en una compilación aparte, que no se publica | La del propio lector |
 | Bigme, Boyue, Likebook, Meebook, HyRead, Supernote, Viwoods, inkBook, MobiScribe, Moaan inkPalm, Tolino, PocketBook, Crema, Ridi, Nook (BNRV), Hisense Touch, Sony Digital Paper, iFLYTEK | Automático, por la marca o el modelo | Normal, más lento | La del propio lector |
-| Otros con Android | A mano, en Ajustes > Tipo de pantalla | Normal, más lento | La del propio lector |
+| Otros con Android | A mano, en Ajustes > Apariencia > Tipo de pantalla | Normal, más lento | La del propio lector |
 | Kindle, Kobo y reMarkable | No son compatibles: no usan Android | | |
 
 El modo de tinta electrónica pone el tema claro y gris, quita las animaciones,

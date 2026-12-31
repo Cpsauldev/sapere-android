@@ -1,9 +1,15 @@
 package com.cpsauldev.sapere
 
+import android.app.Application
+import android.content.Context
+import android.net.Uri
 import android.os.Looper
 import android.security.NetworkSecurityPolicy
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cpsauldev.sapere.books.Annotation
+import com.cpsauldev.sapere.books.Book
+import com.cpsauldev.sapere.books.BookStore
 import com.cpsauldev.sapere.core.Note
 import com.cpsauldev.sapere.core.Recording
 import com.cpsauldev.sapere.sync.Account
@@ -33,6 +39,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -56,8 +63,13 @@ private const val PASSWORD = "contraseña"
 private class FakeNextcloud : Dispatcher() {
     class Stored(val contents: ByteArray, val modified: Long, val version: Int)
 
-    val files = ConcurrentHashMap<String, Stored>()
-    var hasFolder = false
+    /** The ones of each folder. The other one doesn't exist in the Flutter app. */
+    val folders = ConcurrentHashMap<String, ConcurrentHashMap<String, Stored>>()
+    val files get() = folders.getOrPut("Saber") { ConcurrentHashMap() }
+    val others get() = folders.getOrPut("Sapere") { ConcurrentHashMap() }
+
+    /** Called before a file changes in the second folder. */
+    var beforeUpload: (() -> Unit)? = null
     var isSignedIn = false
     var accepts = true
     private var versions = 0
@@ -79,36 +91,43 @@ private class FakeNextcloud : Dispatcher() {
         if (path == "/ocs/v2.php/cloud/user") {
             return respond(200, """{"ocs":{"data":{"id":"ana","quota":{"used":50,"total":200}}}}""")
         }
-        check(path.startsWith("/remote.php/webdav/Saber/"))
+        check(path.startsWith("/remote.php/webdav/"))
+        val folder = path.split('/')[3]
+        check(folder == "Saber" || folder == "Sapere")
+        val files = folders[folder]
         return when (request.method) {
-            "MKCOL" -> respond(if (hasFolder) 405 else 201).also { hasFolder = true }
-            "PROPFIND" -> if (hasFolder) respond(207, list()) else respond(404)
-            "GET" -> files[name]?.let {
+            "MKCOL" -> respond(if (files != null) 405 else 201).also { folders.putIfAbsent(folder, ConcurrentHashMap()) }
+            "PROPFIND" -> if (files != null) respond(207, list(folder, files)) else respond(404)
+            "DELETE" -> respond(if (files?.remove(name) != null) 204 else 404)
+            "GET" -> files?.get(name)?.let {
                 MockResponse.Builder().body(okio.Buffer().write(it.contents)).build()
             } ?: respond(404)
             "PUT" -> {
                 val modified = request.headers["X-OC-MTime"]!!.toLong() * 1000
-                put(name, request.body?.toByteArray() ?: ByteArray(0), modified)
-                MockResponse.Builder().code(201).addHeader("OC-ETag", "\"${files[name]!!.version}\"").build()
+                if (folder == "Sapere") beforeUpload?.also { beforeUpload = null }?.invoke()
+                val expected = request.headers["If-Match"]
+                val isLate = expected != null && expected != "\"${files!![name]?.version}\""
+                if (isLate || request.headers["If-None-Match"] == "*" && files!!.containsKey(name)) return respond(412)
+                put(name, request.body?.toByteArray() ?: ByteArray(0), modified, folder)
+                MockResponse.Builder().code(201).addHeader("OC-ETag", "\"${files!![name]!!.version}\"").build()
             }
             else -> respond(405)
         }
     }
 
-    fun put(name: String, contents: ByteArray, modified: Long) {
-        hasFolder = true
-        files[name] = Stored(contents, modified, ++versions)
+    fun put(name: String, contents: ByteArray, modified: Long, folder: String = "Saber") {
+        folders.getOrPut(folder) { ConcurrentHashMap() }[name] = Stored(contents, modified, ++versions)
     }
 
-    private fun list() = files.entries.joinToString(
+    private fun list(folder: String, files: Map<String, Stored>) = files.entries.joinToString(
         "",
         """<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:response>
-        <d:href>/remote.php/webdav/Saber/</d:href><d:propstat><d:prop><d:getlastmodified>x</d:getlastmodified>
+        <d:href>/remote.php/webdav/$folder/</d:href><d:propstat><d:prop><d:getlastmodified>x</d:getlastmodified>
         <d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>""",
         "</d:multistatus>",
     ) { (name, file) ->
         val date = DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.ofEpochMilli(file.modified).atOffset(ZoneOffset.UTC))
-        """<d:response><d:href>/remote.php/webdav/Saber/$name</d:href><d:propstat><d:prop>
+        """<d:response><d:href>/remote.php/webdav/$folder/$name</d:href><d:propstat><d:prop>
         <d:getcontentlength>${file.contents.size}</d:getcontentlength><d:getlastmodified>$date</d:getlastmodified>
         <d:getetag>&quot;${file.version}&quot;</d:getetag><d:resourcetype/></d:prop></d:propstat></d:response>"""
     }
@@ -145,7 +164,8 @@ class SyncTest {
     private val server = MockWebServer().apply { dispatcher = nextcloud; start() }
 
     private inner class Device(name: String) {
-        val settings = Settings.of(ApplicationProvider.getApplicationContext())
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val settings = Settings.of(context)
         val home: File = folder.newFolder(name)
         val store = NoteStore(File(home, "notes").apply { mkdirs() }, File(home, "trash"), Vault(settings))
         val accounts = object : AccountStore {
@@ -153,7 +173,11 @@ class SyncTest {
             override fun load() = account
             override fun save(account: Account?) { this.account = account }
         }
-        val syncer = Syncer(store, accounts, File(home, "synced.json"))
+        val books = BookStore(context, File(home, "books").apply { mkdirs() }, Vault(settings))
+        val own = Settings(context.getSharedPreferences(name, Context.MODE_PRIVATE))
+        val syncer = Syncer(store, accounts, File(home, "synced.json"), books, settings = own)
+        fun book() = books.books!!.single()
+        fun change(id: String, change: (Book) -> Book) = await { withContext(Dispatchers.Main) { books.update(id, change = change) } }
 
         fun sync() = await {
             if (!syncer.isReady) {
@@ -353,6 +377,87 @@ class SyncTest {
         assertEquals(listOf("/../../escaped.sbn2"), remaining)
         phone.sync()
         assertEquals(emptySet<String>(), phone.names())
+    }
+
+    @Test
+    fun `brings the books too, apart from the notes`() {
+        val tablet = Device("tablet")
+        val phone = Device("phone")
+        tablet.store.create("Plan")
+        val file = File(tablet.home, "viaje.txt").apply { writeText("Había una vez.\n\n".repeat(50)) }
+        val book = await { tablet.books.import(Uri.fromFile(file)) }
+        val note = tablet.books.notes(book).create("one")
+        tablet.change(book.id) { it.copy(place = "a", progress = 0.2f, annotations = listOf(Annotation("one", "a", "Texto", 1))) }
+        tablet.sync()
+        phone.sync()
+        assertEquals(tablet.book(), phone.book())
+        assertArrayEquals(File(tablet.books.folder(book.id), "book.epub").readBytes(), File(phone.books.folder(book.id), "book.epub").readBytes())
+        assertArrayEquals(note.readBytes(), File(phone.books.notes(phone.book()).root, note.name).readBytes())
+        // The Flutter app only finds its key and the note
+        assertEquals(2, nextcloud.files.size)
+        assertEquals(setOf("Plan.sbn2"), phone.names())
+        val versions = nextcloud.others.values.sumOf { it.version }
+        tablet.sync()
+        phone.sync()
+        assertEquals(versions, nextcloud.others.values.sumOf { it.version })
+
+        // One finishes while the other one is uploading, and nothing is lost
+        tablet.change(book.id) { it.copy(annotations = it.annotations + Annotation("two", "b", "Dos", 1)) }
+        phone.change(book.id) { it.copy(annotations = it.annotations + Annotation("three", "c", "Tres", 1)) }
+        nextcloud.beforeUpload = { runBlocking(Dispatchers.Default) { phone.syncer.sync() } }
+        assertEquals(false, await { tablet.syncer.sync() })
+        assertEquals(SyncProblem.SomeFiles, tablet.syncer.problem)
+        tablet.sync()
+        phone.sync()
+        assertEquals(setOf("one", "two", "three"), tablet.book().annotations.map { it.id }.toSet())
+        assertEquals(tablet.book(), phone.book())
+
+        await { withContext(Dispatchers.Main) { phone.books.delete(setOf(book.id)) } }
+        phone.sync()
+        tablet.sync()
+        assertEquals(emptyList<Book>(), tablet.books.books)
+        // The key, the settings of both, and what tells that the book was deleted
+        assertEquals(4, nextcloud.others.size)
+    }
+
+    @Test
+    fun `an account with only notes gets the books too`() {
+        val config = RemoteCipher.newConfig(PASSWORD)
+        nextcloud.put("config.sbc", config.toByteArray(), 0)
+        val phone = Device("phone")
+        phone.accounts.save(phone.accounts.load()!!.copy(encryptionPassword = PASSWORD, config = config))
+        val syncer = Syncer(phone.store, phone.accounts, File(phone.home, "synced.json"), phone.books)
+        assertEquals(true, await { syncer.sync() })
+        assertEquals(1, nextcloud.others.size)
+        assertEquals(true, syncer.account!!.booksConfig.isNotEmpty())
+        Device("tablet").sync()
+        assertEquals(2, nextcloud.others.size)
+    }
+
+    @Test
+    fun `restores the settings of another device`() {
+        val tablet = Device("tablet")
+        val phone = Device("phone")
+        tablet.own.accentColor = 7
+        tablet.own.bookTextSize = 1.5f
+        tablet.own.theme = ThemeChoice.Dark
+        tablet.own.erasesOnce = true
+        tablet.own.sendsCrashes = true
+        tablet.sync()
+        phone.sync()
+        val versions = nextcloud.others.values.sumOf { it.version }
+        tablet.sync()
+        assertEquals(versions, nextcloud.others.values.sumOf { it.version })
+        phone.own.restore(await { phone.syncer.savedSettings() }.single().values)
+        assertEquals(7, phone.own.accentColor)
+        assertEquals(1.5f, phone.own.bookTextSize)
+        assertEquals(ThemeChoice.Dark, phone.own.theme)
+        assertEquals(true, phone.own.erasesOnce)
+        // Each device decides this
+        assertEquals(false, phone.own.sendsCrashes)
+        assertEquals(false, phone.own.device == tablet.own.device)
+        phone.sync()
+        assertEquals(phone.own.copy().toString(), await { tablet.syncer.savedSettings() }.single().values.toString())
     }
 
     @Test

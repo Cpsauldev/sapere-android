@@ -1,6 +1,6 @@
 # Privacy policy of Sapere
 
-Last changed on December 30, 2026.
+Last changed on December 31, 2026.
 
 This policy explains which data Sapere, the Android app for notebooks and books,
 processes, and what happens to it. It follows Regulation (EU) 2016/679 (GDPR) and
@@ -52,7 +52,7 @@ identifier of you or your device.
 
 - **Purpose**: to find and fix failures.
 - **Legal basis**: your consent (Article 6(1)(a) of the GDPR). You can withdraw it at
-  any time in Settings › Diagnostics › "Send crash reports". The app stops sending
+  any time in Settings › Privacy › Diagnostics › "Send crash reports". The app stops sending
   them at that moment, and deletes the ones that were waiting.
 - **Retention**: each report is deleted after 90 days at most.
 
@@ -110,9 +110,10 @@ None of these features is on until you use it.
 
 ### 3.1. Syncing with Nextcloud
 
-You choose the server. The app sends it your notebooks, encrypted on the device
-first, and so are their names. It also saves the key there, encrypted with your
-encryption password. Books aren't sent.
+You choose the server. The app sends it your notebooks, with their images, PDFs, and
+recordings, your books, with what you do in them, and a copy of the app's settings
+with the model of the device. Everything, also the names, is encrypted on the device
+first. It also saves the key there, encrypted with your encryption password.
 
 The server can see your user name, your IP address, how many files there are, their
 size, and when they change. The connection is always encrypted: the app only
@@ -122,7 +123,8 @@ accepts servers with `https://`.
 
 If you connect your account, the app sends Drime your notebooks, with their images,
 PDFs, and recordings, and your books, with their cover, title, author, and shelf,
-where you are and when you opened them, the highlights, bookmarks, and notes.
+where you are and when you opened them, the highlights, bookmarks, and notes. It also
+sends a copy of the app's settings with the model of the device.
 Everything, also the names, is encrypted on the device first. The key is saved on
 Drime, encrypted with a password that you choose and that isn't sent.
 
@@ -236,7 +238,9 @@ For the data in a service of section 3, contact that service.
 
 - **On the device**: delete the notebooks and empty the trash, and delete the books.
   Uninstalling the app deletes everything.
-- **On Nextcloud**: delete the files there.
+- **On Nextcloud**: what you delete in the app is also deleted there the next time that
+  it syncs, and an empty file stays to tell your other devices. To delete everything,
+  delete the folders "Saber" and "Sapere" there.
 - **On Drime**: what you delete in the app is also deleted on Drime the next time that
   it syncs. A small file stays there, with its name encrypted and without contents, to
   tell your other devices. When you disconnect the account, the app deletes your

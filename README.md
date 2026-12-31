@@ -76,7 +76,7 @@ To get updates, add it to [**Obtainium**](https://apps.obtainium.imranr.dev/redi
   French: try a sample of each one, see how much it takes (60 to 230 MB, and less if
   you have another), and download only that one. On phones and tablets, not on electronic ink.
 - Text size, font, line spacing, margins, and the color of the page.
-- Sync them with your notes through Drime, with the place where you are, highlights,
+- Sync them with your notes through Nextcloud or Drime, with the place where you are, highlights,
   bookmarks, and notes, encrypted. They aren't in the automatic backup yet.
 
 ### Organizing
@@ -108,7 +108,7 @@ Many models from these brands don't.
 | Lenovo Smart Paper (SP101FU) | Automatic | Drawn by the system, faster | Yes, in the pauses or from the menu |
 | Onyx Boox | Automatic | Normal, slower. The fast one is in a separate build that isn't released | The reader's own |
 | Bigme, Boyue, Likebook, Meebook, HyRead, Supernote, Viwoods, inkBook, MobiScribe, Moaan inkPalm, Tolino, PocketBook, Crema, Ridi, Nook (BNRV), Hisense Touch, Sony Digital Paper, iFLYTEK | Automatic, by brand or model | Normal, slower | The reader's own |
-| Others with Android | By hand, in Settings > Screen | Normal, slower | The reader's own |
+| Others with Android | By hand, in Settings > Appearance > Screen | Normal, slower | The reader's own |
 | Kindle, Kobo, and reMarkable | Not supported: they don't use Android | | |
 
 The electronic ink mode has a light gray theme without animations, turns pages

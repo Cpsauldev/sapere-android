@@ -9,13 +9,21 @@ import com.cpsauldev.sapere.books.BookTheme
 import com.cpsauldev.sapere.core.Background
 import com.cpsauldev.sapere.core.Cover
 import com.cpsauldev.sapere.editor.Tool
+import java.util.UUID
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
+import org.json.JSONObject
 
 enum class ThemeChoice { System, Light, Dark }
 
+/** What only makes sense on one device, or what the person has to decide on each one. */
+private val NOT_COPIED = setOf(
+    "deviceId", "screen", "grayColors", "vaultEnvelope", "chatGptInstallation", "syncsInBackground", "sendsCrashes", "hasDecidedCrashes",
+    "hasSeenWelcome", "hasSeenAi", "useDays", "lastUseDay", "tipAsks", "tipAskDay", "hasOpenedTips",
+)
+
 /** What the person has chosen. The screens update when it changes. */
-class Settings private constructor(private val saved: SharedPreferences) {
+class Settings internal constructor(private val saved: SharedPreferences) {
     /** What has been read or changed. Reading it from a screen subscribes the screen. */
     private val values = mutableStateMapOf<String, Any>()
 
@@ -127,6 +135,10 @@ class Settings private constructor(private val saved: SharedPreferences) {
     /** Also brings the notes from other devices while the app is closed. */
     var syncsInBackground by setting(true)
 
+    /** Which one this is among the devices that save their settings on a server. Empty until it's needed. */
+    private var deviceId by setting("")
+    val device: String get() = deviceId.ifEmpty { "${UUID.randomUUID()}".also { deviceId = it } }
+
     /** The envelope with the current password of the protected notes. */
     var vaultEnvelope by setting("")
 
@@ -216,6 +228,27 @@ class Settings private constructor(private val saved: SharedPreferences) {
             lineHeight = value.lineHeight
             lineThickness = value.lineThickness
         }
+
+    /** To save them somewhere else, each one with its type. */
+    fun copy() = JSONObject().apply {
+        for ((name, value) in saved.all.toSortedMap()) {
+            if (name !in NOT_COPIED && value != null) put(name, JSONObject().put(value.javaClass.simpleName, value))
+        }
+    }
+
+    /** Leaves them like in a [copy]. What it doesn't have stays as it is. */
+    fun restore(copy: JSONObject) {
+        for (name in copy.keys()) {
+            val value = copy.optJSONObject(name) ?: continue
+            if (name in NOT_COPIED) continue
+            when (value.keys().asSequence().singleOrNull()) {
+                "Boolean" -> set(name, value.getBoolean("Boolean"))
+                "Integer" -> set(name, value.getInt("Integer"))
+                "Float" -> set(name, value.getDouble("Float").toFloat())
+                "String" -> set(name, value.getString("String"))
+            }
+        }
+    }
 
     @Suppress("UNCHECKED_CAST")
     private fun <T : Any> get(name: String, default: T): T = values.getOrPut(name) {

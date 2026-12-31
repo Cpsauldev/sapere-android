@@ -1,5 +1,0 @@
-• Sync notes and books with Drime, encrypted, with your page, highlights, bookmarks, and notes.
-• If a note changes on two devices, both versions stay.
-• In full screen, a small arrow brings back the tools.
-• Nextcloud servers now need an address with https://.
-• In Settings › About, you can buy the developer a coffee or star Sapere. The app asks twice at most, never while you write or read.

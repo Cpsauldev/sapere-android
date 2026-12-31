@@ -26,6 +26,9 @@ data class Account(
     val service: SyncService = SyncService.Nextcloud,
     /** What Drime asks for to give another [password]. */
     val refreshToken: String = "",
+    /** The same as [config] for the books, if they're in another folder. */
+    val booksConfig: String = "",
+    val booksConfigVersion: String = "",
 ) {
     /** Whether it's still the same place, although the passwords have changed. */
     fun isSame(other: Account?) = other != null && other.service == service && other.server == server && other.name == name
@@ -66,6 +69,8 @@ class DeviceAccountStore(context: Context) : AccountStore {
         .put("configVersion", account.configVersion)
         .put("service", account.service.name)
         .put("refreshToken", account.refreshToken)
+        .put("booksConfig", account.booksConfig)
+        .put("booksConfigVersion", account.booksConfigVersion)
 
     private fun read(json: JSONObject) = Account(
         json.getString("server"),
@@ -77,5 +82,7 @@ class DeviceAccountStore(context: Context) : AccountStore {
         json.optString("configVersion"),
         SyncService.entries.find { it.name == json.optString("service") } ?: SyncService.Nextcloud,
         json.optString("refreshToken"),
+        json.optString("booksConfig"),
+        json.optString("booksConfigVersion"),
     )
 }

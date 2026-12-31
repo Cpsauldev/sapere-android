@@ -5,15 +5,13 @@ import android.graphics.RectF
 import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -25,8 +23,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -143,51 +139,31 @@ class BooksTest {
         }
     }
 
-    private fun scrollsTheTitle(name: String, below: String) {
+    @Test
+    fun `keeps the sections above the books on a phone`() {
         runBlocking { for (i in 1..24) store.import(file("$i.html", html("Libro $i", "Ana Pérez"))) }
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.onNodeWithText("Libros").performClick()
             waitFor { compose.onAllNodesWithText("Todos").fetchSemanticsNodes().isNotEmpty() }
-            val title = compose.onNode(isHeading() and hasText("Libros"))
-            val chip = compose.onNodeWithText("Todos")
-            fun top(node: SemanticsNodeInteraction) = node.getUnclippedBoundsInRoot().top.value
-            val before = top(title) to top(chip)
-            screenshot("$name-arriba")
-
-            // It moves as much as what is below it
-            val list = compose.onNode(hasScrollToNodeAction())
-            fun scroll(by: Dp) = list.performTouchInput {
+            compose.onNode(hasScrollToNodeAction()).performTouchInput {
                 down(center)
-                repeat(10) { moveBy(Offset(0f, by.toPx() / 10)) }
+                repeat(10) { moveBy(Offset(0f, (-34).dp.toPx())) }
                 // Without speed
                 advanceEventTime(500)
                 up()
             }
-            scroll((-40).dp)
-            assertTrue(top(title) < before.first)
-            assertEquals(before.first - top(title), before.second - top(chip), 1f)
-            screenshot("$name-a-medias")
-
-            scroll((-300).dp)
-            title.assertIsNotDisplayed()
-            screenshot("$name-abajo")
+            compose.onNodeWithText("Todos").assertIsNotDisplayed()
+            compose.onNodeWithText("Apuntes").assertIsDisplayed()
 
             // The books don't move when one is selected
-            val book = compose.onNodeWithText(below)
-            val place = top(book)
+            val book = compose.onNodeWithText("Libro 22")
+            fun top() = book.getUnclippedBoundsInRoot().top.value
+            val place = top()
             book.performTouchInput { longClick() }
             compose.onNodeWithContentDescription("Eliminar").assertIsDisplayed()
-            assertEquals(place, top(book), 1f)
-            screenshot("$name-seleccion")
-            compose.onNodeWithContentDescription("Cancelar").performClick()
-
-            scroll(600.dp)
-            assertEquals(before.first, top(title), 1f)
+            assertEquals(place, top(), 1f)
         }
     }
-
-    @Test
-    fun `scrolls the title of the books with them`() = scrollsTheTitle("titulo-movil", "Libro 22")
 
     @Test
     @Config(qualifiers = "es-w1280dp-h800dp-land-mdpi")
@@ -202,18 +178,6 @@ class BooksTest {
             compose.onNodeWithText("Todos").assertIsNotDisplayed()
             compose.onNodeWithText("Apuntes").assertIsDisplayed()
             screenshot("secciones-libros-abajo")
-        }
-    }
-
-    @Test
-    fun `scrolls the title of the books with them on electronic ink`() {
-        val settings = Settings.of(context)
-        val before = settings.screen
-        settings.screen = ScreenChoice.Eink
-        try {
-            scrollsTheTitle("titulo-tinta", "Libro 22")
-        } finally {
-            settings.screen = before
         }
     }
 

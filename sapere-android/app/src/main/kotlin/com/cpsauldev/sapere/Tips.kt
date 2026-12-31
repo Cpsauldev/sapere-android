@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import java.time.LocalDate
@@ -140,7 +142,7 @@ fun TipDialog() {
     val height = LocalWindowInfo.current.containerDpSize.height
     if (Settings.of(context).isEink) {
         // With the code instead of the buttons, because another window would only be one more change of the screen
-        TipWindow(R.string.tip_title, hasHeart = height >= 720.dp) {
+        TipWindow(R.string.tip_title, pictureHeight = if (height >= 720.dp) 116.dp else 0.dp) {
             Details()
             Code()
         }
@@ -148,7 +150,7 @@ fun TipDialog() {
     }
     // A phone that is lying down
     val isLow = height < 480.dp
-    TipWindow(R.string.tip_title, hasHeart = true) {
+    TipWindow(R.string.tip_title, pictureHeight = if (isLow) 88.dp else 116.dp) {
         Details(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()))
         val star = @Composable { modifier: Modifier ->
             FilledTonalButton(
@@ -185,14 +187,16 @@ fun TipDialog() {
 /** What there is in [content], with a cross to close it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TipWindow(@StringRes title: Int, hasHeart: Boolean = false, content: @Composable ColumnScope.() -> Unit) =
+private fun TipWindow(@StringRes title: Int, pictureHeight: Dp = 0.dp, content: @Composable ColumnScope.() -> Unit) =
     BasicAlertDialog(onDismissRequest = Tips::close) {
         Surface(shape = AlertDialogDefaults.shape, color = AlertDialogDefaults.containerColor) {
             Box {
                 Column(Modifier.fillMaxWidth().padding(24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-                    if (hasHeart) Picture(R.drawable.ic_favorite, size = 96, iconSize = 48)
+                    if (pictureHeight > 0.dp) {
+                        Image(painterResource(R.drawable.cuadernito), contentDescription = null, Modifier.inGrays().height(pictureHeight))
+                    }
                     // Without going under the cross
-                    val space = if (hasHeart) 0.dp else 32.dp
+                    val space = if (pictureHeight > 0.dp) 0.dp else 32.dp
                     Text(
                         stringResource(title),
                         Modifier.padding(horizontal = space).semantics { heading() },

@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.cpsauldev.sapere.NOTE_EXTENSION
 import com.cpsauldev.sapere.NoteStore
+import com.cpsauldev.sapere.Settings
 import com.cpsauldev.sapere.ai.DRIME
 import com.cpsauldev.sapere.ai.ReturnPage
 import com.cpsauldev.sapere.books.Book
@@ -68,8 +69,9 @@ enum class SyncProblem {
 }
 
 /**
- * Keeps the notes the same here and on a server. In Nextcloud they have the
- * format of the Flutter app. In Drime there are books too.
+ * Keeps the notes and the books the same here and on a server, and a copy of
+ * the settings there. In Nextcloud the notes are in the folder of the Flutter
+ * app, with its format, and the rest in another one.
  */
 class Syncer(
     private val store: NoteStore,
@@ -77,6 +79,7 @@ class Syncer(
     private val stateFile: File,
     private val books: BookStore? = null,
     private val drimeAuth: DrimeAuth? = null,
+    private val settings: Settings? = null,
     /** Whether the person may pay for what is transferred now. */
     private val isMetered: () -> Boolean = { false },
 ) {
@@ -93,8 +96,8 @@ class Syncer(
     private val syncedBooks by lazy { ConcurrentHashMap(readBooks()) }
     private val booksFile = File("${stateFile.path.removeSuffix(".json")}_books.json")
 
-    /** Making the key from the password takes a while on purpose. */
-    private var opened: Triple<String, String, FileCipher>? = null
+    /** By password and file with the key, because making the key from the password takes a while on purpose. */
+    private val opened = ConcurrentHashMap<Pair<String, String>, FileCipher>()
 
     private val accountLock = Any()
 
@@ -155,7 +158,7 @@ class Syncer(
     init {
         store.onChange = { if (!Round.isWriting) request() }
         books?.onChange = { isPlace ->
-            if (account?.service == SyncService.Drime && !Round.isWriting) if (isPlace) requestLater() else request()
+            if (!Round.isWriting) if (isPlace) requestLater() else request()
         }
     }
 
@@ -199,7 +202,7 @@ class Syncer(
     }
 
     /** Whether there are notes already, with a password that the person has to know. */
-    suspend fun hasPassword(): Boolean = withContext(Dispatchers.IO) { readConfig(connect()) != null }
+    suspend fun hasPassword(): Boolean = withContext(Dispatchers.IO) { folders().any { readConfig(it) != null } }
 
     /** What is in the file with the key, and its version. */
     private fun readConfig(server: Remote, files: List<RemoteFile>? = server.list()): Pair<String, String>? {
@@ -207,26 +210,43 @@ class Syncer(
         return withTemporary { if (server.download(file, it)) it.readText() to file.version else null }
     }
 
-    private fun writeConfig(server: Remote, config: String): String = withTemporary {
+    private fun writeConfig(server: Remote, config: String, previous: RemoteFile?): String = withTemporary {
         it.writeText(config)
-        server.upload(server.format.configName, it, System.currentTimeMillis(), null)
+        server.upload(server.format.configName, it, System.currentTimeMillis(), previous)
     }
+
+    private fun createConfig(server: Remote, password: String): Pair<String, String> {
+        val config = server.format.newConfig(password)
+        server.createFolder()
+        val previous = server.list()?.find { it.name == server.format.configName }
+        val version = try {
+            writeConfig(server, config, previous)
+        } catch (error: ServerException) {
+            if (error.code != 412) throw error
+            ""
+        }
+        // Another device could have been faster
+        return readConfig(server) ?: (config to version)
+    }
+
+    private fun open(server: Remote, password: String, config: String): FileCipher =
+        opened.getOrPut(password to config) { server.format.open(password, config) }
 
     /** Throws a [WrongPasswordException] if the files on the server have another one. */
     suspend fun setPassword(password: String) {
         val account = checkNotNull(account)
-        val config = withContext(Dispatchers.IO) {
-            val server = connect()
-            val config = readConfig(server)?.first ?: server.format.newConfig(password).let {
-                server.createFolder()
-                writeConfig(server, it)
-                // Another device could have been faster
-                readConfig(server)?.first ?: it
-            }
-            opened = Triple(password, config, server.format.open(password, config))
-            config
+        val configs = withContext(Dispatchers.IO) {
+            val folders = folders().map { it to readConfig(it)?.first }
+            // Before leaving anything there with a password that isn't the one of the rest
+            for ((folder, config) in folders) if (config != null) open(folder, password, config)
+            folders.map { (folder, config) -> config ?: createConfig(folder, password).first.also { open(folder, password, it) } }
         }
-        change(account) { it.copy(encryptionPassword = password, config = config, configVersion = "") }
+        change(account) {
+            it.copy(
+                encryptionPassword = password, config = configs.first(), configVersion = "",
+                booksConfig = configs.getOrElse(1) { "" }, booksConfigVersion = "",
+            )
+        }
         problem = null
         request(0)
     }
@@ -248,7 +268,7 @@ class Syncer(
         }
         account = null
         drime = null
-        opened = null
+        opened.clear()
         hasWaitingBooks = false
         problem = null
         lastSync = 0
@@ -262,6 +282,12 @@ class Syncer(
         SyncService.Nextcloud -> Nextcloud(account.server, account.name, account.password)
         SyncService.Drime -> synchronized(accountLock) { drime ?: Drime(tokens, account.server.toHttpUrl()).also { drime = it } }
     }
+
+    /** The one with the books and everything that isn't a note, if they aren't together. */
+    private fun connectToBooks(account: Account): Remote? =
+        if (account.service == SyncService.Nextcloud) Nextcloud(account.server, account.name, account.password, isShared = false) else null
+
+    private fun folders(account: Account = checkNotNull(this.account)) = listOfNotNull(connect(account), connectToBooks(account))
 
     // Syncing
 
@@ -327,22 +353,26 @@ class Syncer(
         result == null
     }
 
-    private suspend fun sync(account: Account, takesBooks: Boolean): SyncProblem? {
-        val server = connect(account)
+    private fun startRound(account: Account, server: Remote, isApart: Boolean): Round {
         val files = server.list() ?: emptyList<RemoteFile>().also { server.createFolder() }
-        val cipher = readCipher(account, server, files)
-
+        val cipher = readCipher(account, server, files, isApart)
         val remote = HashMap<String, RemoteFile>()
         for (file in files) {
             val path = cipher.decryptPath(file.name)?.takeIf(::isSafe) ?: continue
             // An older version could have uploaded the same path twice
             remote.merge(path, file) { one, other -> if (one.modified > other.modified) one else other }
         }
+        return Round(server, cipher, remote, synced)
+    }
+
+    private suspend fun sync(account: Account, takesBooks: Boolean): SyncProblem? {
+        val round = startRound(account, connect(account), isApart = false)
+        val otherRound = connectToBooks(account)?.let { startRound(account, it, isApart = true) } ?: round
+        val remote = round.remote
         val place = NotePlace("/", store)
         val local = store.change { parts().associate { place.pathOf(it) to Round.stateOf(it) } }
         val paths = (remote.keys + local.keys + synced.keys).filter(SYNCED_NOTE::matches)
-        val round = Round(server, cipher, remote, synced)
-        val bookRound = books?.takeIf { server.hasBooks }?.let { BookRound(round, it, store, syncedBooks, takesBooks) }
+        val bookRound = books?.let { BookRound(otherRound, it, store, syncedBooks, takesBooks) }
 
         val failures = AtomicInteger()
         val limit = Semaphore(TRANSFERS)
@@ -361,35 +391,50 @@ class Syncer(
                 val notes = paths.groupBy(Round::noteOf).map { (note, parts) -> suspend { round.syncNote(place, note, parts, local) } }
                 val oldNotes = remote.keys.filter { it.endsWith(OLD_NOTE) }.map { suspend { round.importOldNote(place, it, local) } }
                 val bookTasks = bookRound?.tasks().orEmpty()
-                (notes + oldNotes + bookTasks).map { task -> async { attempt(task) } }.awaitAll()
+                val settingsTask = listOfNotNull(settings).map { suspend { otherRound.saveSettings(it) } }
+                (notes + oldNotes + bookTasks + settingsTask).map { task -> async { attempt(task) } }.awaitAll()
             }
         } finally {
             if (account.isSame(this.account)) writeState()
-            if (round.hasArrivals) withContext(NonCancellable + Dispatchers.Main) { arrivals++ }
+            if (round.hasArrivals || otherRound.hasArrivals) withContext(NonCancellable + Dispatchers.Main) { arrivals++ }
         }
         hasWaitingBooks = bookRound?.hasWaiting == true
-        if (round.hasCopies) request()
+        if (round.hasCopies || otherRound.hasCopies) request()
         return if (failures.get() > 0) SyncProblem.SomeFiles else null
     }
 
-    private fun readCipher(account: Account, server: Remote, files: List<RemoteFile>): FileCipher {
+    /** The settings that the other devices have saved, or this one before the app was installed again. Throws an IOException. */
+    suspend fun savedSettings(): List<SavedSettings> = withContext(Dispatchers.IO) {
+        val account = checkNotNull(account)
+        val own = checkNotNull(settings).device
+        val apart = connectToBooks(account)
+        startRound(account, apart ?: connect(account), isApart = apart != null).readSettings(own)
+    }
+
+    private fun readCipher(account: Account, server: Remote, files: List<RemoteFile>, isApart: Boolean): FileCipher {
         val password = checkNotNull(account.encryptionPassword)
-        val known = files.find { it.name == server.format.configName && it.size > 0 }
+        val savedConfig = if (isApart) account.booksConfig else account.config
+        val savedVersion = if (isApart) account.booksConfigVersion else account.configVersion
+        val file = files.find { it.name == server.format.configName }
+        val known = file?.takeIf { it.size > 0 }
         val (config, version) = when {
+            // The person signed in when there were only notes
+            known == null && savedConfig.isEmpty() -> createConfig(server, password)
             // Someone emptied the folder
-            known == null -> account.config to writeConfig(server, account.config)
-            known.version == account.configVersion && known.version.isNotEmpty() -> account.config to known.version
+            known == null -> savedConfig to writeConfig(server, savedConfig, file)
+            known.version == savedVersion && known.version.isNotEmpty() -> savedConfig to known.version
             else -> readConfig(server, files) ?: throw IOException("The key isn't there anymore")
         }
-        val cipher = opened?.takeIf { it.first == password && it.second == config }?.third ?: server.format.open(password, config)
-        opened = Triple(password, config, cipher)
-        if (config != account.config || version != account.configVersion) change(account) { it.copy(config = config, configVersion = version) }
+        val cipher = open(server, password, config)
+        if (config != savedConfig || version != savedVersion) change(account) {
+            if (isApart) it.copy(booksConfig = config, booksConfigVersion = version) else it.copy(config = config, configVersion = version)
+        }
         return cipher
     }
 
     /** A path from the server could try to get out of the folder of the notes. */
     private fun isSafe(path: String) =
-        (path.startsWith("/") || isBookPath(path)) && '\\' !in path && path.split('/').none { it == ".." || it == "." }
+        (path.startsWith("/") || isBookPath(path) || isSettingsPath(path)) && '\\' !in path && path.split('/').none { it == ".." || it == "." }
 
     // What was synced before
 
@@ -440,7 +485,8 @@ class Syncer(
             val auth = if (DrimeAuth.isAvailable) DrimeAuth(ReturnPage.of(app, DRIME)) else null
             val network = app.getSystemService(ConnectivityManager::class.java)
             return Syncer(
-                store, DeviceAccountStore(app), File(app.filesDir, "synced.json"), BookStore.of(app), auth, network::isActiveNetworkMetered,
+                store, DeviceAccountStore(app), File(app.filesDir, "synced.json"), BookStore.of(app), auth,
+                Settings.of(app), network::isActiveNetworkMetered,
             ).also { instance = it }
         }
     }

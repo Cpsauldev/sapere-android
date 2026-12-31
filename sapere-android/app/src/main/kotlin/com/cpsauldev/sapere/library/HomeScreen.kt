@@ -5,20 +5,16 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +42,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cpsauldev.sapere.FlutterApp
@@ -65,23 +62,28 @@ enum class Section(@StringRes val label: Int, @DrawableRes val icon: Int, @Drawa
     Settings(R.string.settings, R.drawable.ic_settings, R.drawable.ic_settings_fill),
 }
 
-private val TAB_PADDING = 12.dp
 private val TAB_HEIGHT = 48.dp
 private val TAB_LINE = 2.dp
 private val TAB_LINE_SPACE = 4.dp
 
-/** The sections, which take the place of the title of the screen on a tablet. Null on a phone, which has them at the bottom. */
-val LocalSections = compositionLocalOf<(@Composable () -> Unit)?> { null }
-
-/** What goes at the top of a section: the sections themselves, or only its name on a phone. */
-@Composable
-fun SectionTitle(name: String) {
-    val sections = LocalSections.current
-    if (sections != null) sections() else Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+/** The space at the sides of each name, and how small the names are, from the best to what fits in less space. */
+private enum class TabSize(val padding: Dp, val isSmall: Boolean) {
+    Large(12.dp, false),
+    Medium(10.dp, false),
+    Small(6.dp, true),
 }
 
+private val TabSize.style
+    @Composable get() = with(MaterialTheme.typography) { if (isSmall) titleSmall else titleMedium }
+
+/** The sections, which take the place of the title of the screen. */
+val LocalSections = compositionLocalOf<@Composable () -> Unit> { {} }
+
+/** As wide as the buttons of the notes, so that the names of the sections are the same in all of them. */
+@Composable
+fun NoActions() = Spacer(Modifier.width(48.dp * if (isWide()) 4 else 1))
+
 /** Everything except the notes themselves. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeScreen(
     store: NoteStore,
@@ -115,45 +117,35 @@ fun HomeScreen(
         else -> LibraryScreen(library, onOpen) { isTrashOpen = true }
     }
 
-    if (isWide()) {
-        CompositionLocalProvider(LocalSections provides { SectionTabs(section, ::choose) }) { Content() }
-    } else {
-        Column(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) { Content() }
-            ShortNavigationBar {
-                for (item in Section.entries) {
-                    ShortNavigationBarItem(
-                        selected = item == section,
-                        onClick = { choose(item) },
-                        icon = { SectionIcon(item, section) },
-                        label = { Text(stringResource(item.label)) },
-                    )
-                }
-            }
-        }
-    }
+    CompositionLocalProvider(LocalSections provides { SectionTabs(section, ::choose) }) { Content() }
 }
 
 /** The sections next to each other. If their names don't fit, only the current one has it and the others have their icons. */
 @Composable
 private fun SectionTabs(section: Section, onChoose: (Section) -> Unit) {
-    val style = MaterialTheme.typography.titleMedium
     val measurer = rememberTextMeasurer()
-    BoxWithConstraints {
+    // On a phone, the first name starts where the notes do
+    val start = if (isWide()) 0.dp else TabSize.Medium.padding
+    BoxWithConstraints(Modifier.offset(x = -start)) {
         val names = Section.entries.map { stringResource(it.label) }
+        val styles = TabSize.entries.associateWith { it.style }
         val density = LocalDensity.current
-        val hasNames = remember(names, style, density, maxWidth) {
-            val texts = with(density) { names.sumOf { measurer.measure(it, style, maxLines = 1).size.width }.toDp() }
-            texts + TAB_PADDING * 2 * names.size <= maxWidth
+        val space = maxWidth + start
+        val fitting = remember(names, styles, density, space) {
+            styles.entries.find { (size, style) ->
+                val texts = with(density) { names.sumOf { measurer.measure(it, style, maxLines = 1).size.width }.toDp() }
+                texts + size.padding * 2 * names.size <= space
+            }?.key
         }
-        Row(Modifier.selectableGroup()) {
-            for (item in Section.entries) SectionTab(item, section, hasNames || item == section) { onChoose(item) }
+        val size = fitting ?: TabSize.Medium
+        Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).selectableGroup()) {
+            for (item in Section.entries) SectionTab(item, section, size, fitting != null || item == section) { onChoose(item) }
         }
     }
 }
 
 @Composable
-private fun SectionTab(item: Section, current: Section, hasName: Boolean, onClick: () -> Unit) {
+private fun SectionTab(item: Section, current: Section, size: TabSize, hasName: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val name = stringResource(item.label)
     val isSelected = item == current
@@ -168,14 +160,14 @@ private fun SectionTab(item: Section, current: Section, hasName: Boolean, onClic
         color = Color.Transparent,
         contentColor = if (isSelected) colors.onSurface else colors.onSurfaceVariant.copy(alpha = 0.8f),
     ) {
-        Box(Modifier.height(TAB_HEIGHT).padding(horizontal = TAB_PADDING), Alignment.Center) {
+        Box(Modifier.height(TAB_HEIGHT).padding(horizontal = size.padding), Alignment.Center) {
             if (hasName) {
                 Text(
                     name,
                     if (isSelected) Modifier.underlined(colors.onSurface) else Modifier,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = size.style,
                 )
             } else {
                 SectionIcon(item, current)
@@ -185,7 +177,7 @@ private fun SectionTab(item: Section, current: Section, hasName: Boolean, onClic
 }
 
 /** A line below, as wide as the text. */
-private fun Modifier.underlined(color: Color) = drawBehind {
+internal fun Modifier.underlined(color: Color) = drawBehind {
     drawRect(color, Offset(0f, size.height + TAB_LINE_SPACE.toPx()), Size(size.width, TAB_LINE.toPx()))
 }
 

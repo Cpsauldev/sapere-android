@@ -40,6 +40,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
@@ -59,6 +60,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
@@ -317,7 +319,6 @@ class AppTest {
         for (section in listOf("Libros", "Ajustes", "Apuntes")) {
             compose.onNodeWithText(section).performClick()
             compose.onNodeWithText(section).assertIsSelected()
-            // The settings also have a group for the books
             for (other in listOf("Apuntes", "Libros", "Pizarra", "Ajustes")) compose.onNode(hasText(other) and isSelectable()).assertIsDisplayed()
             screenshot("secciones_${section.lowercase()}")
         }
@@ -333,6 +334,102 @@ class AppTest {
         compose.onAllNodesWithText("Apuntes").onFirst().performClick()
         compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText("Golden ratio").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithText("CM Welcome Back").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Atrás").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `has the sections at the top of a phone`() = hasSectionsOnPhone("movil")
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h740dp-night-xhdpi")
+    fun `has the sections at the top of a small phone`() = hasSectionsOnPhone("movil_pequeno")
+
+    @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `has the sections at the top of a phone with electronic ink`() {
+        Settings.of(ApplicationProvider.getApplicationContext()).screen = ScreenChoice.Eink
+        hasSectionsOnPhone("movil_tinta")
+    }
+
+    private fun hasSectionsOnPhone(name: String) = launch {
+        val sections = listOf("Apuntes", "Libros", "Pizarra", "Ajustes")
+        fun choose(item: String) {
+            compose.onNodeWithContentDescription("Más").performClick()
+            compose.onNodeWithText(item).performClick()
+        }
+        waitForPainting()
+        for (section in listOf("Libros", "Ajustes", "Apuntes")) {
+            compose.onNodeWithText(section).performClick()
+            compose.onNodeWithText(section).assertIsSelected()
+            for (other in sections) compose.onNode(hasText(other) and isSelectable()).assertIsDisplayed()
+            screenshot("secciones_${name}_${section.lowercase()}")
+        }
+        compose.onNodeWithContentDescription("Más").performClick()
+        screenshotMenu("secciones_${name}_menu")
+        compose.onNodeWithText("Ordenar").performClick()
+        compose.onNodeWithText("Más recientes primero").performClick()
+        assertEquals(NoteOrder.Newest, Settings.of(ApplicationProvider.getApplicationContext()).noteOrder)
+        choose("Ordenar")
+        compose.onNodeWithText("Nombre, de la A a la Z").performClick()
+
+        choose("Carpeta nueva")
+        compose.onNode(hasSetTextAction()).performTextReplacement("Física")
+        compose.onNodeWithText("Guardar").performClick()
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText("Física").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Física").performClick()
+        waitForPainting()
+        for (other in sections) compose.onNode(hasText(other) and isSelectable()).assertIsDisplayed()
+        screenshot("secciones_${name}_carpeta")
+        compose.onNode(hasText("Apuntes") and isSelectable()).performClick()
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText("Física").fetchSemanticsNodes().isNotEmpty() }
+        choose("Papelera")
+        compose.onNodeWithText("La papelera está vacía").assertIsDisplayed()
+    }
+
+    /** The menu is in its own window. */
+    private fun screenshotMenu(name: String) {
+        compose.waitForIdle()
+        val view = (compose.onAllNodes(isRoot()).onLast().fetchSemanticsNode().root as ViewRootForTest).view.rootView
+        val image = compose.runOnIdle { createBitmap(view.width, view.height).also { view.draw(Canvas(it)) } }
+        File(System.getProperty("sapere.screenshots")!!, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `opens the topics of the settings on a phone`() = launch { activity ->
+        compose.onNodeWithText("Ajustes").performClick()
+        val topics = mapOf(
+            "Apariencia" to "Tema", "Escritura" to "Escribir con el dedo", "Cuadernos" to "Dos páginas en apaisado",
+            "Lectura" to "Asistente de lectura", "Nube y copias" to "Copia de seguridad", "Privacidad" to "Diagnósticos",
+            "Acerca de" to "Licencias",
+        )
+        for ((topic, setting) in topics) {
+            compose.onNodeWithText(topic).assertIsDisplayed().performClick()
+            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(setting))
+            compose.onNodeWithText("Apuntes").assertDoesNotExist()
+            screenshot("tema_movil_$topic")
+            compose.onNodeWithContentDescription("Atrás").performClick()
+        }
+        // Also with the button of the system
+        compose.onNodeWithText("Privacidad").performClick()
+        compose.waitForIdle()
+        activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText("Apariencia").assertIsDisplayed()
+        compose.onNodeWithText("Ajustes").assertIsSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "es-w1280dp-h800dp-land-mdpi")
+    fun `has the topics of the settings next to them on a tablet`() = launch {
+        compose.onNodeWithText("Ajustes").performClick()
+        compose.onNode(hasText("Apariencia") and isSelectable()).assertIsSelected()
+        compose.onNodeWithText("Letra fácil de leer").assertIsDisplayed()
+        screenshot("temas_apaisado")
+        compose.onNodeWithText("Escritura").performClick()
+        compose.onNode(hasText("Escritura") and isSelectable()).assertIsSelected()
+        compose.onNodeWithText("Letra fácil de leer").assertDoesNotExist()
+        compose.onNodeWithText("Escribir con el dedo").assertIsDisplayed()
+        screenshot("temas_apaisado_escritura")
     }
 
     @Test
@@ -354,7 +451,7 @@ class AppTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w600dp-h960dp-xhdpi")
+    @Config(qualifiers = "de-w320dp-h640dp-xhdpi")
     fun `the names of the sections may not fit`() = launch {
         waitForPainting()
         screenshot("secciones_estrecho")
@@ -870,6 +967,18 @@ class AppTest {
     fun `asks for a tip on a phone`() = asksForTip("movil")
 
     @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `asks for a tip in the dark`() {
+        val settings = Settings.of(ApplicationProvider.getApplicationContext())
+        settings.theme = ThemeChoice.Dark
+        try {
+            asksForTip("oscuro")
+        } finally {
+            settings.theme = ThemeChoice.System
+        }
+    }
+
+    @Test
     fun `asks for a tip on a tablet`() = asksForTip("tablet")
 
     @Test
@@ -994,7 +1103,7 @@ class AppTest {
         settings.screen = ScreenChoice.Eink
         try {
             launch {
-                compose.onNodeWithText("Ajustes").performClick()
+                openSettings("Acerca de")
                 compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
                 compose.onNodeWithText("Invitar a un café").performScrollTo().performClick()
                 showsTipCode(it, name)
@@ -1007,7 +1116,7 @@ class AppTest {
     @Test
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `has the tips in the settings`() = launch {
-        compose.onNodeWithText("Ajustes").performClick()
+        openSettings("Acerca de")
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
         compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
         screenshot("propina_ajustes")
@@ -1029,7 +1138,7 @@ class AppTest {
         Tips.finished(settings)
         assertFalse(Tips.isAsking)
         launch {
-            compose.onNodeWithText("Ajustes").performClick()
+            openSettings("Acerca de")
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
             compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
             screenshot("play_ajustes")
@@ -1043,7 +1152,7 @@ class AppTest {
 
     @Test
     fun `shows the licenses`() = launch {
-        compose.onNodeWithText("Ajustes").performClick()
+        openSettings("Acerca de")
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
         compose.onNodeWithText("Licencias").performClick()
         compose.waitUntil(TIMEOUT) {
@@ -1055,17 +1164,18 @@ class AppTest {
     @Test
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `opens the privacy policy and the legal notice`() = opensTheWebsite(
-        "Ajustes", "Política de privacidad" to "privacidad.html", "Aviso legal" to "aviso-legal.html",
+        "Ajustes", "Acerca de", "Política de privacidad" to "privacidad.html", "Aviso legal" to "aviso-legal.html",
     )
 
     @Test
     @Config(qualifiers = "fr-w400dp-h850dp-xhdpi")
     fun `opens the policies in English for other languages`() = opensTheWebsite(
-        "Paramètres", "Politique de confidentialité" to "privacy.html", "Mentions légales" to "legal.html",
+        "Paramètres", "À propos", "Politique de confidentialité" to "privacy.html", "Mentions légales" to "legal.html",
     )
 
-    private fun opensTheWebsite(settings: String, vararg pages: Pair<String, String>) = launch {
+    private fun opensTheWebsite(settings: String, about: String, vararg pages: Pair<String, String>) = launch {
         compose.onNodeWithText(settings).performClick()
+        compose.onNodeWithText(about).performClick()
         val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
         for ((label, page) in pages) {
             compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(label))
@@ -1081,9 +1191,7 @@ class AppTest {
     @Test
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `shares the diagnostics`() = launch {
-        compose.onNodeWithText("Ajustes").performClick()
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Diagnósticos"))
-        compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
+        openSettings("Privacidad")
         screenshot("diagnosticos")
         compose.onNodeWithText("Compartir diagnósticos").performClick()
         val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
@@ -1098,8 +1206,7 @@ class AppTest {
 
     @Test
     fun `asks for a server to sync with`() = launch {
-        compose.onNodeWithText("Ajustes").performClick()
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Conectar con Nextcloud"))
+        openSettings("Nube y copias")
         compose.onNodeWithText("Conectar con Nextcloud").performClick()
         compose.onNodeWithText("Siguiente").assertIsNotEnabled()
         compose.onNodeWithText("Servidor").performTextInput("nube.example.com")
@@ -1132,7 +1239,7 @@ class AppTest {
     @Test
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `asks for the password of the backups`() = launch {
-        compose.onNodeWithText("Ajustes").performClick()
+        openSettings("Nube y copias")
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Copia automática"))
         screenshot("copia_ajustes")
         compose.onNodeWithText("Copia automática").performClick()
@@ -2264,6 +2371,11 @@ class AppTest {
     private fun launchWith(note: String, test: (ActivityScenario<MainActivity>, String) -> Unit) {
         val name = store.create(note).nameWithoutExtension
         launch { test(it, name) }
+    }
+
+    private fun openSettings(topic: String) {
+        compose.onNodeWithText("Ajustes").performClick()
+        compose.onNodeWithText(topic).performScrollTo().performClick()
     }
 
     private fun scrollTo(name: String) = compose.waitUntil(TIMEOUT) {

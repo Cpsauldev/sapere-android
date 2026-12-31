@@ -1,6 +1,6 @@
 # Política de privacidad de Sapere
 
-Última modificación: 30 de diciembre de 2026.
+Última modificación: 31 de diciembre de 2026.
 
 Esta política explica qué datos trata Sapere, la app para Android de cuadernos y
 libros, y qué ocurre con ellos. Sigue el Reglamento (UE) 2016/679 (RGPD) y la Ley
@@ -53,7 +53,7 @@ identificador tuyo o del dispositivo.
 
 - **Finalidad**: encontrar y corregir fallos.
 - **Base jurídica**: tu consentimiento (artículo 6.1.a del RGPD). Puedes retirarlo
-  cuando quieras en Ajustes › Diagnósticos › «Enviar informes de fallos». La app
+  cuando quieras en Ajustes › Privacidad › Diagnósticos › «Enviar informes de fallos». La app
   deja de enviarlos en ese momento, y borra los que estaban pendientes.
 - **Conservación**: cada informe se borra como máximo a los 90 días.
 
@@ -112,9 +112,10 @@ Ninguna de estas funciones está activada hasta que la usas.
 
 ### 3.1. Sincronización con Nextcloud
 
-Eliges tú el servidor. La app le envía tus cuadernos, cifrados antes en el
-dispositivo, igual que sus nombres. También guarda en él la clave, cifrada con tu
-contraseña de cifrado. Los libros no se envían.
+Eliges tú el servidor. La app le envía tus cuadernos, con sus imágenes, PDF y
+grabaciones, tus libros, con lo que haces en ellos, y una copia de los ajustes de la
+app con el modelo del dispositivo. Todo, también los nombres, se cifra antes en el
+dispositivo. También guarda en él la clave, cifrada con tu contraseña de cifrado.
 
 El servidor puede ver tu nombre de usuario, tu dirección IP, y cuántos archivos hay,
 su tamaño y cuándo cambian. La conexión siempre va cifrada: la app solo
@@ -124,8 +125,8 @@ acepta servidores con `https://`.
 
 Si conectas tu cuenta, la app envía a Drime tus cuadernos, con sus imágenes, PDF y
 grabaciones, y tus libros, con su portada, título, autor y estante, por dónde vas y
-cuándo los abriste, los subrayados, los marcadores y las notas. Todo, también los
-nombres, se cifra antes en el dispositivo. La clave se guarda en Drime, cifrada con
+cuándo los abriste, los subrayados, los marcadores y las notas. También una copia de
+los ajustes de la app con el modelo del dispositivo. Todo, también los nombres, se cifra antes en el dispositivo. La clave se guarda en Drime, cifrada con
 una contraseña que eliges tú y que no se envía.
 
 Drime puede ver los datos de tu cuenta, tu dirección IP, y cuántos archivos hay, su
@@ -236,7 +237,9 @@ Para los datos que están en un servicio del apartado 3, dirígete a ese servici
 
 - **En el dispositivo**: borra los cuadernos y vacía la papelera, y borra los libros.
   Al desinstalar la app se borra todo.
-- **En Nextcloud**: borra allí los archivos.
+- **En Nextcloud**: lo que borras en la app se borra también allí en la siguiente
+  sincronización, y queda un archivo vacío para avisar a tus otros dispositivos. Para
+  borrarlo todo, borra allí las carpetas «Saber» y «Sapere».
 - **En Drime**: lo que borras en la app se borra también en Drime en la siguiente
   sincronización. Queda allí un archivo pequeño, con el nombre cifrado y sin
   contenido, para avisar a tus otros dispositivos. Al desconectar la cuenta, la app

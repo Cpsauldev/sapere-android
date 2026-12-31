@@ -8,28 +8,34 @@ import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.provider.Settings.ACTION_APP_LOCALE_SETTINGS
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -44,9 +50,11 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -64,8 +72,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.cpsauldev.sapere.BuildConfig
@@ -92,14 +104,17 @@ import com.cpsauldev.sapere.books.VoicesSheet
 import com.cpsauldev.sapere.currentLanguage
 import com.cpsauldev.sapere.editor.ActionButton
 import com.cpsauldev.sapere.editor.ColorPicker
+import com.cpsauldev.sapere.isWide
 import com.cpsauldev.sapere.shareFile
 import com.cpsauldev.sapere.sync.Quota
+import com.cpsauldev.sapere.sync.RestoreSettingsDialog
 import com.cpsauldev.sapere.sync.SignInDialog
 import com.cpsauldev.sapere.sync.SyncProblem
 import com.cpsauldev.sapere.sync.SyncService
 import com.cpsauldev.sapere.sync.SyncWorker
 import com.cpsauldev.sapere.sync.Syncer
 import com.cpsauldev.sapere.vault.LocalVaultPrompts
+import com.cpsauldev.sapere.windowWidth
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -111,52 +126,154 @@ private const val WEBSITE = "https://cpsauldev.github.io/sapere-web/"
 
 private val ACCENTS = listOf(0xFF6750A4, 0xFF1A73E8, 0xFF00796B, 0xFF2E7D32, 0xFFF9A825, 0xFFD84315, 0xFFC2185B).map { it.toInt() }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+/** What the settings are about. */
+private enum class Topic(@StringRes val label: Int, @StringRes val summary: Int, @DrawableRes val icon: Int) {
+    Appearance(R.string.appearance, R.string.appearance_summary, R.drawable.ic_palette),
+    Writing(R.string.writing, R.string.writing_summary, R.drawable.ic_stylus),
+    Notes(R.string.notes, R.string.notes_summary, R.drawable.ic_edit_document),
+    Reading(R.string.reading, R.string.reading_summary, R.drawable.ic_auto_stories),
+    Cloud(R.string.cloud, R.string.cloud_summary, R.drawable.ic_cloud),
+    Privacy(R.string.privacy, R.string.privacy_summary, R.drawable.ic_lock),
+    About(R.string.about, R.string.about_summary, R.drawable.ic_info),
+}
+
+private val TOPICS_WIDTH = 280.dp
+private val WIDE_TOPICS_WIDTH = 360.dp
+/** From this width of the window, the topics can use more. */
+private val WIDE_WINDOW = 840.dp
+/** Longer lines are hard to follow to their switch. */
+private val MAX_DETAILS_WIDTH = 720.dp
+
+/** The topics, with the settings of one of them next to them, or in their place on a phone. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen() {
-    val context = LocalContext.current
-    val settings = Settings.of(context)
+    // Null if the person hasn't chosen one yet
+    var chosen by rememberSaveable { mutableStateOf<Topic?>(null) }
+    val isWide = isWide()
+    val alone = chosen.takeIf { !isWide }
+    val shown = chosen ?: Topic.Appearance
+    BackHandler(alone != null) { chosen = null }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(title = { SectionTitle(stringResource(R.string.settings)) }, scrollBehavior = scroll)
+            TopAppBar(
+                title = {
+                    if (alone == null) {
+                        LocalSections.current()
+                    } else {
+                        Text(stringResource(alone.label), Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+                navigationIcon = { if (alone != null) ActionButton(R.drawable.ic_arrow_back, R.string.back) { chosen = null } },
+                actions = { if (alone == null) NoActions() },
+                // Two lists can't share it
+                scrollBehavior = scroll.takeIf { !isWide },
+            )
         },
     ) { padding ->
         val direction = LocalLayoutDirection.current
-        // Two columns on a tablet
-        LazyVerticalStaggeredGrid(
-            StaggeredGridCells.Adaptive(360.dp),
-            contentPadding = PaddingValues(
-                start = padding.calculateStartPadding(direction) + 16.dp,
-                end = padding.calculateEndPadding(direction) + 16.dp,
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 16.dp,
-            ),
-            verticalItemSpacing = 24.dp,
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            item { Appearance(settings, context) }
-            item { Writing(settings, context) }
-            item { Notes(settings) }
-            item { BookSettings(settings) }
-            item { Sync(settings, context) }
-            item { BackupSettings() }
-            item { Protection() }
-            item { Assistant() }
-            item { DiagnosticSettings(context) }
-            item { About(context) }
+        val sides = Modifier
+            .fillMaxSize()
+            .padding(start = padding.calculateStartPadding(direction), end = padding.calculateEndPadding(direction))
+            .padding(top = padding.calculateTopPadding())
+        val bottom = padding.calculateBottomPadding() + 16.dp
+        when {
+            isWide -> Row(sides) {
+                Topics(shown, bottom, Modifier.width(if (windowWidth() >= WIDE_WINDOW) WIDE_TOPICS_WIDTH else TOPICS_WIDTH)) { chosen = it }
+                VerticalDivider(Modifier.padding(bottom = bottom))
+                TopicSettings(shown, hasTitle = true, PaddingValues(24.dp, 0.dp, 16.dp, bottom))
+            }
+            alone != null -> Box(sides) { TopicSettings(alone, hasTitle = false, PaddingValues(16.dp, 0.dp, 16.dp, bottom)) }
+            else -> Topics(null, bottom, sides) { chosen = it }
+        }
+    }
+}
+
+/** [current] is the one whose settings are next to them, if there's space for that. */
+@Composable
+private fun Topics(current: Topic?, bottom: Dp, modifier: Modifier, onChoose: (Topic) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = bottom).selectableGroup()) {
+        for (topic in Topic.entries) {
+            val isCurrent = topic == current
+            val action = if (current == null) {
+                Modifier.clickable { onChoose(topic) }
+            } else {
+                Modifier.selectable(isCurrent, role = Role.Tab) { onChoose(topic) }
+            }
+            Row(
+                action.fillMaxWidth().padding(16.dp, 12.dp),
+                Arrangement.spacedBy(16.dp),
+                Alignment.CenterVertically,
+            ) {
+                val tint = if (isCurrent) colors.onSurface else colors.onSurfaceVariant
+                Icon(painterResource(topic.icon), contentDescription = null, tint = tint)
+                Column(Modifier.weight(1f), Arrangement.spacedBy(if (current == null) 0.dp else 8.dp)) {
+                    Text(
+                        stringResource(topic.label),
+                        if (isCurrent) Modifier.underlined(colors.onSurface) else Modifier,
+                        color = if (isCurrent || current == null) colors.onSurface else colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(stringResource(topic.summary), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+                if (current == null) Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = colors.onSurfaceVariant)
+            }
         }
     }
 }
 
 @Composable
-private fun Appearance(settings: Settings, context: Context) = Group(R.string.appearance) {
+private fun TopicSettings(topic: Topic, hasTitle: Boolean, padding: PaddingValues) {
+    val context = LocalContext.current
+    val settings = Settings.of(context)
+    // Each one starts at the top
+    key(topic) {
+        LazyColumn(
+            Modifier.widthIn(max = MAX_DETAILS_WIDTH).fillMaxHeight(),
+            contentPadding = padding,
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            if (hasTitle) {
+                item {
+                    Text(
+                        stringResource(topic.label),
+                        Modifier.padding(top = 12.dp).semantics { heading() },
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
+            }
+            when (topic) {
+                Topic.Appearance -> item { Appearance(settings, context) }
+                Topic.Writing -> item { Writing(settings, context) }
+                Topic.Notes -> item { Notes(settings) }
+                Topic.Reading -> {
+                    item { BookSettings(settings) }
+                    item { Assistant() }
+                }
+                Topic.Cloud -> {
+                    item { Sync(settings, context) }
+                    item { BackupSettings() }
+                }
+                Topic.Privacy -> {
+                    item { Protection() }
+                    item { DiagnosticSettings(context) }
+                }
+                Topic.About -> item { About(context) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Appearance(settings: Settings, context: Context) = Group {
     choice(R.drawable.ic_dark_mode, R.string.theme, ThemeChoice.entries, settings::theme) { stringResource(it.label) }
     val detected = if (Eink.isDetected) R.string.eink_detected else R.string.eink_not_detected
     choice(R.drawable.ic_tablet, R.string.screen, ScreenChoice.entries, settings::screen, detected) { stringResource(it.label) }
     if (settings.isEink) toggle(R.drawable.ic_monochrome_photos, R.string.gray_colors, settings::prefersGray, R.string.gray_colors_details)
-    if (!settings.prefersGray) row { Row(it, R.drawable.ic_palette, stringResource(R.string.accent_color)) { Accents(settings) } }
+    if (!settings.prefersGray) row { ChoiceRow(it, R.drawable.ic_palette, stringResource(R.string.accent_color)) { Accents(settings) } }
     toggle(R.drawable.ic_text_fields, R.string.legible_font, settings::usesLegibleFont, R.string.legible_font_details)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         link(R.drawable.ic_language, R.string.language) {
@@ -166,7 +283,7 @@ private fun Appearance(settings: Settings, context: Context) = Group(R.string.ap
 }
 
 @Composable
-private fun Writing(settings: Settings, context: Context) = Group(R.string.writing) {
+private fun Writing(settings: Settings, context: Context) = Group {
     toggle(R.drawable.ic_draw, R.string.write_with_finger, settings.writesWithFinger, null, settings::chooseFinger)
     toggle(R.drawable.ic_stylus, R.string.detect_pen, settings.detectsPen, R.string.detect_pen_details, settings::choosePenDetection)
     toggle(R.drawable.ic_touch_app, R.string.show_finger_button, settings::showsFingerButton)
@@ -187,7 +304,7 @@ private fun Writing(settings: Settings, context: Context) = Group(R.string.writi
 }
 
 @Composable
-private fun Notes(settings: Settings) = Group(R.string.notes) {
+private fun Notes(settings: Settings) = Group {
     toggle(R.drawable.ic_fullscreen, R.string.tools_in_full_screen, settings::showsToolbarInFullScreen)
     toggle(R.drawable.ic_tablet, R.string.fill_screen, settings::fillsScreen, R.string.fill_screen_details)
     toggle(R.drawable.ic_auto_stories, R.string.two_pages, settings::showsPairs, R.string.two_pages_details)
@@ -219,6 +336,7 @@ private fun BookSettings(settings: Settings) {
 private fun Sync(settings: Settings, context: Context) {
     val syncer = Syncer.of(context)
     var signingIn by rememberSaveable { mutableStateOf<SyncService?>(null) }
+    var restores by rememberSaveable { mutableStateOf(false) }
     val account = syncer.account
     val quota by produceState<Quota?>(null, account?.server, syncer.lastSync) {
         value = try {
@@ -232,7 +350,7 @@ private fun Sync(settings: Settings, context: Context) {
         if (account == null) {
             action(R.drawable.ic_cloud, R.string.sign_in, R.string.sync_details) { signingIn = SyncService.Nextcloud }
             if (syncer.hasDrime) {
-                action(R.drawable.ic_cloud, R.string.sign_in_drime, R.string.drime_details) { signingIn = SyncService.Drime }
+                action(R.drawable.ic_cloud, R.string.sign_in_drime, R.string.sync_details) { signingIn = SyncService.Drime }
             }
             return@Group
         }
@@ -265,6 +383,7 @@ private fun Sync(settings: Settings, context: Context) {
                 settings.syncsInBackground = it
                 SyncWorker.setRegular(context, it)
             }
+            action(R.drawable.ic_settings_backup_restore, R.string.restore_settings, R.string.restore_settings_details) { restores = true }
         }
         action(R.drawable.ic_logout, R.string.sign_out, R.string.sign_out_details) {
             SyncWorker.setRegular(context, false)
@@ -272,6 +391,7 @@ private fun Sync(settings: Settings, context: Context) {
         }
     }
     signingIn?.let { SignInDialog(syncer, it) { signingIn = null } }
+    if (restores) RestoreSettingsDialog(syncer::savedSettings, settings) { restores = false }
 }
 
 private fun SyncProblem.explanation(service: SyncService) = when (this) {
@@ -392,7 +512,7 @@ private fun About(context: Context) {
     if (showsLicenses) LicensesSheet { showsLicenses = false }
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     val isSpanish = currentLanguage(LocalResources.current) == "es"
-    Group(R.string.about) {
+    Group {
         row { Row(it, R.drawable.ic_info, context.getString(R.string.app_name), context.getString(R.string.version, version)) }
         link(R.drawable.ic_draw, R.string.credits) {
             context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/Cpsauldev".toUri()))
@@ -481,10 +601,8 @@ internal class GroupRows {
         @StringRes details: Int? = null,
         name: @Composable (T) -> String,
     ) = row { shapes ->
-        Row(shapes, icon, stringResource(label), details?.let { stringResource(it) }) {
-            Box(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState())) {
-                Choice(options, setting.get(), setting::set) { Text(name(it)) }
-            }
+        ChoiceRow(shapes, icon, stringResource(label), details?.let { stringResource(it) }) {
+            Choice(options, setting.get(), setting::set) { Text(name(it)) }
         }
     }
 
@@ -533,6 +651,28 @@ private fun Row(
     },
 ) { Text(label) }
 
+/** What there is to choose from is below the icon too, so that it fits on a phone. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ChoiceRow(
+    shapes: ListItemShapes, @DrawableRes icon: Int, label: String, details: String? = null, choices: @Composable () -> Unit,
+) = SegmentedListItem(
+    shapes = shapes,
+    colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val color = MaterialTheme.colorScheme.onSurfaceVariant
+            Icon(painterResource(icon), contentDescription = null, tint = color)
+            Column {
+                Text(label)
+                if (details != null) Text(details, color = color, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        choices()
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun Group(@StringRes title: Int? = null, collect: GroupRows.() -> Unit) {
@@ -555,7 +695,7 @@ private fun Accents(settings: Settings) {
     var isPicking by remember { mutableStateOf(false) }
     val chosen = settings.accentColor
     val others = listOf(chosen).filter { it != 0 && it !in ACCENTS }
-    Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState())) {
+    FlowRow {
         val device = stringResource(R.string.device_colors)
         Accent(0, device, chosen == 0) { settings.accentColor = 0 }
         (ACCENTS + others).forEachIndexed { index, color ->

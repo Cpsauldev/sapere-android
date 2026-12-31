@@ -23,7 +23,12 @@ import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import org.xmlpull.v1.XmlPullParserFactory
 
-private const val FOLDER = "Saber"
+/** The Flutter app has it too, and would show the notes of the books that are here. */
+private const val NOTES_FOLDER = "Saber"
+
+/** Everything else, which only this app reads. */
+private const val FOLDER = "Sapere"
+
 private const val DAV = "DAV:"
 
 class User(val name: String, val quota: Quota?)
@@ -34,18 +39,23 @@ class LoginPage(val url: String, val token: String, val endpoint: HttpUrl)
 class Login(val server: String, val name: String, val password: String)
 
 /** The part of Nextcloud that the app uses. Everything here blocks the thread. */
-class Nextcloud(server: String, name: String = "", password: String = "") : Remote {
-    override val format get() = RemoteCipher
-
-    /** The Flutter app doesn't have books, and would show the notes in them. */
-    override val hasBooks get() = false
+class Nextcloud(
+    server: String,
+    name: String = "",
+    password: String = "",
+    /** Whether it's the folder that the Flutter app has too, which only has notes. */
+    private val isShared: Boolean = true,
+) : Remote {
+    override val format: CipherFormat get() = if (isShared) RemoteCipher else SealedCipher
+    override val hasBooks get() = !isShared
+    private val folder = if (isShared) NOTES_FOLDER else FOLDER
 
     private val server = parse(server) ?: throw IOException("Bad address")
     private val credentials = Credentials.basic(name, password, Charsets.UTF_8)
 
     // Files
 
-    private fun url(name: String) = path("remote.php", "webdav", FOLDER, name)
+    private fun url(name: String) = path("remote.php", "webdav", folder, name)
 
     override fun list(): List<RemoteFile>? {
         val body = """
@@ -62,16 +72,29 @@ class Nextcloud(server: String, name: String = "", password: String = "") : Remo
     } != null
 
     override fun upload(name: String, contents: File, modified: Long, previous: RemoteFile?): String =
-        upload(name, contents.asRequestBody(), modified)
+        upload(name, contents.asRequestBody(), modified, previous)
 
-    private fun upload(name: String, contents: RequestBody, modified: Long): String {
+    /**
+     * A file is replaced in its place. Another device could have changed what is
+     * in a book since the list was made, and then the server answers 412.
+     */
+    private fun upload(name: String, contents: RequestBody, modified: Long, previous: RemoteFile?): String {
         val request = request(url(name)).header("X-OC-MTime", "${modified / 1000}").put(contents)
+        if (!isShared) when {
+            previous == null -> request.header("If-None-Match", "*")
+            previous.version.isNotEmpty() -> request.header("If-Match", "\"${previous.version}\"")
+        }
         return send(request) { version(it.header("OC-ETag") ?: it.header("ETag")) }
     }
 
     /** The other devices see that a file is deleted because it's empty. */
     override fun delete(file: RemoteFile) {
-        upload(file.name, ByteArray(0).toRequestBody(), System.currentTimeMillis())
+        upload(file.name, ByteArray(0).toRequestBody(), System.currentTimeMillis(), file)
+    }
+
+    /** What nobody looks for anymore. */
+    override fun forget(files: List<RemoteFile>) {
+        for (file in files) ifFound { send(request(url(file.name)).delete()) {} }
     }
 
     override fun createFolder() {
