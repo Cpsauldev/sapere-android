@@ -3,7 +3,8 @@ name = "sapere_speech"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.94"
-license = "GPL-3.0-only"
+# Without Piper. See LICENSE.md
+license = "GPL-3.0-only OR EUPL-1.2"
 description = "Voces sin conexión de Sapere, que también usa D'Voile"
 publish = false
 
