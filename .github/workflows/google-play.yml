@@ -1,0 +1,91 @@
+name: Google Play
+
+# Sends each new version to the internal test of Google Play, after "Release". It's apart so that a problem
+# with Google doesn't make the release fail, which would also stop the F-Droid repository. By hand, it can
+# also take a version that is there already to another track.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the Release run that made the version, from its address
+        type: string
+        required: true
+      track:
+        description: Where to publish it. alpha is the closed test
+        type: choice
+        default: internal
+        options: [internal, alpha, production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play
+  cancel-in-progress: false
+
+jobs:
+  send:
+    name: Send to Google Play
+    if: >-
+      ${{ github.repository == 'Cpsauldev/sapere-android' && github.ref == 'refs/heads/main'
+      && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      # Lets this job ask Google for access without any stored password
+      id-token: write
+    env:
+      PLAY_PROVIDER: projects/898678130198/locations/global/workloadIdentityPools/github/providers/sapere
+      PLAY_ACCOUNT: github-play@com-example-myapplicatio-cd0a8.iam.gserviceaccount.com
+      RUN: ${{ inputs.run || github.event.workflow_run.id }}
+      TRACK: ${{ inputs.track || 'internal' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # "Release" also finishes well without a file when the version was already out
+      - name: Look for the signed file
+        id: file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          count="$(gh api "repos/$GH_REPO/actions/runs/$RUN/artifacts?name=google-play" --jq '[.artifacts[] | select(.expired | not)] | length')"
+          if [[ "$count" != 0 ]]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "::error::That run doesn't have the file for Google Play"
+            exit 1
+          else
+            echo "::notice::There isn't a new version for Google Play"
+          fi
+
+      - name: Download the signed file
+        if: ${{ steps.file.outputs.found == 'true' }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: google-play
+          path: bundle
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+
+      - name: Send it
+        if: ${{ steps.file.outputs.found == 'true' }}
+        run: |
+          set -euo pipefail
+          bundle="$(ls bundle/Sapere-*.aab)"
+          name="$(sed -nE 's|^bundle/Sapere-([0-9]+\.[0-9]+\.[0-9]+)\.aab$|\1|p' <<< "$bundle")"
+          # 2.12.0 is 212000, and 2.12.1 is 212010
+          IFS=. read -r major minor patch <<< "$name"
+          number=$((major * 100000 + minor * 1000 + patch * 10))
+          python3 .github/scripts/google_play.py "$bundle" "$number" "$name" "$TRACK"
