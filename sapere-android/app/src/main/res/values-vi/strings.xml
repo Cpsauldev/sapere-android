@@ -219,10 +219,9 @@
     <string name="welcome_pages">Lật trang như đọc sách</string>
     <string name="welcome_writing">Viết bằng bút hoặc ngón tay</string>
     <string name="welcome_ai">Hỏi AI về những gì bạn đọc và viết</string>
-    <string name="ai_use_select">Trong ghi chú, chọn “%1$s” rồi khoanh phần bạn muốn.</string>
-    <string name="ai_use_ask">“%1$s” giải thích, dịch hoặc tóm tắt phần đó và biến đổi công thức. Câu trả lời nằm ở lề trang.</string>
-    <string name="ai_use_handwriting">“%1$s” chuyển chữ viết tay của bạn thành văn bản.</string>
-    <string name="ai_use_books">Trong sách, chọn văn bản rồi chạm vào “%1$s”.</string>
+    <string name="ai_use_select">Khoanh một phần trong ghi chú</string>
+    <string name="ai_use_ask">Yêu cầu giải thích, dịch hoặc tóm tắt</string>
+    <string name="ai_use_books">Chọn văn bản trong sách</string>
     <string name="ai_optional">Không bắt buộc. Bạn cũng có thể kết nối sau trong phần cài đặt.</string>
     <string name="change_later">Bạn có thể thay đổi sau trong phần cài đặt.</string>
     <string name="start">Bắt đầu</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Bạn đã đạt giới hạn của gói ChatGPT hoặc giới hạn bạn đặt cho ứng dụng này.</string>
     <string name="chatgpt_offline">Không thể kết nối với ChatGPT. Hãy kiểm tra kết nối rồi thử lại.</string>
     <string name="chatgpt_unknown_problem">Đã xảy ra lỗi. Hãy thử lại.</string>
+    <string name="gemini_title">Dùng khóa Gemini của bạn</string>
     <string name="gemini_key">Khóa API Gemini</string>
     <string name="gemini_get_key">Lấy khóa</string>
     <string name="gemini_privacy">Phần bạn khoanh được gửi đến Google, và chỉ khi bạn yêu cầu. Nếu khóa của bạn không có gói trả phí, Google có thể dùng phần đó để cải thiện sản phẩm và có thể có người xem xét. Khóa được lưu dưới dạng mã hóa trên thiết bị này.</string>
@@ -406,6 +406,8 @@
     <string name="books">Sách</string>
     <string name="no_books">Thêm một cuốn sách từ thiết bị này</string>
     <string name="add_books">Thêm sách</string>
+    <string name="adding_books">Đang thêm %1$d/%2$d</string>
+    <string name="receiving_books">Đang nhận %1$d/%2$d</string>
     <string name="continue_reading">Đọc tiếp</string>
     <string name="all_books">Tất cả</string>
     <string name="reading_books">Đang đọc</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Phần của chủ đề trước</string>
     <string name="remove_from_contents">Xóa khỏi mục lục</string>
     <string name="listen">Nghe</string>
-    <string name="listen_to_book">Nghe sách</string>
     <string name="voice">Giọng đọc</string>
     <string name="voices">Giọng đọc</string>
     <string name="voices_details">Nghe sách bằng giọng đọc AI. Chỉ cần tải xuống một lần và dùng được khi không có kết nối. Nội dung sách không rời khỏi thiết bị này.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Không có giọng đọc bằng ngôn ngữ của sách này. Hãy chọn ngôn ngữ khác nếu vẫn muốn nghe.</string>
     <string name="dictionaries_details">Tra từ trong sách khi không có kết nối</string>
     <string name="speed">Tốc độ</string>
-    <string name="book_language">Ngôn ngữ của giọng đọc</string>
     <string name="own_language">Của sách</string>
     <string name="previous_sentence">Câu trước</string>
     <string name="next_sentence">Câu sau</string>
@@ -484,10 +484,18 @@
     <string name="sleep_timer_off">Tắt</string>
     <string name="minutes">%1$d phút</string>
     <string name="end_of_chapter">Hết chương</string>
-    <string name="back_to_voice">Quay lại giọng đọc</string>
+    <string name="read_this_page">Đọc trang này từ đầu</string>
+    <string name="add_voices">Thêm giọng đọc</string>
+    <string name="change_language">Đổi ngôn ngữ</string>
     <string name="listen_from_here">Nghe từ đây</string>
     <string name="voice_failed">Không thể đọc to sách. Hãy thử lại.</string>
     <plurals name="selected">
         <item quantity="other">Đã chọn %d</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="other">Đã thêm %d cuốn sách</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="other">Đã nhận %d cuốn sách</item>
     </plurals>
 </resources>

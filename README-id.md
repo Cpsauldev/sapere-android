@@ -10,19 +10,35 @@
 [Tiếng Việt](README-vi.md) |
 **Bahasa Indonesia**
 
-Sapere adalah aplikasi catatan tulisan tangan untuk Android. Aplikasi ini berawal
-dari [Saber](https://github.com/saber-notes/saber) karya Adil Hanney dan memiliki lisensi yang sama, GPL-3.0.
-Sejak Desember 2026, ini adalah versi Saber yang dimodifikasi.
-
-Intinya ditulis dalam Rust dan antarmukanya dalam Kotlin, dengan Jetpack Compose
-dan Material 3 Expressive. Catatan dibaca dan disimpan dalam format Saber.
-Memerlukan Android 8 atau lebih baru 64-bit.
+Sapere adalah aplikasi Android untuk menulis dengan tangan, dan untuk membaca atau
+mendengarkan bukumu. Aplikasi ini berawal dari [Saber](https://github.com/saber-notes/saber)
+karya Adil Hanney dan memiliki lisensi yang sama, GPL-3.0. Sejak Desember 2026, ini adalah
+versi Saber yang dimodifikasi, dengan **inti yang ditulis ulang dalam Rust**, antarmuka baru
+dalam Kotlin, dan [banyak hal yang tidak ada di Saber](#yang-ditambahkan-sapere-pada-saber).
 
 Dirancang oleh [cpsauldev](https://github.com/Cpsauldev) dan dibuat dengan [Claude](https://claude.com/claude-code).
 
-**Unduh dari [Releases](https://github.com/Cpsauldev/sapere-android/releases).** Aplikasi ini masih diuji: [lihat yang tersisa](#masih-harus-diuji).
+**Unduh dari [Releases](https://github.com/Cpsauldev/sapere-android/releases), [F-Droid](https://fdroid.cpsaul.com/fdroid/repo?fingerprint=D92167769A5DC22F9D9CF223E45D16C6315A7FC4F41E7F6258C3E683BD9750BA), atau [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).**
+F-Droid dan Obtainium juga membawa pembaruannya. Memerlukan Android 8 atau lebih baru 64-bit.
+Aplikasi ini masih diuji: [lihat yang tersisa](#masih-harus-diuji).
 
-Untuk mendapat pembaruan, tambahkan ke [**Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).
+Situs web: [sapere.cpsaul.com](https://sapere.cpsaul.com) (bahasa Inggris dan Spanyol)
+
+## Inti yang ditulis ulang dalam Rust
+
+Saber ditulis dalam Dart, dengan Flutter. Di Sapere, intinya ditulis ulang dalam Rust dan
+antarmukanya dalam Kotlin, dengan Jetpack Compose dan Material 3 Expressive. Inti ini
+menangani:
+
+- **Catatan:** membaca dan menyimpan format Saber, menyunting, mengurungkan, dan mengulangi.
+- **Goresan:** membentuknya menurut tekanan stylus dan mengenali garis, lingkaran, persegi
+  panjang, segitiga, dan bintang.
+- **Enkripsi** catatan yang dilindungi, dengan Argon2id dan XChaCha20-Poly1305.
+- **Buku:** membuka format selain EPUB dan PDF, dan mencari kata di kamus.
+- **Suara:** menjalankan model AI yang membacakan buku, langsung di perangkat.
+
+Membaca catatan 1,9 MB memerlukan 3 milidetik dengan inti ini dan 592 dengan kode Dart yang
+digantikannya. Diukur di komputer, bukan di tablet.
 
 ## Tangkapan layar
 
@@ -34,58 +50,71 @@ Untuk mendapat pembaruan, tambahkan ke [**Obtainium**](https://apps.obtainium.im
 | --- | --- |
 | <img src="sapere-android/screenshots/tablet.png" width="480" alt="Di tablet"> | <img src="sapere-android/screenshots/eink.png" width="260" alt="Dalam mode tinta elektronik"> |
 
-## Fitur
+## Yang ditambahkan Sapere pada Saber
 
-### Membaca dan menulis
+### Bukumu, juga sebagai buku audio
 
-- Halaman dibalik ke samping seperti buku: dengan mengusap, mengetuk tepi, atau
-  dengan tombol. Zoom tidak menggeser halaman.
-- Pulpen tinta, bolpoin, pensil, stabilo, dan bentuk. Penghapus juga bisa
-  menghapus apa yang kamu lingkari.
-- Alat-alat dilipat menjadi satu tombol yang bisa diseret ke mana saja. Tombol itu
-  membuka bilah sempit di samping berisi alat, warna, urungkan, dan halaman.
-- Ketuk halaman dua kali untuk menyembunyikan bilah.
-- Saat kamu memakai stylus, jari berhenti menulis dan menggerakkan halaman.
-- Asisten membaca menjelaskan, menerjemahkan, atau meringkas apa yang kamu
-  lingkari, dan menulis ulang rumus.
-- Tulisan tangan bisa diubah menjadi teks.
-- Keduanya memakai akun ChatGPT atau kunci API Gemini milikmu sendiri. Bagian
-  yang dilingkari dikirim ke OpenAI atau ke Google.
-
-### Buku
-
-- Buku memiliki bagian dan rak sendiri, terpisah dari buku catatan.
-- Membuka EPUB, PDF, MOBI, AZW3, KFX, FB2, CBZ, TXT, Markdown, HTML, dan Word
-  (DOCX). Buku dengan perlindungan salinan hanya bisa dibuka di aplikasi
-  tokonya.
-- Sorotan, penanda, dan catatan, diketik atau ditulis tangan. Asisten membaca
-  bekerja dengan teks yang dipilih.
-- Kamus dari Wiktionary dan FreeDict, diunduh sekali dan dipakai luring, untuk
-  mencari dan menerjemahkan kata.
-- Mendengarkan EPUB seperti buku audio, dengan suara AI yang bekerja luring: kalimat
-  yang dibaca disorot, dan tetap berjalan saat layar mati. Pilih suara dari
-  bunyinya, dalam bahasa Spanyol dari Spanyol atau Amerika Latin, Inggris, Jerman,
-  dan Prancis: dengarkan contohnya, lihat ukurannya (60 sampai 230 MB, dan lebih
-  kecil jika sudah punya yang lain), lalu unduh suara itu saja. Di ponsel dan tablet, tidak di tinta
-  elektronik.
+- **Ubah EPUB milikmu menjadi buku audio**, dengan suara AI yang bekerja di perangkat, tanpa
+  koneksi dan tanpa akun. Kalimat yang dibaca disorot, dan tetap berjalan saat layar mati.
+  Ada pengatur waktu tidur.
+- Pilih setiap suara dari bunyinya, dalam bahasa Spanyol dari Spanyol atau Amerika Latin,
+  Inggris, Jerman, dan Prancis, lalu unduh suara itu saja (60 sampai 230 MB). Di ponsel dan
+  tablet, tidak di tinta elektronik.
+- Pustaka untuk buku dengan rak sendiri, terpisah dari buku catatan. Membuka EPUB, PDF, MOBI,
+  AZW3, KFX, FB2, CBZ, TXT, Markdown, HTML, dan Word (DOCX). Buku dengan perlindungan salinan
+  hanya bisa dibuka di aplikasi tokonya.
+- Sorotan, penanda, dan catatan, diketik atau ditulis tangan.
+- Kamus dari Wiktionary dan FreeDict, yang bekerja luring, untuk mencari dan menerjemahkan
+  kata.
 - Ukuran teks, fon, jarak baris, margin, dan warna halaman.
-- Disinkronkan bersama buku catatan lewat Drime, terenkripsi, dengan posisi baca,
-  sorotan, penanda, dan catatan. Belum ikut dicadangkan.
 
-### Mengatur
+### AI dengan paket yang sudah kamu miliki
 
-- Sampul buku catatan: beberapa desain dan warna, atau foto.
-- Tempat sampah: yang dihapus bisa dipulihkan selama 30 hari.
-- Catatan yang dilindungi kata sandi dan dienkripsi di perangkat. Dibuka dengan sidik
-  jari, atau dengan PIN jika tidak ada pemindainya.
-- Pencadangan otomatis, sekali sehari, di Google Drive atau tempat lain, dengan
+- Masuk dengan akun ChatGPT-mu, tanpa kunci API dan tanpa langganan lain, atau pakai kunci API
+  Gemini milikmu sendiri.
+- Lingkari sesuatu di buku catatan, atau pilih di buku, untuk dijelaskan, diterjemahkan, atau
+  diringkas. Rumus juga ditulis ulang dengan rapi.
+- Ubah tulisan tangan menjadi teks.
+- Hanya yang kamu lingkari atau pilih yang dikirim, ke OpenAI atau ke Google, dan hanya saat
+  kamu memintanya.
+
+### Buku catatan
+
+- Halaman dibalik ke samping seperti buku: dengan mengusap, mengetuk tepi, atau dengan tombol.
+  Dalam posisi mendatar, dua halaman tampil bersama.
+- Templat untuk membuat rencana: jurnal titik, matriks Eisenhower, dan hari Franklin. Setiap
+  halaman bisa memiliki templatnya sendiri.
+- Daftar isi di setiap buku catatan, untuk kembali ke halaman tempat sebuah topik dimulai.
+- Catatan audio, direkam sambil menulis atau ditambahkan dari berkas. Masing-masing tetap di
+  halamannya.
+- Sampul dengan beberapa desain dan warna, atau foto.
+- Alat-alat dilipat menjadi satu tombol yang bisa diseret ke mana saja, dan mengetuk halaman
+  dua kali menyembunyikan bilah. Penghapus juga bisa menghapus apa yang kamu lingkari.
+- Saat kamu memakai stylus, jari berhenti menulis dan menggerakkan halaman.
+
+### Privasi dan cadangan
+
+- Catatan yang dilindungi kata sandi dan dienkripsi di perangkat. Dibuka dengan sidik jari atau
+  PIN.
+- Sinkronisasi terenkripsi dengan Drime, selain Nextcloud, termasuk buku beserta sorotan,
+  catatan, dan posisi bacanya.
+- Pencadangan otomatis buku catatan, sekali sehari, di Google Drive atau tempat lain, dengan
   kata sandi jika diinginkan.
+- Tempat sampah: yang dihapus bisa dipulihkan selama 30 hari.
 
-### Antarmuka
+### Tablet, ponsel, dan tinta elektronik
 
-- Antarmuka untuk ponsel dan tablet.
-- Tidak ada layar pemuatan saat membuka buku catatan.
+- Antarmuka untuk setiap ukuran, dalam 28 bahasa, tanpa layar pemuatan saat membuka buku
+  catatan.
 - Mode tinta elektronik yang menyala sendiri pada pembaca yang dikenali.
+
+## Yang dipertahankan dari Saber
+
+Format catatannya, sehingga catatan Saber bisa dibuka, dan hal-hal yang membuatnya bagus: pulpen
+tinta, bolpoin, pensil, stabilo, bentuk, dan penunjuk laser; menulis di atas PDF dan foto; folder
+di dalam folder; papan tulis yang memenuhi layar; tema gelap, juga pada halaman; dan sinkronisasi
+terenkripsi dengan Nextcloud. Saber juga tersedia untuk iPhone, Windows, Mac, dan Linux; Sapere
+hanya untuk Android.
 
 ## Pembaca tinta elektronik (eksperimental)
 
@@ -144,7 +173,10 @@ cd sapere-android
 Dengan `-Ptrial`, aplikasi dipasang sebagai aplikasi lain tanpa menyentuh catatan
 yang asli. Dengan `-Ponyx`, stylus Onyx disertakan.
 
-- `rust/`: inti, dengan format catatan, goresan, dan enkripsi.
+- `rust/sapere_core/`: inti.
+- `rust/sapere_speech/`: suara.
+- `rust/pokka_core/`: mesin untuk sebagian suara, dari [Pokka](https://pypi.org/project/pokka-tts/), disesuaikan untuk ponsel.
+- `rust/sapere_android/`: penghubung inti dengan aplikasi.
 - `sapere-android/`: aplikasinya.
 
 ## Kredit

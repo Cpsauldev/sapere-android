@@ -325,12 +325,12 @@ fun PageBar(
             ) {
                 Text(
                     pageNumber(editor, shown),
-                    autoSize = TextAutoSize.StepBased(10.sp, 16.sp, 1.sp),
+                    autoSize = TextAutoSize.StepBased(10.sp, 13.sp, 1.sp),
                     maxLines = 1,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
-            if (isLast && !note.isReadOnly && !editor.isBook) {
+            if (isLast && !note.isReadOnly && !editor.isBook && !editor.isBoard) {
                 ActionButton(R.drawable.ic_chevron_right, R.string.add_page_after) { editor.insertPage(editor.pageCount) }
             } else {
                 ActionButton(R.drawable.ic_chevron_right, R.string.next_page, !isLast) { layout?.pages?.showNext() }

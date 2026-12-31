@@ -219,10 +219,9 @@
     <string name="welcome_pages">Obračajte strani kot v knjigi</string>
     <string name="welcome_writing">Pišite s pisalom ali prstom</string>
     <string name="welcome_ai">Vprašajte UI o tem, kar berete in pišete</string>
-    <string name="ai_use_select">V zapisku izberite »%1$s« in obkrožite, kar želite.</string>
-    <string name="ai_use_ask">»%1$s« to razloži, prevede ali povzame ter preuredi formule. Odgovor ostane na robu.</string>
-    <string name="ai_use_handwriting">»%1$s« spremeni vašo pisavo v natipkano besedilo.</string>
-    <string name="ai_use_books">V knjigi izberite besedilo in tapnite »%1$s«.</string>
+    <string name="ai_use_select">Obkrožite nekaj v zapisku</string>
+    <string name="ai_use_ask">Prosite za razlago, prevod ali povzetek</string>
+    <string name="ai_use_books">Izberite besedilo v knjigi</string>
     <string name="ai_optional">To ni obvezno. Povežete jo lahko tudi pozneje v nastavitvah.</string>
     <string name="change_later">To lahko pozneje spremenite v nastavitvah.</string>
     <string name="start">Začni</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Dosegli ste omejitev svojega paketa ChatGPT ali tisto, ki ste jo nastavili za to aplikacijo.</string>
     <string name="chatgpt_offline">Povezava s ChatGPT ni uspela. Preverite povezavo in poskusite znova.</string>
     <string name="chatgpt_unknown_problem">Nekaj je šlo narobe. Poskusite znova.</string>
+    <string name="gemini_title">Uporabite svoj ključ Gemini</string>
     <string name="gemini_key">Ključ API za Gemini</string>
     <string name="gemini_get_key">Pridobi ključ</string>
     <string name="gemini_privacy">Kar obkrožite, se pošlje Googlu, in to samo, ko to zahtevate. Če vaš ključ nima plačljivega paketa, lahko Google to uporabi za izboljšanje svojih izdelkov in to lahko pregledajo ljudje. Ključ je v tej napravi shranjen šifrirano.</string>
@@ -406,6 +406,8 @@
     <string name="books">Knjige</string>
     <string name="no_books">Dodajte knjigo iz te naprave</string>
     <string name="add_books">Dodaj knjige</string>
+    <string name="adding_books">Dodajanje: %1$d od %2$d</string>
+    <string name="receiving_books">Prejemanje: %1$d od %2$d</string>
     <string name="continue_reading">Nadaljuj z branjem</string>
     <string name="all_books">Vse</string>
     <string name="reading_books">V branju</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Del prejšnje teme</string>
     <string name="remove_from_contents">Odstrani iz kazala</string>
     <string name="listen">Poslušaj</string>
-    <string name="listen_to_book">Poslušaj knjigo</string>
     <string name="voice">Glas</string>
     <string name="voices">Glasovi</string>
     <string name="voices_details">Poslušajte svoje knjige z glasovi umetne inteligence. Prenesejo se enkrat in delujejo brez povezave. Besedilo knjige ne zapusti te naprave.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">V jeziku te knjige ni glasov. Če jo želite vseeno poslušati, izberite drugega.</string>
     <string name="dictionaries_details">Iščite besede iz svojih knjig brez povezave</string>
     <string name="speed">Hitrost</string>
-    <string name="book_language">Jezik glasu</string>
     <string name="own_language">Jezik knjige</string>
     <string name="previous_sentence">Prejšnji stavek</string>
     <string name="next_sentence">Naslednji stavek</string>
@@ -484,7 +484,9 @@
     <string name="sleep_timer_off">Izklopljen</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">Konec poglavja</string>
-    <string name="back_to_voice">Nazaj h glasu</string>
+    <string name="read_this_page">Preberi to stran od začetka</string>
+    <string name="add_voices">Dodaj glasove</string>
+    <string name="change_language">Spremeni jezik</string>
     <string name="listen_from_here">Poslušaj od tukaj</string>
     <string name="voice_failed">Knjige ni bilo mogoče prebrati na glas. Poskusite znova.</string>
     <plurals name="selected">
@@ -492,5 +494,17 @@
         <item quantity="two">Izbrano: %d</item>
         <item quantity="few">Izbrano: %d</item>
         <item quantity="other">Izbrano: %d</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">Dodane knjige: %d</item>
+        <item quantity="two">Dodane knjige: %d</item>
+        <item quantity="few">Dodane knjige: %d</item>
+        <item quantity="other">Dodane knjige: %d</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">Prejete knjige: %d</item>
+        <item quantity="two">Prejete knjige: %d</item>
+        <item quantity="few">Prejete knjige: %d</item>
+        <item quantity="other">Prejete knjige: %d</item>
     </plurals>
 </resources>

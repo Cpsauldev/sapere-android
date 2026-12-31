@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.RectF
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
@@ -20,21 +21,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -55,9 +61,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,7 +105,8 @@ import org.readium.r2.shared.util.AbsoluteUrl
 
 private const val HIGHLIGHTS = "highlights"
 private const val FOUND = "found"
-private const val SPOKEN = "spoken"
+/** The sentence that is read aloud. */
+internal const val SPOKEN = "spoken"
 private const val PAGES = "pages"
 
 /** The part of the width on each side that turns the page. */
@@ -109,7 +118,7 @@ private val TOP_BAR_HEIGHT = 56.dp
 /** The one at the bottom. */
 private val BAR_HEIGHT = 56.dp
 
-private enum class ReaderSheet { Look, Contents, Search, Dictionaries, Voice }
+private enum class ReaderSheet { Look, Contents, Search, Dictionaries, Voice, MoreVoices }
 
 @Composable
 fun ReaderScreen(reader: ReaderViewModel, onClose: () -> Unit) {
@@ -163,6 +172,18 @@ private fun OpenBook(reader: ReaderViewModel, book: Book, publication: Publicati
                 showsBars = !showsBars
             }
             Footer(reader, colors, Modifier.align(Alignment.BottomCenter))
+            // Its area is in the pages
+            reader.selection?.let { selected ->
+                SelectionBar(reader, selected, Modifier.fillMaxSize().padding(bottom = bottom)) {
+                    if (reader.hasVoice) {
+                        reader.listenFrom(selected)
+                        showsBars = false
+                    } else {
+                        reader.clearSelection()
+                        sheet = ReaderSheet.MoreVoices
+                    }
+                }
+            }
         }
         if (showsBars) Bars(reader, book, onSheet = { sheet = it }, onListen = { showsBars = false }, onClose)
         if (reader.isSpoken) {
@@ -175,7 +196,6 @@ private fun OpenBook(reader: ReaderViewModel, book: Book, publication: Publicati
         }
         val top = if (showsBars) TOP_BAR_HEIGHT else 0.dp
         if (drawing == null) FurtherBar(reader, Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = top))
-        reader.selection?.let { SelectionBar(reader, it) }
     }
     val close = { sheet = null }
     when (sheet) {
@@ -189,9 +209,11 @@ private fun OpenBook(reader: ReaderViewModel, book: Book, publication: Publicati
             showsBars = false
         }
         ReaderSheet.Dictionaries -> DictionariesSheet(close)
+        ReaderSheet.MoreVoices -> VoicesSheet(reader.spokenLanguage) { sheet = if (reader.hasVoice) ReaderSheet.Voice else null }
         ReaderSheet.Voice -> VoiceSheet(
             reader,
             book,
+            onMore = { sheet = ReaderSheet.MoreVoices },
             onClose = {
                 close()
                 reader.speaker.hasFailed = false
@@ -420,11 +442,11 @@ private fun BoxScope.Bars(reader: ReaderViewModel, book: Book, onSheet: (ReaderS
             // Electronic ink readers are too slow for the voice, and many have no speaker
             if (!reader.settings.isEink) {
                 ActionButton(R.drawable.ic_headphones, R.string.listen) {
-                    if (!reader.isSpoken && reader.voices.voiceOf(reader.spokenLanguage) != null) {
+                    if (!reader.isSpoken && reader.hasVoice) {
                         reader.listenFromHere()
                         onListen()
                     } else {
-                        onSheet(ReaderSheet.Voice)
+                        onSheet(if (reader.hasVoice) ReaderSheet.Voice else ReaderSheet.MoreVoices)
                     }
                 }
             }
@@ -464,47 +486,75 @@ private fun BoxScope.Bars(reader: ReaderViewModel, book: Book, onSheet: (ReaderS
     }
 }
 
-/** What can be done with the text that is selected. It's never over it. */
-@OptIn(ExperimentalLayoutApi::class)
+/** What can be done with the text that is selected, next to it. It's never over it. */
 @Composable
-private fun BoxScope.SelectionBar(reader: ReaderViewModel, selected: BookSelection) {
+private fun SelectionBar(reader: ReaderViewModel, selected: BookSelection, modifier: Modifier, onListen: () -> Unit) {
     val context = LocalContext.current
-    val height = LocalWindowInfo.current.containerSize.height
-    val isInTop = (selected.area?.centerY() ?: 0f) < height / 2f
-    val isEink = reader.settings.isEink
+    val settings = reader.settings
+    val isEink = settings.isEink
+    var showsMore by remember { mutableStateOf(false) }
     Surface(
-        Modifier
-            .align(if (isInTop) Alignment.BottomCenter else Alignment.TopCenter)
-            .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))
-            .padding(12.dp)
-            .widthIn(max = 480.dp),
-        shape = MaterialTheme.shapes.extraLarge,
+        modifier.nextTo(selected.area).width(IntrinsicSize.Min),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = if (isEink) 0.dp else 6.dp,
         border = if (isEink) BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else null,
     ) {
-        Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(horizontal = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                HighlightColors(reader.settings, null) { reader.annotate(it) }
+                HighlightColor(settings, reader.highlightColor, stringResource(R.string.highlighter)) { reader.annotate() }
                 ActionButton(R.drawable.ic_format_underlined, R.string.underline) { reader.annotate(isUnderline = true) }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+                ActionButton(R.drawable.ic_edit_note, R.string.note) { reader.openAnnotation = reader.annotate()?.id }
                 ActionButton(R.drawable.ic_dictionary, R.string.dictionary) {
                     reader.wordToLookUp = selected.text
                     reader.clearSelection()
                 }
-                ActionButton(R.drawable.ic_edit_note, R.string.note) { reader.openAnnotation = reader.annotate()?.id }
-                ActionButton(R.drawable.ic_stylus, R.string.handwritten_note) { reader.annotate()?.let(reader::draw) }
-                ActionButton(R.drawable.ic_star_shine, R.string.ask_ai) {
-                    reader.askedAbout = selected
-                    reader.clearSelection()
-                }
+                // Electronic ink readers are too slow for the voice, and many have no speaker
+                if (!isEink) ActionButton(R.drawable.ic_play_arrow, R.string.listen_from_here, onClick = onListen)
                 ActionButton(R.drawable.ic_content_copy, R.string.copy) {
                     copy(context, selected.text)
                     reader.clearSelection()
                 }
+                ActionButton(R.drawable.ic_more_vert, R.string.more) { showsMore = !showsMore }
+            }
+            // A menu in a window of its own would end the selection
+            if (showsMore) {
+                if (!settings.prefersGray) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) { HighlightColors(settings, null) { reader.annotate(it) } }
+                }
+                MoreAction(R.drawable.ic_stylus, R.string.handwritten_note) { reader.annotate()?.let(reader::draw) }
+                MoreAction(R.drawable.ic_star_shine, R.string.ask_ai) {
+                    reader.askedAbout = selected
+                    reader.clearSelection()
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun MoreAction(icon: Int, label: Int, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clip(CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 12.dp),
+    Arrangement.spacedBy(12.dp),
+    Alignment.CenterVertically,
+) {
+    Icon(painterResource(icon), null)
+    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+}
+
+/** Above an area, or below it if there isn't room. If there isn't room there either, at the bottom. */
+private fun Modifier.nextTo(area: RectF?) = layout { measurable, constraints ->
+    val margin = 8.dp.roundToPx()
+    val content = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+    val width = constraints.maxWidth
+    val lowest = constraints.maxHeight - content.height - margin
+    layout(width, constraints.maxHeight) {
+        val center = area?.centerX() ?: (width / 2f)
+        val x = (center - content.width / 2f).roundToInt().coerceIn(margin, maxOf(margin, width - content.width - margin))
+        val above = area?.let { it.top.roundToInt() - content.height - margin } ?: lowest
+        // The handles are below the text
+        val below = area?.let { it.bottom.roundToInt() + 32.dp.roundToPx() } ?: lowest
+        content.place(x, if (above >= 0) above else minOf(below, lowest))
     }
 }
 
@@ -514,24 +564,26 @@ fun HighlightColors(settings: Settings, current: Int?, onSelect: (Int) -> Unit) 
     val options = if (settings.prefersGray) HIGHLIGHTER_COLORS.take(1) else HIGHLIGHTER_COLORS
     options.forEachIndexed { index, color ->
         val label = if (options.size == 1) stringResource(R.string.highlighter) else stringResource(R.string.color, index + 1)
-        val shown = if (settings.prefersGray) PagePainter.grayHighlight(color) else color
-        Box(
-            Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .clickable(onClickLabel = label) { onSelect(color) }
-                .semantics { contentDescription = label },
-            Alignment.Center,
-        ) {
-            val outline = MaterialTheme.colorScheme.onSurface
-            Surface(
-                Modifier.size(28.dp),
-                CircleShape,
-                Color(shown).copy(alpha = 1f),
-                border = if (color == current) BorderStroke(3.dp, outline) else BorderStroke(1.dp, outline.copy(alpha = 0.3f)),
-            ) {}
-        }
+        HighlightColor(settings, color, label, isChosen = color == current) { onSelect(color) }
     }
+}
+
+@Composable
+private fun HighlightColor(settings: Settings, color: Int, label: String, isChosen: Boolean = false, onClick: () -> Unit) = Box(
+    Modifier
+        .size(44.dp)
+        .clip(CircleShape)
+        .clickable(onClickLabel = label, onClick = onClick)
+        .semantics { contentDescription = label },
+    Alignment.Center,
+) {
+    val outline = MaterialTheme.colorScheme.onSurface
+    Surface(
+        Modifier.size(28.dp),
+        CircleShape,
+        Color(if (settings.prefersGray) PagePainter.grayHighlight(color) else color).copy(alpha = 1f),
+        border = if (isChosen) BorderStroke(3.dp, outline) else BorderStroke(1.dp, outline.copy(alpha = 0.3f)),
+    ) {}
 }
 
 fun copy(context: Context, text: String) =

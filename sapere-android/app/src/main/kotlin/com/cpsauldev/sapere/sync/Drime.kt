@@ -111,11 +111,11 @@ class Drime(private val tokens: DrimeTokens, private val site: HttpUrl = SITE.to
         json.optLong("client_last_modified"),
     )
 
-    override fun download(file: RemoteFile, to: File): Boolean {
+    override fun download(file: RemoteFile, to: File, onBytes: (Long) -> Unit): Boolean {
         val hash = hashes[file.version] ?: return false
         return try {
             execute(Request.Builder().url(api("file-entries", "download", hash))) { response ->
-                to.outputStream().use { response.body.byteStream().copyTo(it) }
+                response.body.byteStream().save(to, onBytes)
             }
             true
         } catch (error: ServerException) {

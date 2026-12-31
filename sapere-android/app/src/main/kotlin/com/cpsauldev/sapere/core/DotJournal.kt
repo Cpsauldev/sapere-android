@@ -3,10 +3,7 @@ package com.cpsauldev.sapere.core
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
 import com.cpsauldev.sapere.R
-import org.json.JSONArray
-import org.json.JSONObject
 
 /** The template of a note with the pages of [dotJournal]. Its other pages have dots. The settings already have it with that value. */
 const val DOT_JOURNAL = "bullet-journal"
@@ -29,11 +26,9 @@ class PreparedPage(
     private val isInContents: Boolean = true,
 ) {
     fun writeOn(note: Note, page: Int) {
-        val operations = JSONArray()
-            .put(JSONObject().put("insert", title))
-            .put(JSONObject().put("insert", "\n").put("attributes", JSONObject().put("header", 2)))
-        if (text.isNotEmpty()) operations.put(JSONObject().put("insert", "$text\n"))
-        note.setText(page, operations, isSameEdit = false)
+        fun line(text: String, font: String) = TextLine(listOf(TextRun(text, emptyMap())), mapOf("font" to font))
+        val lines = listOf(line(title, PRINTED_TITLE)) + if (text.isEmpty()) emptyList() else listOf(line(text, PRINTED_DETAILS))
+        note.setText(page, writeText(lines), isSameEdit = false)
         if (pattern != null) note.setPagePattern(page, pattern)
         if (isInContents) note.setHeading(Heading(page, title, isPart = false))
     }
@@ -80,16 +75,15 @@ internal fun paintFutureLog(canvas: Canvas, step: Float, width: Float, height: F
 }
 
 /** The days on the left, with a space for the day of the week, and the tasks on the right. */
-internal fun paintMonthlyLog(canvas: Canvas, step: Float, width: Float, height: Float, line: Paint, ink: Int) {
-    // The title is underlined
+internal fun paintMonthlyLog(canvas: Canvas, step: Float, width: Float, height: Float, line: Paint, ink: Int, fonts: NoteFonts) {
     val top = step * 3
     val row = minOf(step, (minOf(height, width * USED_RATIO) - top - step / 2) / DAYS)
     if (row <= 0) return
     val number = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ink
-        textSize = row * 0.55f
+        textSize = row * 0.5f
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.DEFAULT
+        typeface = fonts.print
     }
     val days = step * 3
     val middle = width * 0.56f

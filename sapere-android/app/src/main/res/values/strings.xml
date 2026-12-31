@@ -220,10 +220,9 @@
     <string name="welcome_pages">Turn the pages like in a book</string>
     <string name="welcome_writing">Write with a pen or your finger</string>
     <string name="welcome_ai">Ask the AI about what you read and write</string>
-    <string name="ai_use_select">In a note, choose “%1$s” and circle what you want.</string>
-    <string name="ai_use_ask">“%1$s” explains, translates, or summarizes it, and rearranges formulas. The answer stays in the margin.</string>
-    <string name="ai_use_handwriting">“%1$s” turns your handwriting into typed text.</string>
-    <string name="ai_use_books">In a book, select some text and tap “%1$s”.</string>
+    <string name="ai_use_select">Circle something in a note</string>
+    <string name="ai_use_ask">Ask for an explanation, a translation, or a summary</string>
+    <string name="ai_use_books">Select text in a book</string>
     <string name="ai_optional">It’s optional. You can also connect it later in the settings.</string>
     <string name="change_later">You can change this later in the settings.</string>
     <string name="start">Start</string>
@@ -390,6 +389,7 @@
     <string name="chatgpt" translatable="false">ChatGPT</string>
     <string name="gemini" translatable="false">Gemini</string>
     <string name="ai_services" translatable="false">ChatGPT / Gemini</string>
+    <string name="gemini_title">Use your Gemini key</string>
     <string name="gemini_key">Gemini API key</string>
     <string name="gemini_get_key">Get a key</string>
     <string name="gemini_privacy">What you circle is sent to Google, and only when you ask for it. If your key doesn’t have a paid plan, Google may use it to improve its products and people may review it. The key is kept encrypted on this device.</string>
@@ -410,6 +410,8 @@
     <string name="books">Books</string>
     <string name="no_books">Add a book from this device</string>
     <string name="add_books">Add books</string>
+    <string name="adding_books">Adding %1$d of %2$d</string>
+    <string name="receiving_books">Receiving %1$d of %2$d</string>
     <string name="continue_reading">Continue reading</string>
     <string name="all_books">All</string>
     <string name="reading_books">Reading</string>
@@ -470,7 +472,6 @@
     <string name="part_of_topic">Part of the topic before it</string>
     <string name="remove_from_contents">Remove from the contents</string>
     <string name="listen">Listen</string>
-    <string name="listen_to_book">Listen to the book</string>
     <string name="voice">Voice</string>
     <string name="voices">Voices</string>
     <string name="voices_details">Listen to your books with AI voices. They’re downloaded once and work without a connection. The text of the book doesn’t leave this device.</string>
@@ -479,7 +480,6 @@
     <string name="no_voices_in_language">There are no voices in the language of this book. Choose another one to listen to it anyway.</string>
     <string name="dictionaries_details">Look up the words of your books without a connection</string>
     <string name="speed">Speed</string>
-    <string name="book_language">Language of the voice</string>
     <string name="own_language">The one of the book</string>
     <string name="previous_sentence">Previous sentence</string>
     <string name="next_sentence">Next sentence</string>
@@ -488,11 +488,21 @@
     <string name="sleep_timer_off">Off</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">End of the chapter</string>
-    <string name="back_to_voice">Back to the voice</string>
+    <string name="read_this_page">Read this page from the top</string>
+    <string name="add_voices">Add voices</string>
+    <string name="change_language">Change language</string>
     <string name="listen_from_here">Listen from here</string>
     <string name="voice_failed">The book couldn’t be read aloud. Try again.</string>
     <plurals name="selected">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d book added</item>
+        <item quantity="other">%d books added</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d book received</item>
+        <item quantity="other">%d books received</item>
     </plurals>
 </resources>

@@ -219,10 +219,9 @@
     <string name="welcome_pages">本のようにページをめくる</string>
     <string name="welcome_writing">ペンでも指でも書ける</string>
     <string name="welcome_ai">読んだり書いたりしたことを AI に質問</string>
-    <string name="ai_use_select">ノートで「%1$s」を選び、知りたい部分を囲みます。</string>
-    <string name="ai_use_ask">「%1$s」で説明、翻訳、要約、数式の変形ができます。答えは余白に残ります。</string>
-    <string name="ai_use_handwriting">「%1$s」で手書きを文字にできます。</string>
-    <string name="ai_use_books">本では文字を選んで「%1$s」をタップします。</string>
+    <string name="ai_use_select">ノートで知りたい部分を囲む</string>
+    <string name="ai_use_ask">説明、翻訳、要約を頼む</string>
+    <string name="ai_use_books">本で文字を選ぶ</string>
     <string name="ai_optional">使わなくてもかまいません。あとで設定から接続することもできます。</string>
     <string name="change_later">あとで設定から変更できます。</string>
     <string name="start">始める</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">ChatGPT プランの上限、またはこのアプリに設定した上限に達しました。</string>
     <string name="chatgpt_offline">ChatGPT に接続できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="chatgpt_unknown_problem">問題が発生しました。もう一度お試しください。</string>
+    <string name="gemini_title">Gemini キーを使う</string>
     <string name="gemini_key">Gemini API キー</string>
     <string name="gemini_get_key">キーを取得</string>
     <string name="gemini_privacy">囲んだ部分は、依頼したときにだけ Google に送信されます。キーに有料プランがない場合、Google が製品の改善に使用し、人が確認することがあります。キーはこのデバイスに暗号化して保存されます。</string>
@@ -406,6 +406,8 @@
     <string name="books">本</string>
     <string name="no_books">このデバイスの本を追加してください</string>
     <string name="add_books">本を追加</string>
+    <string name="adding_books">追加中 %1$d/%2$d</string>
+    <string name="receiving_books">受信中 %1$d/%2$d</string>
     <string name="continue_reading">続きを読む</string>
     <string name="all_books">すべて</string>
     <string name="reading_books">読書中</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">前のテーマの一部</string>
     <string name="remove_from_contents">目次から削除</string>
     <string name="listen">聴く</string>
-    <string name="listen_to_book">本を聴く</string>
     <string name="voice">音声</string>
     <string name="voices">音声</string>
     <string name="voices_details">AI の音声で本を聴けます。一度ダウンロードすれば、オフラインで使えます。本の文章がこの端末の外に出ることはありません。</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">この本の言語の音声はありません。それでも聴くには、別の言語を選んでください。</string>
     <string name="dictionaries_details">オフラインで本の単語を調べられます</string>
     <string name="speed">速度</string>
-    <string name="book_language">音声の言語</string>
     <string name="own_language">本の言語</string>
     <string name="previous_sentence">前の文</string>
     <string name="next_sentence">次の文</string>
@@ -484,10 +484,18 @@
     <string name="sleep_timer_off">オフ</string>
     <string name="minutes">%1$d分</string>
     <string name="end_of_chapter">章の終わり</string>
-    <string name="back_to_voice">音声の位置に戻る</string>
+    <string name="read_this_page">このページを最初から読み上げる</string>
+    <string name="add_voices">音声を追加</string>
+    <string name="change_language">言語を変更</string>
     <string name="listen_from_here">ここから聴く</string>
     <string name="voice_failed">本を読み上げられませんでした。もう一度お試しください。</string>
     <plurals name="selected">
         <item quantity="other">%d 件を選択中</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="other">%d 冊の本を追加しました</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="other">%d 冊の本を受信しました</item>
     </plurals>
 </resources>

@@ -219,10 +219,9 @@
     <string name="welcome_pages">Sayfaları kitaptaki gibi çevirin</string>
     <string name="welcome_writing">Kalemle veya parmağınızla yazın</string>
     <string name="welcome_ai">Okuduklarınızı ve yazdıklarınızı yapay zekâya sorun</string>
-    <string name="ai_use_select">Bir notta “%1$s” aracını seçin ve istediğiniz yeri daire içine alın.</string>
-    <string name="ai_use_ask">“%1$s” bunu açıklar, çevirir veya özetler, formülleri de düzenler. Yanıt kenar boşluğunda kalır.</string>
-    <string name="ai_use_handwriting">“%1$s” el yazınızı yazılı metne çevirir.</string>
-    <string name="ai_use_books">Bir kitapta metin seçin ve “%1$s” seçeneğine dokunun.</string>
+    <string name="ai_use_select">Bir notta bir şeyi daire içine alın</string>
+    <string name="ai_use_ask">Açıklama, çeviri veya özet isteyin</string>
+    <string name="ai_use_books">Bir kitapta metin seçin</string>
     <string name="ai_optional">İsteğe bağlıdır. Daha sonra ayarlardan da bağlayabilirsiniz.</string>
     <string name="change_later">Bunu daha sonra ayarlardan değiştirebilirsiniz.</string>
     <string name="start">Başla</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">ChatGPT planınızın veya bu uygulama için belirlediğiniz sınırın sonuna geldiniz.</string>
     <string name="chatgpt_offline">ChatGPT’ye bağlanılamadı. Bağlantınızı denetleyip yeniden deneyin.</string>
     <string name="chatgpt_unknown_problem">Bir sorun oluştu. Yeniden deneyin.</string>
+    <string name="gemini_title">Gemini anahtarınızı kullanın</string>
     <string name="gemini_key">Gemini API anahtarı</string>
     <string name="gemini_get_key">Anahtar al</string>
     <string name="gemini_privacy">Daire içine aldığınız bölüm Google’a yalnızca siz istediğinizde gönderilir. Anahtarınızın ücretli planı yoksa Google bunu ürünlerini geliştirmek için kullanabilir ve insanlar inceleyebilir. Anahtar bu cihazda şifrelenmiş olarak saklanır.</string>
@@ -406,6 +406,8 @@
     <string name="books">Kitaplar</string>
     <string name="no_books">Bu cihazdan bir kitap ekleyin</string>
     <string name="add_books">Kitap ekle</string>
+    <string name="adding_books">Ekleniyor: %1$d / %2$d</string>
+    <string name="receiving_books">Alınıyor: %1$d / %2$d</string>
     <string name="continue_reading">Okumaya devam et</string>
     <string name="all_books">Tümü</string>
     <string name="reading_books">Okunuyor</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Önceki konunun bölümü</string>
     <string name="remove_from_contents">İçindekilerden kaldır</string>
     <string name="listen">Dinle</string>
-    <string name="listen_to_book">Kitabı dinle</string>
     <string name="voice">Ses</string>
     <string name="voices">Sesler</string>
     <string name="voices_details">Kitaplarını yapay zekâ sesleriyle dinle. Bir kez indirilirler ve bağlantı olmadan çalışırlar. Kitabın metni bu cihazdan çıkmaz.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Bu kitabın dilinde ses yok. Yine de dinlemek için başka bir dil seç.</string>
     <string name="dictionaries_details">Kitaplarındaki kelimelere bağlantı olmadan bak</string>
     <string name="speed">Hız</string>
-    <string name="book_language">Sesin dili</string>
     <string name="own_language">Kitabın dili</string>
     <string name="previous_sentence">Önceki cümle</string>
     <string name="next_sentence">Sonraki cümle</string>
@@ -484,11 +484,21 @@
     <string name="sleep_timer_off">Kapalı</string>
     <string name="minutes">%1$d dk</string>
     <string name="end_of_chapter">Bölümün sonu</string>
-    <string name="back_to_voice">Sese dön</string>
+    <string name="read_this_page">Bu sayfayı baştan oku</string>
+    <string name="add_voices">Ses ekle</string>
+    <string name="change_language">Dili değiştir</string>
     <string name="listen_from_here">Buradan dinle</string>
     <string name="voice_failed">Kitap sesli okunamadı. Tekrar dene.</string>
     <plurals name="selected">
         <item quantity="one">%d seçildi</item>
         <item quantity="other">%d seçildi</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d kitap eklendi</item>
+        <item quantity="other">%d kitap eklendi</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d kitap alındı</item>
+        <item quantity="other">%d kitap alındı</item>
     </plurals>
 </resources>

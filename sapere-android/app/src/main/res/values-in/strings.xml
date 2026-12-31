@@ -219,10 +219,9 @@
     <string name="welcome_pages">Balik halaman seperti buku</string>
     <string name="welcome_writing">Tulis dengan pena atau jari</string>
     <string name="welcome_ai">Tanyakan kepada AI tentang yang Anda baca dan tulis</string>
-    <string name="ai_use_select">Di catatan, pilih “%1$s” dan lingkari yang Anda inginkan.</string>
-    <string name="ai_use_ask">“%1$s” menjelaskan, menerjemahkan, atau merangkumnya, dan menyusun ulang rumus. Jawabannya tetap di margin.</string>
-    <string name="ai_use_handwriting">“%1$s” mengubah tulisan tangan Anda menjadi teks ketikan.</string>
-    <string name="ai_use_books">Di buku, pilih teks lalu ketuk “%1$s”.</string>
+    <string name="ai_use_select">Lingkari sesuatu di catatan</string>
+    <string name="ai_use_ask">Minta penjelasan, terjemahan, atau ringkasan</string>
+    <string name="ai_use_books">Pilih teks di buku</string>
     <string name="ai_optional">Ini opsional. Anda juga dapat menghubungkannya nanti di setelan.</string>
     <string name="change_later">Anda dapat mengubahnya nanti di setelan.</string>
     <string name="start">Mulai</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Anda telah mencapai batas paket ChatGPT, atau batas yang Anda tetapkan untuk aplikasi ini.</string>
     <string name="chatgpt_offline">Tidak dapat terhubung ke ChatGPT. Periksa koneksi lalu coba lagi.</string>
     <string name="chatgpt_unknown_problem">Terjadi kesalahan. Coba lagi.</string>
+    <string name="gemini_title">Gunakan kunci Gemini Anda</string>
     <string name="gemini_key">Kunci API Gemini</string>
     <string name="gemini_get_key">Dapatkan kunci</string>
     <string name="gemini_privacy">Yang Anda lingkari dikirim ke Google, dan hanya saat Anda memintanya. Jika kunci Anda tidak memiliki paket berbayar, Google dapat memakainya untuk meningkatkan produknya dan orang dapat meninjaunya. Kunci disimpan terenkripsi di perangkat ini.</string>
@@ -406,6 +406,8 @@
     <string name="books">Buku</string>
     <string name="no_books">Tambahkan buku dari perangkat ini</string>
     <string name="add_books">Tambah buku</string>
+    <string name="adding_books">Menambahkan %1$d dari %2$d</string>
+    <string name="receiving_books">Menerima %1$d dari %2$d</string>
     <string name="continue_reading">Lanjutkan membaca</string>
     <string name="all_books">Semua</string>
     <string name="reading_books">Sedang dibaca</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Bagian dari topik sebelumnya</string>
     <string name="remove_from_contents">Hapus dari daftar isi</string>
     <string name="listen">Dengarkan</string>
-    <string name="listen_to_book">Dengarkan buku</string>
     <string name="voice">Suara</string>
     <string name="voices">Suara</string>
     <string name="voices_details">Dengarkan buku Anda dengan suara AI. Cukup diunduh sekali dan berfungsi tanpa koneksi. Teks buku tidak keluar dari perangkat ini.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Tidak ada suara dalam bahasa buku ini. Pilih bahasa lain untuk tetap mendengarkannya.</string>
     <string name="dictionaries_details">Cari kata dari buku Anda tanpa koneksi</string>
     <string name="speed">Kecepatan</string>
-    <string name="book_language">Bahasa suara</string>
     <string name="own_language">Bahasa buku</string>
     <string name="previous_sentence">Kalimat sebelumnya</string>
     <string name="next_sentence">Kalimat berikutnya</string>
@@ -484,10 +484,18 @@
     <string name="sleep_timer_off">Nonaktif</string>
     <string name="minutes">%1$d mnt</string>
     <string name="end_of_chapter">Akhir bab</string>
-    <string name="back_to_voice">Kembali ke suara</string>
+    <string name="read_this_page">Bacakan halaman ini dari atas</string>
+    <string name="add_voices">Tambah suara</string>
+    <string name="change_language">Ubah bahasa</string>
     <string name="listen_from_here">Dengarkan dari sini</string>
     <string name="voice_failed">Buku tidak dapat dibacakan. Coba lagi.</string>
     <plurals name="selected">
         <item quantity="other">%d dipilih</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="other">%d buku ditambahkan</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="other">%d buku diterima</item>
     </plurals>
 </resources>

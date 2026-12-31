@@ -219,10 +219,9 @@
     <string name="welcome_pages">พลิกหน้าเหมือนอ่านหนังสือ</string>
     <string name="welcome_writing">เขียนด้วยปากกาหรือนิ้ว</string>
     <string name="welcome_ai">ถาม AI เกี่ยวกับสิ่งที่คุณอ่านและเขียน</string>
-    <string name="ai_use_select">ในโน้ต เลือก “%1$s” แล้ววงสิ่งที่ต้องการ</string>
-    <string name="ai_use_ask">“%1$s” ช่วยอธิบาย แปล หรือสรุป และจัดรูปสูตรใหม่ คำตอบจะอยู่ที่ขอบหน้า</string>
-    <string name="ai_use_handwriting">“%1$s” เปลี่ยนลายมือของคุณเป็นข้อความพิมพ์</string>
-    <string name="ai_use_books">ในหนังสือ เลือกข้อความแล้วแตะ “%1$s”</string>
+    <string name="ai_use_select">วงสิ่งที่ต้องการในโน้ต</string>
+    <string name="ai_use_ask">ขอคำอธิบาย คำแปล หรือบทสรุป</string>
+    <string name="ai_use_books">เลือกข้อความในหนังสือ</string>
     <string name="ai_optional">ไม่บังคับ เชื่อมต่อภายหลังในการตั้งค่าก็ได้</string>
     <string name="change_later">เปลี่ยนภายหลังได้ในการตั้งค่า</string>
     <string name="start">เริ่ม</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">คุณใช้ถึงขีดจำกัดของแพ็กเกจ ChatGPT หรือขีดจำกัดที่คุณตั้งไว้สำหรับแอปนี้แล้ว</string>
     <string name="chatgpt_offline">เชื่อมต่อกับ ChatGPT ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="chatgpt_unknown_problem">เกิดข้อผิดพลาด โปรดลองอีกครั้ง</string>
+    <string name="gemini_title">ใช้คีย์ Gemini ของคุณ</string>
     <string name="gemini_key">คีย์ API ของ Gemini</string>
     <string name="gemini_get_key">รับคีย์</string>
     <string name="gemini_privacy">สิ่งที่คุณวงไว้จะส่งให้ Google เฉพาะเมื่อคุณขอเท่านั้น หากคีย์ของคุณไม่มีแพ็กเกจแบบชำระเงิน Google อาจนำไปใช้ปรับปรุงผลิตภัณฑ์และอาจมีคนตรวจสอบ คีย์จะถูกเก็บแบบเข้ารหัสในอุปกรณ์นี้</string>
@@ -406,6 +406,8 @@
     <string name="books">หนังสือ</string>
     <string name="no_books">เพิ่มหนังสือจากอุปกรณ์นี้</string>
     <string name="add_books">เพิ่มหนังสือ</string>
+    <string name="adding_books">กำลังเพิ่ม %1$d จาก %2$d</string>
+    <string name="receiving_books">กำลังรับ %1$d จาก %2$d</string>
     <string name="continue_reading">อ่านต่อ</string>
     <string name="all_books">ทั้งหมด</string>
     <string name="reading_books">กำลังอ่าน</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">ส่วนหนึ่งของหัวข้อก่อนหน้า</string>
     <string name="remove_from_contents">นำออกจากสารบัญ</string>
     <string name="listen">ฟัง</string>
-    <string name="listen_to_book">ฟังหนังสือ</string>
     <string name="voice">เสียง</string>
     <string name="voices">เสียงอ่าน</string>
     <string name="voices_details">ฟังหนังสือด้วยเสียง AI ดาวน์โหลดเพียงครั้งเดียวและใช้ได้โดยไม่ต้องเชื่อมต่อ ข้อความในหนังสือจะไม่ออกจากอุปกรณ์นี้</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">ไม่มีเสียงในภาษาของหนังสือเล่มนี้ เลือกภาษาอื่นหากยังต้องการฟัง</string>
     <string name="dictionaries_details">ค้นหาคำในหนังสือโดยไม่ต้องเชื่อมต่อ</string>
     <string name="speed">ความเร็ว</string>
-    <string name="book_language">ภาษาของเสียง</string>
     <string name="own_language">ภาษาของหนังสือ</string>
     <string name="previous_sentence">ประโยคก่อนหน้า</string>
     <string name="next_sentence">ประโยคถัดไป</string>
@@ -484,10 +484,18 @@
     <string name="sleep_timer_off">ปิด</string>
     <string name="minutes">%1$d นาที</string>
     <string name="end_of_chapter">จบบท</string>
-    <string name="back_to_voice">กลับไปที่เสียง</string>
+    <string name="read_this_page">อ่านหน้านี้ตั้งแต่ต้น</string>
+    <string name="add_voices">เพิ่มเสียง</string>
+    <string name="change_language">เปลี่ยนภาษา</string>
     <string name="listen_from_here">ฟังจากตรงนี้</string>
     <string name="voice_failed">อ่านออกเสียงหนังสือไม่ได้ ลองอีกครั้ง</string>
     <plurals name="selected">
         <item quantity="other">เลือกแล้ว %d รายการ</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="other">เพิ่มหนังสือแล้ว %d เล่ม</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="other">ได้รับหนังสือแล้ว %d เล่ม</item>
     </plurals>
 </resources>

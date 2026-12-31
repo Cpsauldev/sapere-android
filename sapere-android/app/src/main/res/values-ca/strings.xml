@@ -219,10 +219,9 @@
     <string name="welcome_pages">Passa les pàgines com en un llibre</string>
     <string name="welcome_writing">Escriu amb el llapis o amb el dit</string>
     <string name="welcome_ai">Pregunta a la IA sobre el que llegeixes i escrius</string>
-    <string name="ai_use_select">En una nota, tria «%1$s» i encercla el que vulguis.</string>
-    <string name="ai_use_ask">«%1$s» ho explica, ho tradueix o ho resumeix, i aïlla les variables de les fórmules. La resposta queda al marge.</string>
-    <string name="ai_use_handwriting">«%1$s» passa la teva lletra a text.</string>
-    <string name="ai_use_books">En un llibre, selecciona text i toca «%1$s».</string>
+    <string name="ai_use_select">Encercla alguna cosa en una nota</string>
+    <string name="ai_use_ask">Demana una explicació, una traducció o un resum</string>
+    <string name="ai_use_books">Selecciona text en un llibre</string>
     <string name="ai_optional">És opcional. També ho pots connectar més endavant a la configuració.</string>
     <string name="change_later">Ho pots canviar més endavant a la configuració.</string>
     <string name="start">Comença</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Has arribat al límit del teu pla de ChatGPT o al que has posat per a aquesta app.</string>
     <string name="chatgpt_offline">No s’ha pogut connectar amb ChatGPT. Comprova la connexió i torna-ho a provar.</string>
     <string name="chatgpt_unknown_problem">Alguna cosa ha fallat. Torna-ho a provar.</string>
+    <string name="gemini_title">Fes servir la teva clau de Gemini</string>
     <string name="gemini_key">Clau d’API de Gemini</string>
     <string name="gemini_get_key">Aconsegueix una clau</string>
     <string name="gemini_privacy">El que encerclis s’envia a Google, i només quan ho demanes. Si la teva clau no té un pla de pagament, Google pot fer-ho servir per millorar els seus productes i pot haver-hi persones que ho revisin. La clau es desa xifrada en aquest dispositiu.</string>
@@ -406,6 +406,8 @@
     <string name="books">Llibres</string>
     <string name="no_books">Afegeix un llibre d’aquest dispositiu</string>
     <string name="add_books">Afegeix llibres</string>
+    <string name="adding_books">S’està afegint %1$d de %2$d</string>
+    <string name="receiving_books">S’està rebent %1$d de %2$d</string>
     <string name="continue_reading">Continua llegint</string>
     <string name="all_books">Tots</string>
     <string name="reading_books">Llegint</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Apartat del tema anterior</string>
     <string name="remove_from_contents">Treu de l’índex</string>
     <string name="listen">Escolta</string>
-    <string name="listen_to_book">Escolta el llibre</string>
     <string name="voice">Veu</string>
     <string name="voices">Veus</string>
     <string name="voices_details">Escolta els teus llibres amb veus d’IA. Es baixen una vegada i funcionen sense connexió. El text del llibre no surt d’aquest dispositiu.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">No hi ha veus en l’idioma d’aquest llibre. Tria’n un altre per escoltar-lo igualment.</string>
     <string name="dictionaries_details">Cerca les paraules dels teus llibres sense connexió</string>
     <string name="speed">Velocitat</string>
-    <string name="book_language">Idioma de la veu</string>
     <string name="own_language">El del llibre</string>
     <string name="previous_sentence">Frase anterior</string>
     <string name="next_sentence">Frase següent</string>
@@ -484,12 +484,24 @@
     <string name="sleep_timer_off">Desactivat</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">En acabar el capítol</string>
-    <string name="back_to_voice">Torna a la veu</string>
+    <string name="read_this_page">Llegeix aquesta pàgina des de dalt</string>
+    <string name="add_voices">Afegeix veus</string>
+    <string name="change_language">Canvia l’idioma</string>
     <string name="listen_from_here">Escolta des d’aquí</string>
     <string name="voice_failed">No s’ha pogut llegir el llibre en veu alta. Torna-ho a provar.</string>
     <plurals name="selected">
         <item quantity="one">%d seleccionada</item>
         <item quantity="many">%d seleccionades</item>
         <item quantity="other">%d seleccionades</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d llibre afegit</item>
+        <item quantity="many">%d llibres afegits</item>
+        <item quantity="other">%d llibres afegits</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d llibre rebut</item>
+        <item quantity="many">%d llibres rebuts</item>
+        <item quantity="other">%d llibres rebuts</item>
     </plurals>
 </resources>

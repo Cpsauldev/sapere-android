@@ -63,6 +63,7 @@ internal object NativeCore {
 
     @JvmStatic external fun insertPage(handle: Long, page: Int)
     @JvmStatic external fun fillHeight(handle: Long, ratio: Float)
+    @JvmStatic external fun fitScreen(handle: Long, ratio: Float, textHeight: Float)
     @JvmStatic external fun duplicatePage(handle: Long, page: Int)
     @JvmStatic external fun deletePage(handle: Long, page: Int)
     @JvmStatic external fun clearPage(handle: Long, page: Int)

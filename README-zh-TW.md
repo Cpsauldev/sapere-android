@@ -10,17 +10,29 @@
 [Tiếng Việt](README-vi.md) |
 [Bahasa Indonesia](README-id.md)
 
-Sapere 是一款 Android 手寫筆記應用程式。它源自 Adil Hanney 的
-[Saber](https://github.com/saber-notes/saber)，採用相同的授權條款 GPL-3.0。自 2026 年 12 月起，它是 Saber 的修改版本。
-
-核心以 Rust 撰寫，介面以 Kotlin 撰寫，採用 Jetpack Compose 與 Material 3
-Expressive。筆記的讀取與儲存使用 Saber 的格式。需要 64 位元的 Android 8 或更新版本。
+Sapere 是一款 Android 應用程式，用來手寫筆記，也用來閱讀或聆聽你自己的書籍。它源自 Adil Hanney 的
+[Saber](https://github.com/saber-notes/saber)，採用相同的授權條款 GPL-3.0。自 2026 年 12 月起，它是
+Saber 的修改版本：**核心以 Rust 重寫**，介面以 Kotlin 全新撰寫，並有[許多 Saber 沒有的功能](#sapere-為-saber-增加了什麼)。
 
 由 [cpsauldev](https://github.com/Cpsauldev) 設計，使用 [Claude](https://claude.com/claude-code) 打造。
 
-**請在 [Releases](https://github.com/Cpsauldev/sapere-android/releases) 下載。**應用程式仍在測試中：[查看尚待測試的項目](#尚待測試)。
+**請從 [Releases](https://github.com/Cpsauldev/sapere-android/releases)、[F-Droid](https://fdroid.cpsaul.com/fdroid/repo?fingerprint=D92167769A5DC22F9D9CF223E45D16C6315A7FC4F41E7F6258C3E683BD9750BA) 或 [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android) 取得。**
+F-Droid 和 Obtainium 也會提供更新。需要 64 位元的 Android 8 或更新版本。應用程式仍在測試中：[查看尚待測試的項目](#尚待測試)。
 
-如需接收更新，請加入 [**Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android)。
+網站：[sapere.cpsaul.com](https://sapere.cpsaul.com)（英文和西班牙文）
+
+## 以 Rust 重寫的核心
+
+Saber 使用 Dart 和 Flutter 撰寫。在 Sapere 中，核心以 Rust 重寫，介面以 Kotlin 撰寫，採用 Jetpack Compose
+與 Material 3 Expressive。核心負責：
+
+- **筆記**：讀取與儲存 Saber 的格式，並處理編輯、復原和重做。
+- **筆跡**：依觸控筆的壓力產生形狀，並辨識直線、圓形、矩形、三角形和星形。
+- **加密**：使用 Argon2id 和 XChaCha20-Poly1305 加密受保護的筆記。
+- **書籍**：開啟 EPUB 和 PDF 以外的格式，並在字典中查字。
+- **語音**：直接在裝置上執行朗讀書籍的 AI 模型。
+
+讀取一份 1.9 MB 的筆記，用這個核心需要 3 毫秒，用它所取代的 Dart 程式碼需要 592 毫秒。數據在電腦上測得，並非平板。
 
 ## 螢幕截圖
 
@@ -32,45 +44,49 @@ Expressive。筆記的讀取與儲存使用 Saber 的格式。需要 64 位元�
 | --- | --- |
 | <img src="sapere-android/screenshots/tablet.png" width="480" alt="在平板上"> | <img src="sapere-android/screenshots/eink.png" width="260" alt="電子墨水模式"> |
 
-## 功能
+## Sapere 為 Saber 增加了什麼
 
-### 閱讀與書寫
+### 你的書籍，也能變成有聲書
 
-- 像書一樣橫向翻頁：滑動、點一下邊緣或使用按鈕。縮放不會讓頁面錯位。
-- 鋼筆、原子筆、鉛筆、螢光筆和形狀。橡皮擦也能擦除圈選的內容。
-- 工具可以收成一個按鈕，並可拖到任意位置。點按後會在側邊打開一條窄列，包含工具、顏色、復原和頁面。
-- 點兩下頁面可隱藏工具列。
-- 使用觸控筆時，手指不再書寫，而是移動頁面。
-- 閱讀助理可以解釋、翻譯或摘要圈選的內容，並整理公式。
-- 可將手寫內容轉換為文字。
-- 兩者都使用你自己的 ChatGPT 帳號或 Gemini API 金鑰。
-  圈選的內容會傳送給 OpenAI 或 Google。
-
-### 書籍
-
-- 書籍有獨立的區塊和書架，與筆記本分開。
-- 可開啟 EPUB、PDF、MOBI、AZW3、KFX、FB2、CBZ、TXT、Markdown、HTML 和 Word（DOCX）。有防拷保護的書籍只能在其商店的應用程式中開啟。
-- 螢光標記、書籤和筆記，可打字或手寫。閱讀助理可處理選取的文字。
-- 來自維基詞典和 FreeDict 的字典，下載一次即可離線查字和翻譯單字。
-- 像有聲書一樣聆聽 EPUB，使用可離線運作的 AI 語音：朗讀的句子會醒目顯示，關閉螢幕後
-  仍會繼續。依音色選擇語音，支援西班牙語（西班牙或拉丁美洲）、英語、德語和法語：先試聽，
-  查看下載大小（60 至 230 MB，已有其他語音時更小），只下載所選的那一個。適用於手機和
-  平板，不適用於電子墨水螢幕。
+- **把你自己的 EPUB 變成有聲書**，AI 語音在裝置上執行，不需連線，也不需帳號。朗讀的句子會醒目顯示，關閉螢幕後仍會繼續，並有睡眠定時器。
+- 依音色選擇每個語音，支援西班牙語（西班牙或拉丁美洲）、英語、德語和法語，只下載所選的那一個（60 至 230 MB）。適用於手機和平板，不適用於電子墨水螢幕。
+- 書籍有自己的書庫和書架，與筆記本分開。可開啟 EPUB、PDF、MOBI、AZW3、KFX、FB2、CBZ、TXT、Markdown、HTML 和 Word（DOCX）。有防拷保護的書籍只能在其商店的應用程式中開啟。
+- 螢光標記、書籤和筆記，可打字或手寫。
+- 來自維基詞典和 FreeDict 的字典，可離線查字和翻譯單字。
 - 文字大小、字型、行距、邊界和頁面顏色。
-- 可透過 Drime 與筆記本一起加密同步，包括閱讀位置、醒目提示、書籤和筆記。目前不包含在備份中。
 
-### 整理
+### 使用你既有方案的 AI
 
-- 筆記本封面：多種圖樣和顏色，或使用照片。
-- 垃圾桶：刪除的內容可在 30 天內還原。
-- 以密碼保護的筆記，在裝置上加密。可用指紋解鎖；沒有指紋辨識器時使用 PIN。
-- 自動備份：每天一次，儲存到 Google Drive 或其他位置，可選擇用密碼加密。
+- 用你的 ChatGPT 帳號登入，不需 API 金鑰，也不需另外訂閱；或使用你自己的 Gemini API 金鑰。
+- 在筆記本中圈選內容，或在書籍中選取文字，即可獲得解釋、翻譯或摘要。也可以整理公式。
+- 將手寫內容轉換為文字。
+- 只有圈選或選取的內容會傳送給 OpenAI 或 Google，而且只在你提出要求時傳送。
 
-### 介面
+### 筆記本
 
-- 適合手機和平板的介面。
-- 開啟筆記本時沒有載入畫面。
+- 像書一樣橫向翻頁：滑動、點一下邊緣或使用按鈕。橫向時同時顯示兩頁。
+- 用於規劃的範本：點點日誌、艾森豪矩陣和富蘭克林的一天。每一頁都可以有自己的範本。
+- 每本筆記本都有目錄，可回到某個主題開始的頁面。
+- 音訊筆記，可邊寫邊錄，也可從檔案加入。每一則都留在它所在的頁面。
+- 多種圖樣和顏色的封面，或使用照片。
+- 工具可以收成一個按鈕，並可拖到任意位置；點兩下頁面可隱藏工具列。橡皮擦也能擦除圈選的內容。
+- 使用觸控筆時，手指不再書寫，而是移動頁面。
+
+### 隱私與備份
+
+- 以密碼保護的筆記，在裝置上加密。可用指紋或 PIN 解鎖。
+- 除了 Nextcloud，也可與 Drime 加密同步，包括書籍及其螢光標記、筆記和閱讀位置。
+- 自動備份筆記本：每天一次，儲存到 Google Drive 或其他位置，可選擇用密碼加密。
+- 回收桶：刪除的內容可在 30 天內還原。
+
+### 平板、手機與電子墨水
+
+- 適合各種尺寸的介面，支援 28 種語言，開啟筆記本時沒有載入畫面。
 - 電子墨水模式，在能辨識的閱讀器上自動開啟。
+
+## 保留自 Saber 的部分
+
+筆記的格式，因此可以開啟 Saber 的筆記；還有它的優點：鋼筆、原子筆、鉛筆、螢光筆、形狀和雷射筆；在 PDF 和照片上書寫；資料夾中的資料夾；占滿螢幕的白板；同樣作用於頁面的深色主題；以及與 Nextcloud 的加密同步。Saber 也支援 iPhone、Windows、Mac 和 Linux，Sapere 僅支援 Android。
 
 ## 電子墨水閱讀器（實驗性）
 
@@ -122,7 +138,10 @@ cd sapere-android
 使用 `-Ptrial` 會安裝為另一個應用程式，不影響真正的筆記。使用 `-Ponyx` 會包含 Onyx
 筆。
 
-- `rust/`：核心，包括筆記格式、筆跡和加密。
+- `rust/sapere_core/`：核心。
+- `rust/sapere_speech/`：語音。
+- `rust/pokka_core/`：部分語音的引擎，來自 [Pokka](https://pypi.org/project/pokka-tts/)，並針對手機做了調整。
+- `rust/sapere_android/`：連接核心與應用程式的部分。
 - `sapere-android/`：應用程式。
 
 ## 致謝

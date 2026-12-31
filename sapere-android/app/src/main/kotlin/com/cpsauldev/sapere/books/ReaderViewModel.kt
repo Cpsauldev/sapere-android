@@ -50,6 +50,15 @@ import org.readium.r2.shared.util.getOrElse
 private const val MOST_RESULTS = 300
 private const val SAVE_DELAY = 500L
 
+/** Until the sentence that is read aloud is marked. */
+private const val MARK_DELAY = 500L
+
+/** If a part of the mark is on the page. */
+private const val SHOWS_VOICE = """Array.from(document.querySelectorAll('[data-group="$SPOKEN"] *')).some(mark => {
+    const area = mark.getBoundingClientRect();
+    return area.width > 0 && area.right > 0 && area.left < innerWidth && area.bottom > 0 && area.top < innerHeight;
+})"""
+
 /** How long the navigator can take to show the place where the person was. */
 private const val SETTLE_TIME = 1500L
 
@@ -135,8 +144,7 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     val isSpoken get() = speaker.bookId == id
 
     /** The pages turn with the voice, until the person goes somewhere else. */
-    var isFollowing by mutableStateOf(true)
-        private set
+    private var isFollowing = true
 
     val language get() = publication?.metadata?.language?.code?.substringBefore('-')
 
@@ -337,14 +345,38 @@ class ReaderViewModel(private val application: Application, private val id: Stri
         }
     }
 
-    fun follow() {
+    /** Reads aloud from the sentence where the selection starts. */
+    fun listenFrom(selected: BookSelection) {
+        clearSelection()
+        isFollowing = true
+        speaker.play(id, selected.place)
+    }
+
+    /** Goes to where the voice is. */
+    private fun follow() {
         isFollowing = true
         speaker.place?.let(::show)
     }
 
+    fun skip(isForward: Boolean) {
+        follow()
+        speaker.skip(isForward)
+    }
+
+    fun playOrPause() {
+        if (speaker.isPlaying) return speaker.pause()
+        follow()
+        speaker.resume()
+    }
+
     /** The voice has got to a sentence. It can also happen while the screen is off. */
     fun spoke(to: Locator) {
-        if (isFollowing) show(to)
+        if (isFollowing) return show(to)
+        // The person may have come back to the page of the voice
+        viewModelScope.launch {
+            delay(MARK_DELAY)
+            if (speaker.place == to && navigator?.evaluateJavascript(SHOWS_VOICE) == "true") isFollowing = true
+        }
     }
 
     private fun show(spoken: Locator) {
@@ -355,6 +387,8 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     /** The one to read it aloud with. There may not be a voice for it. */
     val spokenLanguage
         get() = book?.spokenLanguage?.ifEmpty { null } ?: voiceLanguage(language) ?: currentLanguage(application.resources).substringBefore('-')
+
+    val hasVoice get() = voices.voiceOf(spokenLanguage) != null
 
     fun chooseSpokenLanguage(language: String) {
         store.update(id) { it.copy(spokenLanguage = language) }

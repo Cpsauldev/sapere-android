@@ -8,6 +8,7 @@ import android.security.NetworkSecurityPolicy
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cpsauldev.sapere.books.Annotation
+import com.cpsauldev.sapere.books.ArrivalCount
 import com.cpsauldev.sapere.books.Book
 import com.cpsauldev.sapere.books.BookStore
 import com.cpsauldev.sapere.core.Note
@@ -390,6 +391,9 @@ class SyncTest {
         tablet.change(book.id) { it.copy(place = "a", progress = 0.2f, annotations = listOf(Annotation("one", "a", "Texto", 1))) }
         tablet.sync()
         phone.sync()
+        assertEquals(ArrivalCount(1, 1), phone.books.received.count)
+        assertEquals(0, phone.books.received.books.size)
+        assertEquals(null, tablet.books.received.count)
         assertEquals(tablet.book(), phone.book())
         assertArrayEquals(File(tablet.books.folder(book.id), "book.epub").readBytes(), File(phone.books.folder(book.id), "book.epub").readBytes())
         assertArrayEquals(note.readBytes(), File(phone.books.notes(phone.book()).root, note.name).readBytes())

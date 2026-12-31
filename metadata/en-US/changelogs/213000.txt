@@ -1,4 +1,0 @@
-• On phones, Study notes, Books, and Settings are now at the top, as on tablets. In Books they stay there while you scroll.
-• Settings are grouped by topic. On tablets, the topics stay beside them.
-• Nextcloud now keeps your books too, with your place, highlights, and notes, and a copy of your settings that you can restore on another device. Drime also keeps that copy.
-• A little notebook now asks if you enjoy Sapere.

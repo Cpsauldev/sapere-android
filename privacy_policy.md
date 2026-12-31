@@ -64,12 +64,18 @@ version of the app and of Android, some settings, and the latest failures, witho
 your notebooks or their names. It doesn't leave the device until you send it, and you
 choose who gets it.
 
-- **Purpose**: to answer you and solve the problem.
+If you join the test on Google Play, they receive the email address of your Google
+account, through a Google group and a Google form, to send you a code and answer you. The
+other members of the group can't see it. Google processes that data under its [privacy
+policy](https://policies.google.com/privacy).
+
+- **Purpose**: to answer you, solve the problem and, if you join, organize the test.
 - **Legal basis**: the legitimate interest in answering whoever writes
   (Article 6(1)(f) of the GDPR) and, if you exercise a right, the legal obligation to
   respond (Article 6(1)(c)).
 - **Retention**: until your question is solved and one year after that at most,
-  unless a law requires keeping it for longer.
+  unless a law requires keeping it for longer. The email address that you join the test
+  with is deleted when it ends.
 
 ### 2.3. Tips
 

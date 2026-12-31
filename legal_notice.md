@@ -1,11 +1,11 @@
 # Legal notice and terms of use of Sapere
 
-Last changed on December 30, 2026.
+Last changed on December 31, 2026.
 
 ## At a glance
 
-- **What is Sapere?** An Android app for notebooks and books, free of charge and open
-  source.
+- **What is Sapere?** An Android app for notebooks and books, free and open source. It's
+  free of charge on GitHub and F-Droid, and paid on Google Play.
 - **Who owns what I write?** You do. The developer doesn't get any right over it and
   can't see it.
 - **Can I copy and change it?** Yes, under the GPL-3.0 license.

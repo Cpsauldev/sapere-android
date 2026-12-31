@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +53,7 @@ import com.cpsauldev.sapere.core.MarginNote
 import com.cpsauldev.sapere.core.ReadingTask
 import com.cpsauldev.sapere.currentLanguage
 import com.cpsauldev.sapere.editor.ActionButton
+import com.cpsauldev.sapere.library.Group
 import com.cpsauldev.sapere.vault.PasswordField
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -262,10 +264,36 @@ internal fun usedService() = stringResource(
 /** Invites to use the person's own plan or key. The [chatGptDetails] are what for. */
 @Composable
 internal fun Connect(assistant: ReadingAssistant, @StringRes chatGptDetails: Int = R.string.chatgpt_details) {
-    val settings = Settings.of(LocalContext.current)
-    ServiceChoice(settings)
-    if (settings.usesGemini) AskForKey(assistant.gemini) else ConnectChatGpt(assistant, chatGptDetails)
+    ServiceChoice(Settings.of(LocalContext.current))
+    ConnectService(assistant, chatGptDetails)
 }
+
+/** A row for each way to connect. What is sent and to whom is explained in the sheet that it opens, before connecting. */
+@Composable
+internal fun ConnectRows(assistant: ReadingAssistant) {
+    val settings = Settings.of(LocalContext.current)
+    // Signing in leaves the app for a while
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+
+    fun open(usesGemini: Boolean) {
+        settings.usesGemini = usesGemini
+        isOpen = true
+    }
+
+    Group {
+        if (assistant.isReady) {
+            note(R.drawable.ic_check, if (settings.usesGemini) R.string.using_gemini_key else R.string.using_chatgpt_plan)
+        } else {
+            action(R.drawable.ic_account_circle, R.string.chatgpt_title, null) { open(usesGemini = false) }
+            action(R.drawable.ic_key, R.string.gemini_title, null) { open(usesGemini = true) }
+        }
+    }
+    if (isOpen && !assistant.isReady) Sheet({ isOpen = false }) { ConnectService(assistant, R.string.chatgpt_details) }
+}
+
+@Composable
+private fun ConnectService(assistant: ReadingAssistant, @StringRes chatGptDetails: Int) =
+    if (Settings.of(LocalContext.current).usesGemini) AskForKey(assistant.gemini) else ConnectChatGpt(assistant, chatGptDetails)
 
 @Composable
 private fun AskForKey(gemini: Gemini) {
@@ -289,7 +317,8 @@ private fun AskForKey(gemini: Gemini) {
         }
     }
 
-    Text(stringResource(R.string.gemini_privacy), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.gemini_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.gemini_privacy), style = MaterialTheme.typography.bodyMedium)
     PasswordField(key, { key = it }, R.string.gemini_key, onDone = ::save)
     problem?.let { Problem(it) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -308,8 +337,8 @@ private fun ConnectChatGpt(assistant: ReadingAssistant, @StringRes details: Int)
         signIn.start(context, assistant.installation(), useAnotherAccount, askForPlan = account?.isSignedIn == true)
 
     Text(stringResource(R.string.chatgpt_title), style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(details))
-    Text(stringResource(R.string.chatgpt_privacy), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(details), style = MaterialTheme.typography.bodyMedium)
+    Text(stringResource(R.string.chatgpt_privacy), style = MaterialTheme.typography.bodyMedium)
     val shown = signIn.problem?.problem ?: ChatGptProblem.PlanNotEnabled.takeIf { account?.isSignedIn == true && !account.canUsePlan }
     shown?.let { Problem(it.explanation) }
     // So that whoever asks for help can say what happened

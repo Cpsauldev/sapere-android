@@ -51,6 +51,9 @@ data class Book(
     /** Identifies the text of the book, to know if two devices have the same one. Empty until it's needed. */
     val content: String = "",
 ) {
+    /** The books are in the order of this. */
+    val usedAt get() = maxOf(openedAt, addedAt)
+
     /** Whether the person has only read since it was like [other]. */
     fun isSameExceptPlace(other: Book) = other == copy(
         openedAt = other.openedAt, place = other.place, chapter = other.chapter, progress = other.progress, placedAt = other.placedAt,

@@ -219,10 +219,9 @@
     <string name="welcome_pages">Turnu la paĝojn kiel en libro</string>
     <string name="welcome_writing">Skribu per skribilo aŭ per fingro</string>
     <string name="welcome_ai">Demandu la AI pri tio, kion vi legas kaj skribas</string>
-    <string name="ai_use_select">En noto, elektu «%1$s» kaj ĉirkaŭigu tion, kion vi volas.</string>
-    <string name="ai_use_ask">«%1$s» klarigas, tradukas aŭ resumas ĝin, kaj transformas formulojn. La respondo restas en la marĝeno.</string>
-    <string name="ai_use_handwriting">«%1$s» ŝanĝas vian manskribon al tajpita teksto.</string>
-    <string name="ai_use_books">En libro, elektu tekston kaj tuŝu «%1$s».</string>
+    <string name="ai_use_select">Ĉirkaŭigu ion en noto</string>
+    <string name="ai_use_ask">Petu klarigon, tradukon aŭ resumon</string>
+    <string name="ai_use_books">Elektu tekston en libro</string>
     <string name="ai_optional">Ĝi estas nedeviga. Vi povas konekti ĝin ankaŭ poste en la agordoj.</string>
     <string name="change_later">Vi povas ŝanĝi tion poste en la agordoj.</string>
     <string name="start">Komenci</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Vi atingis la limon de via abono de ChatGPT, aŭ tiun, kiun vi agordis por ĉi tiu aplikaĵo.</string>
     <string name="chatgpt_offline">Ne eblis konekti al ChatGPT. Kontrolu vian konekton kaj provu denove.</string>
     <string name="chatgpt_unknown_problem">Io misfunkciis. Provu denove.</string>
+    <string name="gemini_title">Uzi vian ŝlosilon de Gemini</string>
     <string name="gemini_key">API-ŝlosilo de Gemini</string>
     <string name="gemini_get_key">Akiri ŝlosilon</string>
     <string name="gemini_privacy">Tio, kion vi ĉirkaŭas, estas sendata al Google, kaj nur kiam vi petas tion. Se via ŝlosilo ne havas pagatan abonon, Google povas uzi ĝin por plibonigi siajn produktojn kaj homoj povas kontroli ĝin. La ŝlosilo estas konservata ĉifrita en ĉi tiu aparato.</string>
@@ -406,6 +406,8 @@
     <string name="books">Libroj</string>
     <string name="no_books">Aldonu libron el ĉi tiu aparato</string>
     <string name="add_books">Aldoni librojn</string>
+    <string name="adding_books">Aldonado: %1$d el %2$d</string>
+    <string name="receiving_books">Ricevado: %1$d el %2$d</string>
     <string name="continue_reading">Daŭrigi la legadon</string>
     <string name="all_books">Ĉiuj</string>
     <string name="reading_books">Legataj</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Parto de la antaŭa temo</string>
     <string name="remove_from_contents">Forigi el la enhavo</string>
     <string name="listen">Aŭskulti</string>
-    <string name="listen_to_book">Aŭskulti la libron</string>
     <string name="voice">Voĉo</string>
     <string name="voices">Voĉoj</string>
     <string name="voices_details">Aŭskultu viajn librojn per voĉoj de artefarita inteligenteco. Ili elŝutiĝas unu fojon kaj funkcias sen konekto. La teksto de la libro ne forlasas ĉi tiun aparaton.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Ne estas voĉoj en la lingvo de ĉi tiu libro. Elektu alian por tamen aŭskulti ĝin.</string>
     <string name="dictionaries_details">Serĉu la vortojn de viaj libroj sen konekto</string>
     <string name="speed">Rapideco</string>
-    <string name="book_language">Lingvo de la voĉo</string>
     <string name="own_language">Tiu de la libro</string>
     <string name="previous_sentence">Antaŭa frazo</string>
     <string name="next_sentence">Sekva frazo</string>
@@ -484,11 +484,21 @@
     <string name="sleep_timer_off">Malŝaltita</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">Fino de la ĉapitro</string>
-    <string name="back_to_voice">Reen al la voĉo</string>
+    <string name="read_this_page">Legi ĉi tiun paĝon de la supro</string>
+    <string name="add_voices">Aldoni voĉojn</string>
+    <string name="change_language">Ŝanĝi lingvon</string>
     <string name="listen_from_here">Aŭskulti de ĉi tie</string>
     <string name="voice_failed">Ne eblis voĉlegi la libron. Provu denove.</string>
     <plurals name="selected">
         <item quantity="one">%d elektita</item>
         <item quantity="other">%d elektitaj</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d libro aldonita</item>
+        <item quantity="other">%d libroj aldonitaj</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d libro ricevita</item>
+        <item quantity="other">%d libroj ricevitaj</item>
     </plurals>
 </resources>

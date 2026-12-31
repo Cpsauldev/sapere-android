@@ -219,10 +219,9 @@
     <string name="welcome_pages">Pasatu orriak liburu batean bezala</string>
     <string name="welcome_writing">Idatzi arkatzarekin edo hatzarekin</string>
     <string name="welcome_ai">Galdetu AAri irakurtzen eta idazten duzunaz</string>
-    <string name="ai_use_select">Ohar batean, aukeratu «%1$s» eta inguratu nahi duzuna.</string>
-    <string name="ai_use_ask">«%1$s» aukerak azaldu, itzuli edo laburtu egiten du, eta formulak berrantolatzen ditu. Erantzuna ertzean geratzen da.</string>
-    <string name="ai_use_handwriting">«%1$s» aukerak zure eskuzko idazkera testu bihurtzen du.</string>
-    <string name="ai_use_books">Liburu batean, hautatu testua eta sakatu «%1$s».</string>
+    <string name="ai_use_select">Inguratu zerbait ohar batean</string>
+    <string name="ai_use_ask">Eskatu azalpena, itzulpena edo laburpena</string>
+    <string name="ai_use_books">Hautatu testua liburu batean</string>
     <string name="ai_optional">Aukerakoa da. Geroago ere konekta dezakezu ezarpenetan.</string>
     <string name="change_later">Geroago alda dezakezu ezarpenetan.</string>
     <string name="start">Hasi</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Zure ChatGPT planaren mugara iritsi zara, edo aplikazio honetarako ezarri duzunera.</string>
     <string name="chatgpt_offline">Ezin izan da ChatGPTrekin konektatu. Egiaztatu konexioa eta saiatu berriro.</string>
     <string name="chatgpt_unknown_problem">Zerbait gaizki joan da. Saiatu berriro.</string>
+    <string name="gemini_title">Erabili zure Gemini gakoa</string>
     <string name="gemini_key">Gemini API gakoa</string>
     <string name="gemini_get_key">Lortu gako bat</string>
     <string name="gemini_privacy">Inguratzen duzuna Googleri bidaltzen zaio, eta zuk eskatzen duzunean soilik. Zure gakoak ordainpeko planik ez badu, Googlek bere produktuak hobetzeko erabil dezake eta pertsonek berrikus dezakete. Gakoa zifratuta gordetzen da gailu honetan.</string>
@@ -406,6 +406,8 @@
     <string name="books">Liburuak</string>
     <string name="no_books">Gehitu gailu honetako liburu bat</string>
     <string name="add_books">Gehitu liburuak</string>
+    <string name="adding_books">Gehitzen: %1$d / %2$d</string>
+    <string name="receiving_books">Jasotzen: %1$d / %2$d</string>
     <string name="continue_reading">Jarraitu irakurtzen</string>
     <string name="all_books">Guztiak</string>
     <string name="reading_books">Irakurtzen</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Aurreko gaiaren atala</string>
     <string name="remove_from_contents">Kendu aurkibidetik</string>
     <string name="listen">Entzun</string>
-    <string name="listen_to_book">Entzun liburua</string>
     <string name="voice">Ahotsa</string>
     <string name="voices">Ahotsak</string>
     <string name="voices_details">Entzun zure liburuak AA bidezko ahotsekin. Behin deskargatzen dira eta konexiorik gabe dabiltza. Liburuaren testua ez da gailu honetatik ateratzen.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Ez dago ahotsik liburu honen hizkuntzan. Aukeratu beste bat hala ere entzuteko.</string>
     <string name="dictionaries_details">Bilatu zure liburuetako hitzak konexiorik gabe</string>
     <string name="speed">Abiadura</string>
-    <string name="book_language">Ahotsaren hizkuntza</string>
     <string name="own_language">Liburuarena</string>
     <string name="previous_sentence">Aurreko esaldia</string>
     <string name="next_sentence">Hurrengo esaldia</string>
@@ -484,11 +484,21 @@
     <string name="sleep_timer_off">Desaktibatuta</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">Kapituluaren amaieran</string>
-    <string name="back_to_voice">Itzuli ahotsera</string>
+    <string name="read_this_page">Irakurri orri hau goitik</string>
+    <string name="add_voices">Gehitu ahotsak</string>
+    <string name="change_language">Aldatu hizkuntza</string>
     <string name="listen_from_here">Entzun hemendik</string>
     <string name="voice_failed">Ezin izan da liburua ozen irakurri. Saiatu berriro.</string>
     <plurals name="selected">
         <item quantity="one">%d hautatuta</item>
         <item quantity="other">%d hautatuta</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">Liburu %d gehitu da</item>
+        <item quantity="other">%d liburu gehitu dira</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">Liburu %d jaso da</item>
+        <item quantity="other">%d liburu jaso dira</item>
     </plurals>
 </resources>

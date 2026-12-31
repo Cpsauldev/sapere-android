@@ -219,10 +219,9 @@
     <string name="welcome_pages">مثل کتاب ورق بزنید</string>
     <string name="welcome_writing">با قلم یا انگشت بنویسید</string>
     <string name="welcome_ai">دربارهٔ آنچه می‌خوانید و می‌نویسید از هوش مصنوعی بپرسید</string>
-    <string name="ai_use_select">در یادداشت، «%1$s» را بزنید و دور آنچه می‌خواهید خط بکشید.</string>
-    <string name="ai_use_ask">«%1$s» آن را توضیح می‌دهد، ترجمه یا خلاصه می‌کند و فرمول‌ها را بازآرایی می‌کند. پاسخ در حاشیه می‌ماند.</string>
-    <string name="ai_use_handwriting">«%1$s» دست‌خط شما را به متن تایپی تبدیل می‌کند.</string>
-    <string name="ai_use_books">در کتاب، متنی را انتخاب کنید و «%1$s» را بزنید.</string>
+    <string name="ai_use_select">دور چیزی در یادداشت خط بکشید</string>
+    <string name="ai_use_ask">توضیح، ترجمه یا خلاصه بخواهید</string>
+    <string name="ai_use_books">متنی را در کتاب انتخاب کنید</string>
     <string name="ai_optional">اختیاری است. بعداً هم می‌توانید آن را در تنظیمات متصل کنید.</string>
     <string name="change_later">بعداً می‌توانید آن را در تنظیمات تغییر دهید.</string>
     <string name="start">شروع</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">به سقف طرح ChatGPT خود یا سقفی که برای این برنامه تعیین کرده‌اید رسیده‌اید.</string>
     <string name="chatgpt_offline">اتصال به ChatGPT برقرار نشد. اتصالتان را بررسی و دوباره امتحان کنید.</string>
     <string name="chatgpt_unknown_problem">مشکلی پیش آمد. دوباره امتحان کنید.</string>
+    <string name="gemini_title">استفاده از کلید Gemini شما</string>
     <string name="gemini_key">کلید API‏ Gemini</string>
     <string name="gemini_get_key">دریافت کلید</string>
     <string name="gemini_privacy">آنچه دورش خط می‌کشید به Google فرستاده می‌شود، آن هم فقط وقتی بخواهید. اگر کلید شما طرح پولی نداشته باشد، Google ممکن است از آن برای بهبود محصولاتش استفاده کند و افرادی آن را بررسی کنند. کلید به‌صورت رمزگذاری‌شده در این دستگاه نگهداری می‌شود.</string>
@@ -406,6 +406,8 @@
     <string name="books">کتاب‌ها</string>
     <string name="no_books">کتابی از این دستگاه اضافه کنید</string>
     <string name="add_books">افزودن کتاب</string>
+    <string name="adding_books">در حال افزودن %1$d از %2$d</string>
+    <string name="receiving_books">در حال دریافت %1$d از %2$d</string>
     <string name="continue_reading">ادامهٔ خواندن</string>
     <string name="all_books">همه</string>
     <string name="reading_books">در حال خواندن</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">بخشی از موضوع قبلی</string>
     <string name="remove_from_contents">حذف از فهرست</string>
     <string name="listen">گوش دادن</string>
-    <string name="listen_to_book">گوش دادن به کتاب</string>
     <string name="voice">صدا</string>
     <string name="voices">صداها</string>
     <string name="voices_details">با صداهای هوش مصنوعی به کتاب‌هایتان گوش دهید. یک بار بارگیری می‌شوند و بدون اتصال کار می‌کنند. متن کتاب از این دستگاه خارج نمی‌شود.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">به زبان این کتاب صدایی وجود ندارد. برای گوش دادن به آن، زبان دیگری انتخاب کنید.</string>
     <string name="dictionaries_details">واژه‌های کتاب‌هایتان را بدون اتصال جست‌وجو کنید</string>
     <string name="speed">سرعت</string>
-    <string name="book_language">زبان صدا</string>
     <string name="own_language">زبان کتاب</string>
     <string name="previous_sentence">جملهٔ قبلی</string>
     <string name="next_sentence">جملهٔ بعدی</string>
@@ -484,11 +484,21 @@
     <string name="sleep_timer_off">خاموش</string>
     <string name="minutes">%1$d دقیقه</string>
     <string name="end_of_chapter">پایان فصل</string>
-    <string name="back_to_voice">بازگشت به صدا</string>
+    <string name="read_this_page">خواندن این صفحه از بالا</string>
+    <string name="add_voices">افزودن صدا</string>
+    <string name="change_language">تغییر زبان</string>
     <string name="listen_from_here">گوش دادن از اینجا</string>
     <string name="voice_failed">کتاب با صدای بلند خوانده نشد. دوباره امتحان کنید.</string>
     <plurals name="selected">
         <item quantity="one">%d انتخاب شده</item>
         <item quantity="other">%d انتخاب شده</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d کتاب اضافه شد</item>
+        <item quantity="other">%d کتاب اضافه شد</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d کتاب دریافت شد</item>
+        <item quantity="other">%d کتاب دریافت شد</item>
     </plurals>
 </resources>

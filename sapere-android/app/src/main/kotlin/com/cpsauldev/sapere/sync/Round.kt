@@ -54,8 +54,8 @@ internal class Round(
     fun isThere(path: String) = (remote[path]?.size ?: 0) > 0
 
     /** Gets a file, and returns the version that it replaced. Null if it isn't there anymore. */
-    fun fetch(path: String, file: RemoteFile, to: File): String? = withTemporary { encrypted ->
-        if (!server.download(file, encrypted)) return null
+    fun fetch(path: String, file: RemoteFile, to: File, onBytes: (Long) -> Unit = {}): String? = withTemporary { encrypted ->
+        if (!server.download(file, encrypted, onBytes)) return null
         try {
             encrypted.inputStream().buffered().use { input ->
                 to.outputStream().buffered().use { cipher.decrypt(input, it, path) }

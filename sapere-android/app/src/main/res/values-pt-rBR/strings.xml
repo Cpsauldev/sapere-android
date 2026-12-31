@@ -219,10 +219,9 @@
     <string name="welcome_pages">Vire as páginas como em um livro</string>
     <string name="welcome_writing">Escreva com a caneta ou com o dedo</string>
     <string name="welcome_ai">Pergunte à IA sobre o que você lê e escreve</string>
-    <string name="ai_use_select">Em uma nota, escolha “%1$s” e circule o que quiser.</string>
-    <string name="ai_use_ask">“%1$s” explica, traduz ou resume, e isola as variáveis das fórmulas. A resposta fica na margem.</string>
-    <string name="ai_use_handwriting">“%1$s” transforma sua letra em texto digitado.</string>
-    <string name="ai_use_books">Em um livro, selecione um texto e toque em “%1$s”.</string>
+    <string name="ai_use_select">Circule algo em uma nota</string>
+    <string name="ai_use_ask">Peça uma explicação, uma tradução ou um resumo</string>
+    <string name="ai_use_books">Selecione um texto em um livro</string>
     <string name="ai_optional">É opcional. Você também pode conectá-la depois nas configurações.</string>
     <string name="change_later">Você pode mudar isso depois nas configurações.</string>
     <string name="start">Começar</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Atingiu o limite do seu plano do ChatGPT ou o que definiu para este app.</string>
     <string name="chatgpt_offline">Não foi possível conectar ao ChatGPT. Verifique a conexão e tente novamente.</string>
     <string name="chatgpt_unknown_problem">Algo deu errado. Tente de novo.</string>
+    <string name="gemini_title">Use a sua chave do Gemini</string>
     <string name="gemini_key">Chave de API do Gemini</string>
     <string name="gemini_get_key">Obter uma chave</string>
     <string name="gemini_privacy">O que circular é enviado para o Google, e só quando você pedir. Se a sua chave não tiver um plano pago, o Google pode usar isso para melhorar os produtos dele e pessoas podem revisar. A chave fica criptografada neste dispositivo.</string>
@@ -406,6 +406,8 @@
     <string name="books">Livros</string>
     <string name="no_books">Adicione um livro deste dispositivo</string>
     <string name="add_books">Adicionar livros</string>
+    <string name="adding_books">Adicionando %1$d de %2$d</string>
+    <string name="receiving_books">Recebendo %1$d de %2$d</string>
     <string name="continue_reading">Continuar lendo</string>
     <string name="all_books">Todos</string>
     <string name="reading_books">Lendo</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Parte do tema anterior</string>
     <string name="remove_from_contents">Remover do sumário</string>
     <string name="listen">Ouvir</string>
-    <string name="listen_to_book">Ouvir o livro</string>
     <string name="voice">Voz</string>
     <string name="voices">Vozes</string>
     <string name="voices_details">Ouça seus livros com vozes de IA. Elas são baixadas uma vez e funcionam sem conexão. O texto do livro não sai deste dispositivo.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Não há vozes no idioma deste livro. Escolha outro para ouvi-lo mesmo assim.</string>
     <string name="dictionaries_details">Procure as palavras dos seus livros sem conexão</string>
     <string name="speed">Velocidade</string>
-    <string name="book_language">Idioma da voz</string>
     <string name="own_language">O do livro</string>
     <string name="previous_sentence">Frase anterior</string>
     <string name="next_sentence">Próxima frase</string>
@@ -484,12 +484,24 @@
     <string name="sleep_timer_off">Desativado</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">Fim do capítulo</string>
-    <string name="back_to_voice">Voltar à voz</string>
+    <string name="read_this_page">Ler esta página desde o início</string>
+    <string name="add_voices">Adicionar vozes</string>
+    <string name="change_language">Alterar idioma</string>
     <string name="listen_from_here">Ouvir a partir daqui</string>
     <string name="voice_failed">Não foi possível ler o livro em voz alta. Tente de novo.</string>
     <plurals name="selected">
         <item quantity="one">%d selecionada</item>
         <item quantity="many">%d selecionadas</item>
         <item quantity="other">%d selecionadas</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d livro adicionado</item>
+        <item quantity="many">%d livros adicionados</item>
+        <item quantity="other">%d livros adicionados</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d livro recebido</item>
+        <item quantity="many">%d livros recebidos</item>
+        <item quantity="other">%d livros recebidos</item>
     </plurals>
 </resources>

@@ -10,20 +10,36 @@
 [Tiếng Việt](README-vi.md) |
 [Bahasa Indonesia](README-id.md)
 
-Sapere is an app for Android to write notes by hand and read books. It started from
-[Saber](https://github.com/saber-notes/saber), by Adil Hanney, and has the same
-license, GPL-3.0.
-It has been a modified version of Saber since December 2026.
-
-Its core is written in Rust and its interface in Kotlin, with Jetpack Compose
-and Material 3 Expressive. It reads and saves notes in the format of Saber, and
-needs 64-bit Android 8 or later.
+Sapere is an app for Android to write by hand, and to read your books or listen to
+them. It started from [Saber](https://github.com/saber-notes/saber), by Adil Hanney,
+and has the same license, GPL-3.0. It has been a modified version of Saber since
+December 2026, with **the core rewritten in Rust**, a new interface in Kotlin, and
+[much that Saber doesn't have](#what-sapere-adds-to-saber).
 
 Designed by [cpsauldev](https://github.com/Cpsauldev) and built with [Claude](https://claude.com/claude-code).
 
-**Get it from [Releases](https://github.com/Cpsauldev/sapere-android/releases).** It's still being tested: [see what's missing](#still-to-be-tested).
+**Get it from [Releases](https://github.com/Cpsauldev/sapere-android/releases), [F-Droid](https://fdroid.cpsaul.com/fdroid/repo?fingerprint=D92167769A5DC22F9D9CF223E45D16C6315A7FC4F41E7F6258C3E683BD9750BA), or [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).**
+F-Droid and Obtainium also bring the updates. It needs 64-bit Android 8 or later.
+It's still being tested: [see what's missing](#still-to-be-tested).
 
-To get updates, add it to [**Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).
+Website: [sapere.cpsaul.com](https://sapere.cpsaul.com)
+
+## A core rewritten in Rust
+
+Saber is written in Dart, with Flutter. In Sapere, the core is written again
+in Rust and the interface in Kotlin, with Jetpack Compose and Material 3
+Expressive. The core does this:
+
+- **Notes:** reads and saves the format of Saber, and edits, undoes, and redoes.
+- **Strokes:** gives them their shape, with the pressure of the pen, and recognizes
+  lines, circles, rectangles, triangles, and stars.
+- **Encryption** of the protected notes, with Argon2id and XChaCha20-Poly1305.
+- **Books:** opens the formats that aren't EPUB or PDF, and looks up words in the
+  dictionaries.
+- **Voices:** runs the AI models that read books aloud, on the device itself.
+
+Reading a 1.9 MB note takes 3 milliseconds with this core and 592 with the Dart code
+that it replaces. It was measured on a computer, not on a tablet.
 
 ## Screenshots
 
@@ -35,65 +51,69 @@ To get updates, add it to [**Obtainium**](https://apps.obtainium.imranr.dev/redi
 | --- | --- |
 | <img src="sapere-android/screenshots/tablet.png" width="480" alt="On a tablet"> | <img src="sapere-android/screenshots/eink.png" width="260" alt="In the electronic ink mode"> |
 
-## Features
+## What Sapere adds to Saber
 
-### Reading and writing
+### Your books, also as audiobooks
 
-- Pages turn sideways, like in a book: by swiping, tapping the edges, or with
-  buttons. Zooming doesn't misplace the page.
-- In landscape, two pages are shown together, like an open book.
-- Contents for each notebook: give a title to the page where a topic starts, and
-  get back to it from the list.
-- Fountain pen, ballpoint pen, pencil, highlighter, and shapes. The eraser can
-  also remove what you circle.
-- The tools fold into one button, which you can drag anywhere. It opens a narrow
-  bar at the side, with the tools, the colors, undoing, and the pages, and the
-  same button folds it. They move together.
-- The pens share a button in that bar. Pressing it again shows the other pens,
-  the colors, and the thickness.
-- Tapping the page twice hides the bars.
-- When you use a pen, your finger stops writing and moves the page.
-- A reading assistant explains, translates, or summarizes what you circle, and
-  writes out formulas.
-- Audio notes: record while you write, or add an audio file. Each one stays with
-  its page, and is saved and synced with the note.
-- Handwriting can be converted to text.
-- Both use each person's ChatGPT account or their own Gemini API key. What you
-  circle is sent to OpenAI or to Google.
-
-### Books
-
-- Books have their own section and shelves, apart from the notebooks.
-- Opens EPUB, PDF, MOBI, AZW3, KFX, FB2, CBZ, TXT, Markdown, HTML, and Word
-  (DOCX). Books with copy protection only open in the app of their store.
-- Highlights, bookmarks, and notes, typed or by hand. The reading assistant works
-  on what you select.
-- Dictionaries from Wiktionary and FreeDict, which you download once and use
-  offline, to look up words and to translate them.
-- Listen to an EPUB like an audiobook, with AI voices that work offline: the text
-  is highlighted, and it goes on with the screen off. Choose a voice by
-  how it sounds, in Spanish from Spain or Latin America, English, German, and
-  French: try a sample of each one, see how much it takes (60 to 230 MB, and less if
-  you have another), and download only that one. On phones and tablets, not on electronic ink.
+- **Turn your own EPUBs into audiobooks**, with AI voices that work on the device,
+  without a connection or an account. The sentence being read is highlighted, and it
+  goes on with the screen off. There is a sleep timer.
+- Choose each voice by how it sounds, in Spanish from Spain or Latin America, English,
+  German, and French, and download only that one (60 to 230 MB). On phones and tablets,
+  not on electronic ink.
+- A library for books, with its own shelves, apart from the notebooks. It opens EPUB,
+  PDF, MOBI, AZW3, KFX, FB2, CBZ, TXT, Markdown, HTML, and Word (DOCX). Books with copy
+  protection only open in the app of their store.
+- Highlights, bookmarks, and notes, typed or by hand.
+- Dictionaries from Wiktionary and FreeDict, which work offline, to look up words and
+  translate them.
 - Text size, font, line spacing, margins, and the color of the page.
-- Sync them with your notes through Nextcloud or Drime, with the place where you are, highlights,
-  bookmarks, and notes, encrypted. They aren't in the automatic backup yet.
 
-### Organizing
+### AI with the plan you already have
 
-- Notebook covers: several designs and colors, or a photo.
+- Sign in with your ChatGPT account, without an API key or another subscription, or use
+  your own Gemini API key.
+- Circle something in a notebook, or select it in a book, to have it explained,
+  translated, or summarized. It also writes out formulas.
+- Convert handwriting to text.
+- Only what you circle or select is sent, to OpenAI or to Google, and only when you ask.
+
+### Notebooks
+
+- Pages turn sideways, like in a book: by swiping, tapping the edges, or with buttons.
+  In landscape, two are shown together.
+- Templates to plan: dot journal, Eisenhower matrix, and Franklin's day. Each page can
+  have its own.
+- Contents for each notebook, to get back to the page where a topic starts.
+- Audio notes, recorded while you write or added from a file. Each one stays with its page.
+- Covers with several designs and colors, or a photo.
+- The tools fold into one button, which you can drag anywhere, and tapping the page
+  twice hides the bars. The eraser can also remove what you circle.
+- When you use a pen, your finger stops writing and moves the page.
+
+### Privacy and backups
+
+- Notes protected with a password and encrypted on the device. They unlock with a
+  fingerprint or a PIN.
+- Encrypted sync with Drime, as well as with Nextcloud, which includes the books with
+  their highlights, notes, and the place where you are.
+- An automatic backup of the notebooks, once a day, in Google Drive or anywhere else,
+  with a password if you want.
 - A trash: what you delete can be restored for 30 days.
-- Notes protected with a password and encrypted on the device. They unlock with
-  a fingerprint or, without a reader, with a PIN.
-- An automatic backup, once a day, in Google Drive or anywhere else, with a
-  password if you want.
 
-### Interface
+### Tablets, phones, and electronic ink
 
-- An interface for phones and tablets.
-- No loading screen when a notebook opens.
-- An electronic ink mode, which turns on by itself on the readers that it
-  recognizes.
+- An interface for each size, in 28 languages, without a loading screen when a notebook
+  opens.
+- An electronic ink mode, which turns on by itself on the readers that it recognizes.
+
+## What it keeps from Saber
+
+The format of the notes, so it opens those of Saber, and what made it good:
+fountain pen, ballpoint pen, pencil, highlighter, shapes, and laser pointer; writing on
+PDFs and photos; folders inside folders; the whiteboard, which fills the screen; the
+dark theme, also on the pages; and encrypted sync with Nextcloud. Saber is also for
+iPhone, Windows, Mac, and Linux; Sapere is only for Android.
 
 ## Electronic ink readers (experimental)
 
@@ -155,7 +175,10 @@ cd sapere-android
 With `-Ptrial` it installs as another app, without touching the notes of the
 real one. With `-Ponyx` it includes the Onyx pen.
 
-- `rust/`: the core, with the format of the notes, the strokes, and encryption.
+- `rust/sapere_core/`: the core.
+- `rust/sapere_speech/`: the voices.
+- `rust/pokka_core/`: the engine of some of the voices, from [Pokka](https://pypi.org/project/pokka-tts/), adapted to phones.
+- `rust/sapere_android/`: what connects the core with the app.
 - `sapere-android/`: the app.
 
 ## Credits

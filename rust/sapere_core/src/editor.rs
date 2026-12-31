@@ -66,7 +66,67 @@ struct EditorPage {
     document: Document<'static>,
 }
 
+/// The patterns with parts, which are made for a sheet of the usual shape.
+fn is_template(pattern: &str) -> bool {
+    matches!(pattern, "eisenhower" | "franklin") || is_journal(pattern)
+}
+
+/// The ones that only a dot journal has.
+fn is_journal(pattern: &str) -> bool {
+    pattern.starts_with("bullet-")
+}
+
+/// How many letters are on a line of typed text at least, to know how far down it can be.
+const SHORT_LINE: usize = 25;
+
 impl EditorPage {
+    /// Its own one, if it isn't the one of the note.
+    fn pattern(&self) -> Option<&str> {
+        match self.document.get(note::PATTERN)? {
+            Value::String(pattern) => Some(pattern),
+            _ => None,
+        }
+    }
+
+    fn is_template(&self) -> bool {
+        self.pattern().is_some_and(is_template)
+    }
+
+    /// The one of a usual sheet, or its own if there is something below that.
+    fn template_height(&self, line_height: i64) -> f64 {
+        let usual = self.size.x * DEFAULT_PAGE_SIZE.y / DEFAULT_PAGE_SIZE.x;
+        if self.size.y > usual && self.reaches_below(usual, line_height) {
+            self.size.y
+        } else {
+            usual
+        }
+    }
+
+    /// Whether something could be left out if the page ended at `height`.
+    fn reaches_below(&self, height: f64, line_height: i64) -> bool {
+        let strokes = self.items.iter().flat_map(|item| &item.outline);
+        strokes.map(|point| point.y).any(|y| y > height)
+            || self.images().any(|image| image_bounds(image).1.y > height)
+            || self.document.get("mn").is_some()
+            || self.text_lines() as f64 * line_height as f64 > height
+    }
+
+    /// More than the lines that the typed text has. Titles are up to twice as tall.
+    fn text_lines(&self) -> usize {
+        let Some(text) = self.document.get("q").map(note::to_json) else {
+            return 0;
+        };
+        let operations = text.as_array().into_iter().flatten();
+        let text: String = operations
+            .filter_map(|operation| operation["insert"].as_str())
+            .collect();
+        let lines = text.lines();
+        lines
+            .map(|line| line.chars().count() / SHORT_LINE + 1)
+            .sum::<usize>()
+            + 2
+    }
+
     fn is_empty(&self) -> bool {
         self.items.is_empty() && !has_other_content(&self.document)
     }
@@ -638,24 +698,65 @@ impl Editor {
     }
 
     /// Makes the paper taller, to at least `ratio` times its width. Documents
-    /// keep their shape. It can't be undone, and only saving the note keeps it.
+    /// keep their shape. Templates have the usual one, also if they were made
+    /// taller before and have nothing below. It can't be undone, and only
+    /// saving the note keeps it.
     pub fn fill_height(&mut self, ratio: f64) {
+        self.resize_paper(|page, is_template, line_height| {
+            let height = if is_template {
+                page.template_height(line_height)
+            } else {
+                page.size.y.max(page.size.x * ratio)
+            };
+            Vec2::new(page.size.x, height)
+        });
+    }
+
+    /// Gives the paper the shape of a screen whose height is `ratio` times its
+    /// width, and only the size that what is on it needs. The typed text is
+    /// `text_height` tall on a page of the usual width. It can become smaller,
+    /// so that turning the screen again and again doesn't make it grow.
+    /// Templates fill it too. It can't be undone, and only saving the note
+    /// keeps it.
+    pub fn fit_screen(&mut self, ratio: f64, text_height: f64) {
+        let side = DEFAULT_PAGE_SIZE.x;
+        let mut needed = Vec2::new(side, side.max(text_height));
+        // Also what undoing would bring back
+        let states = self.undo.iter().chain(&self.redo).chain([&self.state]);
+        for page in states.flat_map(|state| &state.pages) {
+            let strokes = page.items.iter().filter(|item| !item.outline.is_empty());
+            let strokes = strokes.map(|item| shapes::bounds(&item.outline).1);
+            for corner in strokes.chain(page.images().map(|image| image_bounds(image).1)) {
+                needed = Vec2::new(needed.x.max(corner.x), needed.y.max(corner.y));
+            }
+        }
+        let width = needed.x.max(needed.y / ratio);
+        self.resize_paper(|_, _, _| Vec2::new(width, width * ratio));
+    }
+
+    /// Documents keep their shape.
+    fn resize_paper(&mut self, resized: impl Fn(&EditorPage, bool, i64) -> Vec2) {
         let before = self.state.clone();
         // The states share the pages that are the same, and have to keep sharing them
-        let mut filled = HashMap::new();
+        let mut done = HashMap::new();
         let states = self.undo.iter_mut().chain(&mut self.redo);
         for state in states.chain([&mut self.state]) {
+            let is_template = state.has_only_templates();
             for page in &mut state.pages {
-                let height = page.size.x * ratio;
-                if height <= page.size.y || background(page).is_some() {
+                if background(page).is_some() {
                     continue;
                 }
-                let taller = filled.entry(Arc::as_ptr(page)).or_insert_with(|| {
-                    let mut taller = EditorPage::clone(page);
-                    taller.size.y = height;
-                    (Arc::clone(page), Arc::new(taller))
+                let is_template = is_template || page.is_template();
+                let size = resized(page, is_template, state.paper.line_height);
+                if size == page.size {
+                    continue;
+                }
+                let new = done.entry(Arc::as_ptr(page)).or_insert_with(|| {
+                    let mut new = EditorPage::clone(page);
+                    new.size = size;
+                    (Arc::clone(page), Arc::new(new))
                 });
-                *page = Arc::clone(&taller.1);
+                *page = Arc::clone(&new.1);
             }
         }
         self.review(&before);
@@ -758,7 +859,10 @@ impl Editor {
 
     pub fn set_paper(&mut self, paper: Paper) {
         if paper != *self.state.paper {
-            self.edit(|state| state.paper = Arc::new(paper));
+            self.edit(|state| {
+                state.paper = Arc::new(paper);
+                state.shape_templates();
+            });
         }
     }
 
@@ -773,6 +877,7 @@ impl Editor {
                 Some(pattern) => document.set(note::PATTERN, Value::String(pattern.into())),
                 None => drop(document.remove(note::PATTERN)),
             }
+            state.shape_templates();
         });
     }
 
@@ -998,6 +1103,26 @@ impl Editor {
 }
 
 impl State {
+    /// Every page follows the template, also the ones without a pattern of their own.
+    fn has_only_templates(&self) -> bool {
+        let is_journal = |page: &Arc<EditorPage>| page.pattern().is_some_and(is_journal);
+        is_template(&self.paper.pattern) || self.pages.iter().any(is_journal)
+    }
+
+    /// Gives the usual shape to the pages that got a template.
+    fn shape_templates(&mut self) {
+        let is_template = self.has_only_templates();
+        for page in &mut self.pages {
+            if background(page).is_some() || !is_template && !page.is_template() {
+                continue;
+            }
+            let height = page.template_height(self.paper.line_height);
+            if height != page.size.y {
+                Arc::make_mut(page).size.y = height;
+            }
+        }
+    }
+
     fn page(&mut self, index: usize) -> &mut EditorPage {
         Arc::make_mut(&mut self.pages[index])
     }
@@ -1454,12 +1579,91 @@ mod tests {
     }
 
     #[test]
+    fn a_board_has_the_shape_of_the_screen() {
+        let mut editor = Editor::new(Note::new());
+        editor.fit_screen(0.625, 0.0);
+        assert_eq!(editor.page_size(0), Some(Vec2::new(1600.0, 1000.0)));
+
+        // Turning the screen back and forth doesn't make it grow
+        editor.add(0, line(Pen::Fountain, 100.0));
+        for _ in 0..3 {
+            editor.fit_screen(1.6, 0.0);
+            assert_eq!(editor.page_size(0), Some(Vec2::new(1000.0, 1600.0)));
+            editor.fit_screen(0.625, 0.0);
+            assert_eq!(editor.page_size(0), Some(Vec2::new(1600.0, 1000.0)));
+        }
+
+        // What is on it is never left out, also after undoing
+        editor.add(0, line(Pen::Fountain, 1500.0));
+        editor.undo(0);
+        editor.fit_screen(0.625, 0.0);
+        let size = editor.page_size(0).unwrap();
+        assert!(size.y >= 1500.0 && (size.y / size.x - 0.625).abs() < 1e-9);
+        editor.redo(0);
+        assert_eq!(editor.page_size(0), Some(size));
+
+        editor.fit_screen(0.5, 3000.0);
+        assert_eq!(editor.page_size(0), Some(Vec2::new(6000.0, 3000.0)));
+
+        // Also with a template
+        let mut editor = Editor::new(Note::new());
+        editor.fit_screen(0.625, 0.0);
+        editor.set_page_pattern(0, Some("franklin".into()));
+        editor.fit_screen(0.625, 0.0);
+        assert_eq!(editor.page_size(0), Some(Vec2::new(1600.0, 1000.0)));
+    }
+
+    #[test]
+    fn templates_keep_the_shape_of_a_sheet() {
+        let usual = Some(DEFAULT_PAGE_SIZE);
+        let tall = Some(Vec2::new(1000.0, 2000.0));
+
+        // Only the page that has it
+        let mut editor = Editor::new(Note::new());
+        editor.add(0, line(Pen::Fountain, 100.0));
+        editor.set_page_pattern(0, Some("franklin".into()));
+        editor.fill_height(2.0);
+        assert_eq!([editor.page_size(0), editor.page_size(1)], [usual, tall]);
+
+        // Every page of a journal
+        editor.set_page_pattern(0, Some("bullet-index".into()));
+        editor.fill_height(2.0);
+        assert_eq!([editor.page_size(0), editor.page_size(1)], [usual, usual]);
+    }
+
+    #[test]
+    fn a_taller_template_gets_its_shape_back() {
+        let mut editor = Editor::new(Note::new());
+        let text = serde_json::json!([{"insert": "Franklin\n"}]);
+        editor.set_text(0, text, false);
+        editor.add(1, line(Pen::Fountain, 1900.0));
+        let long = serde_json::json!([{"insert": "a\n".repeat(40)}]);
+        editor.set_text(2, long, false);
+        editor.fill_height(2.0);
+        let paper = Paper {
+            pattern: "franklin".into(),
+            ..editor.paper().clone()
+        };
+        editor.set_paper(paper);
+        let heights: Vec<_> = (0..4)
+            .map(|page| editor.page_size(page).unwrap().y)
+            .collect();
+        // What is written below stays on its page
+        assert_eq!(heights, [1400.0, 2000.0, 2000.0, 1400.0]);
+        editor.fill_height(2.0);
+        assert_eq!(editor.page_size(0), Some(DEFAULT_PAGE_SIZE));
+        editor.undo(0);
+        assert_eq!(editor.page_size(0), Some(Vec2::new(1000.0, 2000.0)));
+    }
+
+    #[test]
     fn a_document_keeps_its_shape() {
         let mut editor = Editor::new(Note::new());
         let size = Vec2::new(1000.0, 1400.0);
         editor.insert_pdf(0, &[PdfPage { index: 0, size }]);
         let before = editor.page_size(0);
         editor.fill_height(2.0);
+        editor.fit_screen(0.5, 0.0);
         assert_eq!(editor.page_size(0), before);
     }
 

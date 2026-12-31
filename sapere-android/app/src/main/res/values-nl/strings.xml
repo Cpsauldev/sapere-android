@@ -219,10 +219,9 @@
     <string name="welcome_pages">Sla de pagina’s om zoals in een boek</string>
     <string name="welcome_writing">Schrijf met een pen of je vinger</string>
     <string name="welcome_ai">Vraag de AI over wat je leest en schrijft</string>
-    <string name="ai_use_select">Kies in een notitie ‘%1$s’ en omcirkel wat je wilt.</string>
-    <string name="ai_use_ask">‘%1$s’ legt het uit, vertaalt het of vat het samen, en herschrijft formules. Het antwoord blijft in de marge staan.</string>
-    <string name="ai_use_handwriting">‘%1$s’ maakt getypte tekst van je handschrift.</string>
-    <string name="ai_use_books">Selecteer in een boek tekst en tik op ‘%1$s’.</string>
+    <string name="ai_use_select">Omcirkel iets in een notitie</string>
+    <string name="ai_use_ask">Vraag om uitleg, een vertaling of een samenvatting</string>
+    <string name="ai_use_books">Selecteer tekst in een boek</string>
     <string name="ai_optional">Het is optioneel. Je kunt het ook later verbinden in de instellingen.</string>
     <string name="change_later">Je kunt dit later wijzigen in de instellingen.</string>
     <string name="start">Beginnen</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Je hebt de limiet van je ChatGPT-abonnement bereikt, of die je voor deze app hebt ingesteld.</string>
     <string name="chatgpt_offline">Kan geen verbinding maken met ChatGPT. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="chatgpt_unknown_problem">Er ging iets mis. Probeer het opnieuw.</string>
+    <string name="gemini_title">Gebruik je Gemini-sleutel</string>
     <string name="gemini_key">Gemini-API-sleutel</string>
     <string name="gemini_get_key">Een sleutel aanvragen</string>
     <string name="gemini_privacy">Wat je omcirkelt wordt naar Google gestuurd, en alleen als je erom vraagt. Als je sleutel geen betaald abonnement heeft, kan Google het gebruiken om zijn producten te verbeteren en kunnen mensen het bekijken. De sleutel wordt versleuteld op dit apparaat bewaard.</string>
@@ -406,6 +406,8 @@
     <string name="books">Boeken</string>
     <string name="no_books">Voeg een boek van dit apparaat toe</string>
     <string name="add_books">Boeken toevoegen</string>
+    <string name="adding_books">%1$d van %2$d toevoegen</string>
+    <string name="receiving_books">%1$d van %2$d ontvangen</string>
     <string name="continue_reading">Verder lezen</string>
     <string name="all_books">Alle</string>
     <string name="reading_books">Bezig</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Deel van het vorige onderwerp</string>
     <string name="remove_from_contents">Uit inhoud verwijderen</string>
     <string name="listen">Luisteren</string>
-    <string name="listen_to_book">Naar het boek luisteren</string>
     <string name="voice">Stem</string>
     <string name="voices">Stemmen</string>
     <string name="voices_details">Luister naar je boeken met AI-stemmen. Je downloadt ze één keer en ze werken zonder verbinding. De tekst van het boek verlaat dit apparaat niet.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Er zijn geen stemmen in de taal van dit boek. Kies een andere om er toch naar te luisteren.</string>
     <string name="dictionaries_details">Zoek de woorden van je boeken op zonder verbinding</string>
     <string name="speed">Snelheid</string>
-    <string name="book_language">Taal van de stem</string>
     <string name="own_language">Die van het boek</string>
     <string name="previous_sentence">Vorige zin</string>
     <string name="next_sentence">Volgende zin</string>
@@ -484,11 +484,21 @@
     <string name="sleep_timer_off">Uit</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">Einde van het hoofdstuk</string>
-    <string name="back_to_voice">Terug naar de stem</string>
+    <string name="read_this_page">Deze pagina vanaf het begin voorlezen</string>
+    <string name="add_voices">Stemmen toevoegen</string>
+    <string name="change_language">Taal wijzigen</string>
     <string name="listen_from_here">Vanaf hier luisteren</string>
     <string name="voice_failed">Het boek kon niet worden voorgelezen. Probeer het opnieuw.</string>
     <plurals name="selected">
         <item quantity="one">%d geselecteerd</item>
         <item quantity="other">%d geselecteerd</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d boek toegevoegd</item>
+        <item quantity="other">%d boeken toegevoegd</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d boek ontvangen</item>
+        <item quantity="other">%d boeken ontvangen</item>
     </plurals>
 </resources>

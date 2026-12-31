@@ -1,11 +1,11 @@
 # Aviso legal y condiciones de uso de Sapere
 
-Última modificación: 30 de diciembre de 2026.
+Última modificación: 31 de diciembre de 2026.
 
 ## De un vistazo
 
-- **¿Qué es Sapere?** Una app para Android de cuadernos y libros, gratuita y de
-  código abierto.
+- **¿Qué es Sapere?** Una app para Android de cuadernos y libros, libre y de
+  código abierto. Es gratuita en GitHub y F-Droid, y de pago en Google Play.
 - **¿De quién es lo que escribo?** Tuyo. El desarrollador no adquiere ningún derecho
   sobre ello ni puede verlo.
 - **¿Puedo copiarla y modificarla?** Sí, según la licencia GPL-3.0.

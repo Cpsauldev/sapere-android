@@ -25,7 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
@@ -45,6 +46,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -74,9 +76,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cpsauldev.sapere.NameDialog
 import com.cpsauldev.sapere.R
-import com.cpsauldev.sapere.Working
 import com.cpsauldev.sapere.ai.Sheet
-import com.cpsauldev.sapere.displayName
 import com.cpsauldev.sapere.editor.ActionButton
 import com.cpsauldev.sapere.inGrays
 import com.cpsauldev.sapere.isWide
@@ -85,7 +85,6 @@ import com.cpsauldev.sapere.library.LocalSections
 import com.cpsauldev.sapere.library.NoActions
 import com.cpsauldev.sapere.library.selectable
 import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -101,9 +100,6 @@ private const val SHELF = "shelf "
 
 private class BooksViewModel : ViewModel() {
     var selected by mutableStateOf(emptySet<String>())
-    var isImporting by mutableStateOf(false)
-        private set
-
     /** The books that couldn't be added, by what happened. */
     var problem by mutableStateOf<Pair<Int, String>?>(null)
 
@@ -111,24 +107,12 @@ private class BooksViewModel : ViewModel() {
         selected = if (book.id in selected) selected - book.id else selected + book.id
     }
 
-    fun import(store: BookStore, context: android.content.Context, files: List<Uri>, shelf: String) {
+    fun import(store: BookStore, files: List<Uri>, shelf: String) {
         if (files.isEmpty()) return
-        isImporting = true
         viewModelScope.launch {
-            for (file in files) {
-                problem = try {
-                    val book = store.import(file)
-                    if (shelf.isNotEmpty()) store.update(book.id) { it.copy(shelf = shelf) }
-                    continue
-                } catch (_: ProtectedBookException) {
-                    R.string.book_protected to displayName(context, file)
-                } catch (_: IOException) {
-                    R.string.not_imported to displayName(context, file)
-                } catch (_: SecurityException) {
-                    R.string.not_imported to displayName(context, file)
-                }
+            store.importAll(files, shelf) { name, error ->
+                problem = (if (error is ProtectedBookException) R.string.book_protected else R.string.not_imported) to name
             }
-            isImporting = false
         }
     }
 
@@ -166,15 +150,20 @@ fun BooksScreen() {
     if (shown.startsWith(SHELF) && shown.removePrefix(SHELF) !in shelves) shown = ALL
     val shelf = if (shown.startsWith(SHELF)) shown.removePrefix(SHELF) else ""
     val books = store.books
-    val visible = books.orEmpty().filter {
-        when (shown) {
-            ALL -> true
-            READING -> it.openedAt > 0 && !it.isFinished
-            FINISHED_BOOKS -> it.isFinished
-            else -> it.shelf == shelf
+    val arriving = store.imports.books + store.received.books
+    val visible = (books.orEmpty().map { it to null } + arriving.map { it.book to it })
+        .filter { (book) ->
+            when (shown) {
+                ALL -> true
+                READING -> book.openedAt > 0 && !book.isFinished
+                FINISHED_BOOKS -> book.isFinished
+                else -> book.shelf == shelf
+            }
         }
-    }
-    val picker = rememberLauncherForActivityResult(OpenMultipleDocuments()) { screen.import(store, context, it, shelf) }
+        // The ones that are arriving are already in their places
+        .sortedByDescending { (book) -> book.usedAt }
+    val isEmpty = books?.isEmpty() == true && arriving.isEmpty()
+    val picker = rememberLauncherForActivityResult(OpenMultipleDocuments()) { screen.import(store, it, shelf) }
     val scroll = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -195,10 +184,13 @@ fun BooksScreen() {
         },
         snackbarHost = { SnackbarHost(messages) },
     ) { padding ->
-        if (books?.isEmpty() == true && !screen.isImporting) Empty(R.string.no_books, Modifier.padding(padding))
+        if (isEmpty) Empty(R.string.no_books, Modifier.padding(padding))
         val direction = LocalLayoutDirection.current
+        val grid = rememberLazyGridState()
+        val columns by remember { derivedStateOf { grid.layoutInfo.maxSpan } }
         LazyVerticalGrid(
             GridCells.Adaptive(MIN_BOOK_WIDTH),
+            state = grid,
             contentPadding = PaddingValues(
                 start = padding.calculateStartPadding(direction) + 16.dp,
                 end = padding.calculateEndPadding(direction) + 16.dp,
@@ -209,14 +201,15 @@ fun BooksScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
-            if (screen.isImporting) item(span = full) { Working() }
             val current = books?.maxByOrNull { it.openedAt }?.takeIf { it.openedAt > 0 && !it.isFinished }
             if (current != null && shown == ALL && screen.selected.isEmpty()) {
-                item(span = full) { CurrentBook(store, current) { ReaderActivity.open(context, current) } }
+                item("current", full) {
+                    CurrentBook(store, current, Modifier.moving(this)) { ReaderActivity.open(context, current) }
+                }
             }
-            if (!books.isNullOrEmpty()) {
-                item(span = full) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+            if (books != null && !isEmpty) {
+                item("chips", full) {
+                    Row(Modifier.moving(this).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                         @Composable
                         fun Chip(value: String, label: String) = FilterChip(value == shown, { shown = value }, { Text(label) })
                         Chip(ALL, stringResource(R.string.all_books))
@@ -226,12 +219,14 @@ fun BooksScreen() {
                     }
                 }
             }
-            items(visible, key = { it.id }) { book ->
-                BookCard(store, book, book.id in screen.selected, onLongClick = { screen.toggle(book) }) {
+            itemsIndexed(visible, key = { _, (book) -> book.id }) { index, (book, arriving) ->
+                val modifier = Modifier.appearing(arriving, index).moving(this, index, columns)
+                BookCard(store, book, arriving, book.id in screen.selected, modifier, onLongClick = { screen.toggle(book) }) {
                     if (screen.selected.isEmpty()) ReaderActivity.open(context, book) else screen.toggle(book)
                 }
             }
         }
+        Box(Modifier.fillMaxSize().padding(padding), Alignment.BottomCenter) { ArrivalStatus(store) }
     }
     if (isMoving) {
         ShelfSheet(shelves, books.orEmpty().filter { it.id in screen.selected }.map { it.shelf }.distinct().singleOrNull(), { isMoving = false }) { name ->
@@ -281,10 +276,10 @@ private fun SelectionBar(store: BookStore, screen: BooksViewModel, onMove: () ->
 
 /** The last one that was open. */
 @Composable
-private fun CurrentBook(store: BookStore, book: Book, onClick: () -> Unit) {
+private fun CurrentBook(store: BookStore, book: Book, modifier: Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier
+        modifier
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick)
             .background(colors.primaryContainer)
@@ -314,19 +309,28 @@ private fun Progress(book: Book) = Row(Modifier.fillMaxWidth(), Arrangement.spac
 }
 
 @Composable
-private fun BookCard(store: BookStore, book: Book, isSelected: Boolean, onLongClick: () -> Unit, onClick: () -> Unit) {
+private fun BookCard(
+    store: BookStore,
+    book: Book,
+    /** Null if it's here. */
+    arriving: ArrivingBook?,
+    isSelected: Boolean,
+    modifier: Modifier,
+    onLongClick: () -> Unit,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Column(
-        Modifier
+        modifier
             .clip(MaterialTheme.shapes.medium)
-            .selectable(isSelected, onLongClick, onClick)
+            .then(if (arriving == null) Modifier.selectable(isSelected, onLongClick, onClick) else Modifier)
             .background(if (isSelected) colors.primaryContainer else colors.surface)
             .padding(4.dp),
         Arrangement.spacedBy(6.dp),
     ) {
         Box {
-            Cover(store, book, Modifier.fillMaxWidth())
-            if (isSelected || book.isFinished) {
+            Cover(store, book, Modifier.fillMaxWidth().landing(arriving != null), arriving)
+            if (arriving == null && (isSelected || book.isFinished)) {
                 Icon(
                     painterResource(R.drawable.ic_check),
                     if (isSelected) null else stringResource(R.string.finished_books),
@@ -340,22 +344,26 @@ private fun BookCard(store: BookStore, book: Book, isSelected: Boolean, onLongCl
         Text(
             book.author, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        if (book.openedAt > 0 && !book.isFinished) Progress(book)
+        if (arriving == null && book.openedAt > 0 && !book.isFinished) Progress(book)
     }
 }
 
 @Composable
-private fun Cover(store: BookStore, book: Book, modifier: Modifier) {
-    val picture by produceState<ImageBitmap?>(null, book.id) {
-        value = withContext(Dispatchers.IO) { readCover(store.cover(book)) }
+private fun Cover(store: BookStore, book: Book, modifier: Modifier, arriving: ArrivingBook? = null) {
+    // On electronic ink it only changes when the whole book is here
+    val isThere = arriving == null || arriving.hasCover && !isEink()
+    val picture by produceState<ImageBitmap?>(null, book.id, isThere) {
+        if (isThere) value = withContext(Dispatchers.IO) { readCover(store.cover(book)) }
     }
+    val hasArrived = remember { arriving != null }
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
             .aspectRatio(COVER_RATIO)
             .clip(MaterialTheme.shapes.small)
             .border(1.dp, colors.outlineVariant, MaterialTheme.shapes.small)
-            .background(colors.secondaryContainer),
+            .background(colors.secondaryContainer)
+            .waiting(arriving != null && picture == null),
         Alignment.Center,
     ) {
         // Its title is there while it's read, and if it doesn't have one
@@ -364,7 +372,7 @@ private fun Cover(store: BookStore, book: Book, modifier: Modifier) {
                 book.title, Modifier.padding(8.dp), colors.onSecondaryContainer,
                 style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis,
             )
-            else -> Image(image, null, Modifier.fillMaxSize().inGrays(), contentScale = ContentScale.Crop)
+            else -> Image(image, null, Modifier.fillMaxSize().then(if (hasArrived) Modifier.filling(arriving) else Modifier).inGrays(), contentScale = ContentScale.Crop)
         }
     }
 }

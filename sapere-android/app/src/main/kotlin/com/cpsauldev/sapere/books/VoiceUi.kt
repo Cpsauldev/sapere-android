@@ -35,10 +35,10 @@ import com.cpsauldev.sapere.editor.ActionButton
 import java.text.NumberFormat
 import java.util.Locale
 
-/** All the voices, without a book. */
+/** All the voices, to add and delete them. It starts with the ones of [first]. */
 @Composable
-fun VoicesSheet(onClose: () -> Unit) = Sheet(onClose) {
-    val shown = currentLanguage(LocalResources.current).substringBefore('-')
+fun VoicesSheet(first: String? = null, onClose: () -> Unit) = Sheet(onClose) {
+    val shown = first ?: currentLanguage(LocalResources.current).substringBefore('-')
     var language by rememberSaveable { mutableStateOf(shown.takeIf { it in VOICE_LANGUAGES } ?: VOICE_LANGUAGES.first()) }
     Text(stringResource(R.string.voices), style = MaterialTheme.typography.titleLarge)
     Text(stringResource(R.string.voices_details))
@@ -60,32 +60,35 @@ internal fun SpeedChips(settings: Settings) {
     Chips(VOICE_SPEEDS, settings.bookVoiceSpeed, {
         settings.bookVoiceSpeed = it
         BookSpeaker.current?.speedChanged()
-    }) { "${NumberFormat.getInstance().format(it)}×" }
+    }) { speedName(it) }
 }
 
-/** The voices of a language, to try them, download them, and choose one. */
+internal fun speedName(speed: Float) = "${NumberFormat.getInstance().format(speed)}×"
+
+/** The voices of a language, to try them, download them, and choose one. With [isOnlyToChoose], only the ones that are here. */
 @Composable
-internal fun VoiceList(language: String) {
+internal fun VoiceList(language: String, isOnlyToChoose: Boolean = false) {
     val context = LocalContext.current
     val voices = Voices.of(context)
     val sample = remember { VoiceSample(context) }
     DisposableEffect(sample) { onDispose(sample::stop) }
     val chosen = voices.voiceOf(language)?.second
     val shown = Locale.forLanguageTag(currentLanguage(LocalResources.current))
-    for ((region, downloads) in voices.downloads.filter { it.model.language == language }.groupBy { it.voice.region }) {
+    val all = voices.downloads.filter { it.model.language == language && (it.isInstalled || !isOnlyToChoose) }
+    for ((region, downloads) in all.groupBy { it.voice.region.takeIf { !isOnlyToChoose } }) {
         if (region != null) {
             Text(Locale.Builder().setRegion(region).build().getDisplayCountry(shown), style = MaterialTheme.typography.titleMedium)
         }
         Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.large, MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.padding(vertical = 4.dp)) {
-                for (download in downloads) VoiceLine(download, download.voice == chosen, voices, sample)
+                for (download in downloads) VoiceLine(download, download.voice == chosen, voices, sample, isOnlyToChoose)
             }
         }
     }
 }
 
 @Composable
-private fun VoiceLine(download: VoiceDownload, isChosen: Boolean, voices: Voices, sample: VoiceSample) {
+private fun VoiceLine(download: VoiceDownload, isChosen: Boolean, voices: Voices, sample: VoiceSample, isOnlyToChoose: Boolean) {
     val voice = download.voice
     val progress = download.progress
     // One that isn't here can only be tried
@@ -110,7 +113,7 @@ private fun VoiceLine(download: VoiceDownload, isChosen: Boolean, voices: Voices
         } else {
             ActionButton(R.drawable.ic_play_arrow, R.string.play_sample) { sample.play(voice) }
         }
-        when {
+        if (!isOnlyToChoose) when {
             progress != null -> ActionButton(R.drawable.ic_close, R.string.cancel, onClick = download::cancel)
             download.isInstalled -> ActionButton(R.drawable.ic_delete, R.string.delete) {
                 if (isChosen) BookSpeaker.current?.takeIf { it.model == download.model }?.stop()

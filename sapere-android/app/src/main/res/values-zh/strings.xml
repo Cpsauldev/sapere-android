@@ -219,10 +219,9 @@
     <string name="welcome_pages">像看书一样翻页</string>
     <string name="welcome_writing">用笔或手指书写</string>
     <string name="welcome_ai">让 AI 帮你阅读和书写</string>
-    <string name="ai_use_select">在笔记中选择“%1$s”，然后圈出你想要的内容。</string>
-    <string name="ai_use_ask">“%1$s”可以解释、翻译或总结，还能变换公式。回答会留在页边。</string>
-    <string name="ai_use_handwriting">“%1$s”会把手写内容变成文字。</string>
-    <string name="ai_use_books">在书中选中文字，然后点按“%1$s”。</string>
+    <string name="ai_use_select">在笔记中圈出内容</string>
+    <string name="ai_use_ask">请它解释、翻译或总结</string>
+    <string name="ai_use_books">在书中选中文字</string>
     <string name="ai_optional">这是可选的，以后也可以在设置中连接。</string>
     <string name="change_later">以后可以在设置中更改。</string>
     <string name="start">开始</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">你已达到 ChatGPT 套餐的上限，或你为此应用设置的上限。</string>
     <string name="chatgpt_offline">无法连接到 ChatGPT。请检查网络连接后重试。</string>
     <string name="chatgpt_unknown_problem">出了点问题。请重试。</string>
+    <string name="gemini_title">使用你的 Gemini 密钥</string>
     <string name="gemini_key">Gemini API 密钥</string>
     <string name="gemini_get_key">获取密钥</string>
     <string name="gemini_privacy">你圈出的内容会发送给 Google，而且仅在你要求时发送。如果你的密钥没有付费方案，Google 可能会用这些内容改进产品，并可能由人工审核。密钥会加密保存在此设备上。</string>
@@ -406,6 +406,8 @@
     <string name="books">图书</string>
     <string name="no_books">添加此设备上的图书</string>
     <string name="add_books">添加图书</string>
+    <string name="adding_books">正在添加 %1$d/%2$d</string>
+    <string name="receiving_books">正在接收 %1$d/%2$d</string>
     <string name="continue_reading">继续阅读</string>
     <string name="all_books">全部</string>
     <string name="reading_books">在读</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">属于上一个主题</string>
     <string name="remove_from_contents">从目录中移除</string>
     <string name="listen">收听</string>
-    <string name="listen_to_book">收听图书</string>
     <string name="voice">语音</string>
     <string name="voices">语音</string>
     <string name="voices_details">用 AI 语音听书。只需下载一次，无需联网即可使用。书中的文字不会离开此设备。</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">没有这本书所用语言的语音。如果仍想收听，请选择其他语言。</string>
     <string name="dictionaries_details">无需联网即可查询书中的单词</string>
     <string name="speed">速度</string>
-    <string name="book_language">语音的语言</string>
     <string name="own_language">图书的语言</string>
     <string name="previous_sentence">上一句</string>
     <string name="next_sentence">下一句</string>
@@ -484,10 +484,18 @@
     <string name="sleep_timer_off">关闭</string>
     <string name="minutes">%1$d 分钟</string>
     <string name="end_of_chapter">本章结束时</string>
-    <string name="back_to_voice">回到朗读位置</string>
+    <string name="read_this_page">从头朗读此页</string>
+    <string name="add_voices">添加语音</string>
+    <string name="change_language">更改语言</string>
     <string name="listen_from_here">从这里开始听</string>
     <string name="voice_failed">无法朗读此书。请重试。</string>
     <plurals name="selected">
         <item quantity="other">已选择 %d 项</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="other">已添加 %d 本图书</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="other">已接收 %d 本图书</item>
     </plurals>
 </resources>

@@ -1,0 +1,5 @@
+• A smaller player for books read aloud, a strip with tools next to the text you select, and only your voices for the book's language.
+• The dot journal, Eisenhower matrix, and Franklin's day keep the shape of a sheet, with finer dots and clearer lettering.
+• The whiteboard fills the whole screen and has a shorter menu.
+• When you add or sync several books, each has its place from the start.
+• A shorter, clearer welcome step for the AI.

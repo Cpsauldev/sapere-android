@@ -96,6 +96,10 @@ class NoteFonts(context: Context) {
     val handwriting = load(assets, "Neucha/Neucha-Regular.ttf", "Dekko/Dekko-Regular.ttf")
     val code = load(assets, "Fira_Mono/FiraMono-Regular.ttf")
 
+    /** For what is printed on some papers. */
+    val print = load(assets, "Atkinson_Hyperlegible_Next/AtkinsonHyperlegibleNext-Regular.ttf")
+    val printTitle = load(assets, "Atkinson_Hyperlegible_Next/AtkinsonHyperlegibleNext-SemiBold.ttf")
+
     /** In the language of the app. */
     fun word(id: Int): String = resources.getString(id)
 
@@ -122,12 +126,18 @@ class NoteTextStyle(private val lineHeight: Float, private val fonts: NoteFonts,
 
     fun paint(canvas: Canvas, lines: List<TextLine>, pageWidth: Float) {
         if (lines.isEmpty()) return
-        val width = width(pageWidth)
+        canvas.withTranslation(left, top) { layout(lines, pageWidth).draw(this) }
+    }
+
+    /** How much of a page the text takes, from its top. */
+    fun height(lines: List<TextLine>, pageWidth: Float) =
+        if (lines.isEmpty()) 0f else top + layout(lines, pageWidth).height
+
+    private fun layout(lines: List<TextLine>, pageWidth: Float): StaticLayout {
         val text = format(lines)
-        val layout = StaticLayout.Builder.obtain(text, 0, text.length, textPaint(), width)
+        return StaticLayout.Builder.obtain(text, 0, text.length, textPaint(), width(pageWidth))
             .setIncludePad(false)
             .build()
-        canvas.withTranslation(left, top) { layout.draw(this) }
     }
 
     /** Without rounding to pixels, so that lines break in the same place at any zoom. */
@@ -181,6 +191,21 @@ class NoteTextStyle(private val lineHeight: Float, private val fonts: NoteFonts,
             add(UnderlineSpan())
         }
 
+        // They start where the lines of the paper do
+        when (attributes["font"]) {
+            PRINTED_TITLE -> {
+                add(LeadingMarginSpan.Standard(left.roundToInt()))
+                add(Family(fonts.printTitle))
+                add(AbsoluteSizeSpan((lineHeight * 0.85f).roundToInt()))
+            }
+            PRINTED_DETAILS -> {
+                add(LeadingMarginSpan.Standard(left.roundToInt()))
+                add(Family(fonts.print))
+                add(AbsoluteSizeSpan((lineHeight * 0.52f).roundToInt()))
+                add(ForegroundColorSpan(faded(ink)))
+            }
+        }
+
         val indent = ((attributes["indent"] as? Number)?.toFloat() ?: 0f) * fontSize
         when {
             attributes["blockquote"] == true -> {
@@ -223,6 +248,10 @@ class NoteTextStyle(private val lineHeight: Float, private val fonts: NoteFonts,
 
     private fun faded(color: Int) = ColorUtils.setAlphaComponent(color, 153)
 }
+
+// What the `font` of a line can be. It's only on the pages that a template has.
+const val PRINTED_TITLE = "title"
+const val PRINTED_DETAILS = "details"
 
 private const val CODE_BACKGROUND = 0x339E9E9E
 private const val LINK_LIGHT = 0xFF1A5FB4.toInt()

@@ -1,6 +1,7 @@
 package com.cpsauldev.sapere.sync
 
 import java.io.File
+import java.io.InputStream
 import java.io.IOException
 
 /** The server answered that it couldn't do it. */
@@ -28,8 +29,8 @@ interface Remote {
     /** Every file, or null if there isn't a folder yet. */
     fun list(): List<RemoteFile>?
 
-    /** Returns false if it isn't there anymore. */
-    fun download(file: RemoteFile, to: File): Boolean
+    /** Returns false if it isn't there anymore. [onBytes] gets how many there are already. */
+    fun download(file: RemoteFile, to: File, onBytes: (Long) -> Unit = {}): Boolean
 
     /** Replaces the [previous] one, if there's one. Returns the version that the file has now. */
     fun upload(name: String, contents: File, modified: Long, previous: RemoteFile?): String
@@ -44,6 +45,19 @@ interface Remote {
 
     /** Null if the server doesn't say it. */
     fun quota(): Quota?
+}
+
+/** Saves what a server sends. */
+internal fun InputStream.save(to: File, onBytes: (Long) -> Unit) = to.outputStream().use { output ->
+    val piece = ByteArray(1 shl 14)
+    var bytes = 0L
+    while (true) {
+        val size = read(piece)
+        if (size < 0) break
+        output.write(piece, 0, size)
+        bytes += size
+        onBytes(bytes)
+    }
 }
 
 /** Uses a file that is only needed for a moment. */

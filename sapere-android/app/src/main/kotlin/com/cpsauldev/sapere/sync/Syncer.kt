@@ -372,7 +372,7 @@ class Syncer(
         val place = NotePlace("/", store)
         val local = store.change { parts().associate { place.pathOf(it) to Round.stateOf(it) } }
         val paths = (remote.keys + local.keys + synced.keys).filter(SYNCED_NOTE::matches)
-        val bookRound = books?.let { BookRound(otherRound, it, store, syncedBooks, takesBooks) }
+        val bookRound = books?.let { BookRound(otherRound, it, store, syncedBooks, takesBooks, TRANSFERS) }
 
         val failures = AtomicInteger()
         val limit = Semaphore(TRANSFERS)
@@ -395,6 +395,7 @@ class Syncer(
                 (notes + oldNotes + bookTasks + settingsTask).map { task -> async { attempt(task) } }.awaitAll()
             }
         } finally {
+            withContext(NonCancellable + Dispatchers.Main) { books?.received?.giveUp() }
             if (account.isSame(this.account)) writeState()
             if (round.hasArrivals || otherRound.hasArrivals) withContext(NonCancellable + Dispatchers.Main) { arrivals++ }
         }

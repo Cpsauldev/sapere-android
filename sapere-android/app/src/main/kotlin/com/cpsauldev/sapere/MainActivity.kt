@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
             store,
             file,
             fixedTitle = if (store.isWhiteboard(file)) stringResource(R.string.whiteboard) else null,
+            isBoard = store.isWhiteboard(file),
             onMove = { openNote = it.path },
             onClose = {
                 openNote = null

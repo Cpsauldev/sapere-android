@@ -150,6 +150,8 @@ fun EditorScreen(
     onPage: (page: Int, count: Int) -> Unit = { _, _ -> },
     /** The note is the pages of a book, which is a PDF. */
     isBook: Boolean = false,
+    /** The note is the whiteboard, which is as big as the screen. */
+    isBoard: Boolean = false,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -157,7 +159,7 @@ fun EditorScreen(
     val settings = Settings.of(context)
     // Its own owner, so that the note is closed with the screen
     val editor = viewModel(viewModelStoreOwner = rememberViewModelStoreOwner()) {
-        EditorViewModel(store, initialFile, settings, initialPage, isBook)
+        EditorViewModel(store, initialFile, settings, initialPage, isBook, isBoard)
     }
     val messages = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -271,6 +273,7 @@ fun EditorScreen(
                         ActionButton(R.drawable.ic_fullscreen, R.string.full_screen) { isFullScreen = true }
                         MoreMenu(
                             settings,
+                            hasPages = !editor.isOneSheet,
                             onContents = { sheet = Sheet.Contents },
                             onPaper = onPaper.takeUnless { isWide },
                             onClean = { cleanings += 1 }.takeIf { settings.isEink && Eink.canClean },
@@ -365,6 +368,8 @@ fun MenuItem(@DrawableRes icon: Int, @StringRes label: Int, isEnabled: Boolean =
 @Composable
 private fun MoreMenu(
     settings: Settings,
+    /** Whether there are pages to find and to turn. */
+    hasPages: Boolean,
     onContents: () -> Unit,
     /** Null if it has its own button. */
     onPaper: (() -> Unit)?,
@@ -377,9 +382,11 @@ private fun MoreMenu(
     Box {
         ActionButton(R.drawable.ic_more_vert, R.string.more) { isOpen = true }
         Menu(isOpen, { isOpen = false }) {
-            MenuItem(R.drawable.ic_toc, R.string.contents) {
-                isOpen = false
-                onContents()
+            if (hasPages) {
+                MenuItem(R.drawable.ic_toc, R.string.contents) {
+                    isOpen = false
+                    onContents()
+                }
             }
             if (onPaper != null) {
                 MenuItem(R.drawable.ic_grid_on, R.string.paper) {
@@ -410,10 +417,12 @@ private fun MoreMenu(
                 }
             }
             HorizontalDivider()
-            Option(R.string.lock_page_fit, settings.isPageFitLocked) {
-                settings.isPageFitLocked = it
-                // Only one of them can decide the zoom
-                if (it) settings.isZoomLocked = false
+            if (hasPages) {
+                Option(R.string.lock_page_fit, settings.isPageFitLocked) {
+                    settings.isPageFitLocked = it
+                    // Only one of them can decide the zoom
+                    if (it) settings.isZoomLocked = false
+                }
             }
             Option(R.string.lock_zoom, settings.isZoomLocked) {
                 settings.isZoomLocked = it
@@ -421,9 +430,11 @@ private fun MoreMenu(
             }
             Option(R.string.lock_finger_pan, settings.isFingerPanLocked) { settings.isFingerPanLocked = it }
             Option(R.string.lock_pan_axis, settings.isPanAxisLocked) { settings.isPanAxisLocked = it }
-            Option(R.string.swipe_turns_pages, settings.swipeTurnsPages) { settings.swipeTurnsPages = it }
-            Option(R.string.tap_turns_pages, settings.tapTurnsPages) { settings.tapTurnsPages = it }
-            Option(R.string.two_pages, settings.showsPairs) { settings.showsPairs = it }
+            if (hasPages) {
+                Option(R.string.swipe_turns_pages, settings.swipeTurnsPages) { settings.swipeTurnsPages = it }
+                Option(R.string.tap_turns_pages, settings.tapTurnsPages) { settings.tapTurnsPages = it }
+                Option(R.string.two_pages, settings.showsPairs) { settings.showsPairs = it }
+            }
             Option(R.string.double_tap_hides_bars, settings.doubleTapHidesBars) { settings.doubleTapHidesBars = it }
         }
     }
@@ -527,7 +538,7 @@ private fun OpenNote(
             key(invert, isGray) {
                 AndroidView(
                     factory = { context ->
-                        val pages = NoteView(context, note, editor.assets, fonts, invert, isGray).apply {
+                        val pages = NoteView(context, note, editor.assets, fonts, invert, isGray, editor.isBoard).apply {
                             onZoomChange = { zoom = it }
                             onTurn = { turns++ }
                             onStroke = editor::add
@@ -584,13 +595,14 @@ private fun OpenNote(
                         settings.writesWithFinger && (!editor.isBook || settings.showsTools || isBroughtBack),
                         settings.swipeTurnsPages,
                         settings.tapTurnsPages,
-                        settings.isPageFitLocked,
+                        // It isn't in the menu then
+                        settings.isPageFitLocked && !editor.isOneSheet,
                         settings.isZoomLocked,
                         settings.isFingerPanLocked,
                         settings.isPanAxisLocked,
                         settings.isEink,
-                        // Without the bars the page would grow, and then not fit with them
-                        settings.fillsScreen && !isFullScreen,
+                        // Without the bars a page would grow, and then not fit with them. A board can shrink again.
+                        settings.fillsScreen && (editor.isBoard || !isFullScreen),
                         settings.isEink && settings.hasFastInk,
                         settings.isEink && settings.usesInkingMode && Eink.hasInkingMode,
                         settings.erasesByCircling,
@@ -617,8 +629,8 @@ private fun OpenNote(
                 )
             }
             val isTyping = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-            val showsPageBar = showsTools && !isTyping && area != IntSize.Zero
-            if (editor.selection == null && !showsPageBar) {
+            val showsPageBar = showsTools && !isTyping && area != IntSize.Zero && !editor.isOneSheet
+            if (editor.selection == null && !showsPageBar && !editor.isOneSheet) {
                 layout?.let { PageNumber(editor, it.shownPages, turns, settings.isEink, Modifier.align(Alignment.BottomCenter)) }
             }
             // In full screen there is only the page, unless something is going on
@@ -772,9 +784,9 @@ private fun PageNumber(editor: EditorViewModel, shown: IntRange, turns: Int, isE
                     liveRegion = LiveRegionMode.Polite
                 }
                 .background(MaterialTheme.colorScheme.inverseSurface, CircleShape)
-                .padding(16.dp, 8.dp),
+                .padding(12.dp, 6.dp),
             color = MaterialTheme.colorScheme.inverseOnSurface,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
         )
     }
 }

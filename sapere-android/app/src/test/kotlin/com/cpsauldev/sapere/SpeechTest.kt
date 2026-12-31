@@ -38,6 +38,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.readium.r2.shared.publication.Locator
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
@@ -215,8 +216,15 @@ class SpeechTest {
         assertEquals(third, text.find(sentence.place))
         assertTrue(sentence.place.text.before!!.endsWith("larga para que vaya sola. "))
         // Only the paragraph is known
-        val paragraph = sentence.place.copy(text = org.readium.r2.shared.publication.Locator.Text())
+        val paragraph = sentence.place.copy(text = Locator.Text())
         assertEquals(SpokenPlace(0, 1), text.find(paragraph))
+        // What is selected has text, but no element
+        val page = sentence.place.locations.copy(otherLocations = emptyMap())
+        fun select(before: String, selected: String) =
+            runBlocking { text.find(sentence.place.copy(locations = page, text = Locator.Text(before = before, highlight = selected))) }
+        assertEquals(third, select("para que vaya sola.\nLa segunda ", "frase también"))
+        assertEquals(SpokenPlace(0, 1), select("Uno\nLa primera ", "frase de este libro es bastante larga para que vaya sola. La segunda"))
+        assertEquals(SpokenPlace(0, 3), select("(sin leer) ", "Otro párrafo"))
         assertEquals(SpokenPlace(0, 0), text.find(null))
         assertEquals(SpokenPlace(0, 1), text.before(third))
         assertEquals(SpokenPlace(0, 0), text.before(SpokenPlace(0, 0)))

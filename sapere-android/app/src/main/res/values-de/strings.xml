@@ -219,10 +219,9 @@
     <string name="welcome_pages">Blättere wie in einem Buch</string>
     <string name="welcome_writing">Schreibe mit dem Stift oder dem Finger</string>
     <string name="welcome_ai">Frag die KI zu dem, was du liest und schreibst</string>
-    <string name="ai_use_select">Wähle in einer Notiz „%1$s“ und kreise ein, was du möchtest.</string>
-    <string name="ai_use_ask">„%1$s“ erklärt, übersetzt oder fasst es zusammen und stellt Formeln um. Die Antwort bleibt am Rand.</string>
-    <string name="ai_use_handwriting">„%1$s“ macht aus deiner Handschrift getippten Text.</string>
-    <string name="ai_use_books">Markiere in einem Buch Text und tippe auf „%1$s“.</string>
+    <string name="ai_use_select">Kreise etwas in einer Notiz ein</string>
+    <string name="ai_use_ask">Bitte um eine Erklärung, Übersetzung oder Zusammenfassung</string>
+    <string name="ai_use_books">Markiere Text in einem Buch</string>
     <string name="ai_optional">Das ist optional. Du kannst es auch später in den Einstellungen verbinden.</string>
     <string name="change_later">Du kannst das später in den Einstellungen ändern.</string>
     <string name="start">Loslegen</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Du hast das Limit deines ChatGPT-Tarifs erreicht oder das, das du für diese App festgelegt hast.</string>
     <string name="chatgpt_offline">Keine Verbindung zu ChatGPT. Prüfe deine Verbindung und versuche es noch einmal.</string>
     <string name="chatgpt_unknown_problem">Etwas ist schiefgelaufen. Versuche es noch einmal.</string>
+    <string name="gemini_title">Deinen Gemini-Schlüssel verwenden</string>
     <string name="gemini_key">Gemini-API-Schlüssel</string>
     <string name="gemini_get_key">Schlüssel erstellen</string>
     <string name="gemini_privacy">Was du einkreist, wird an Google gesendet, und nur wenn du es anforderst. Hat dein Schlüssel keinen kostenpflichtigen Tarif, kann Google es zur Verbesserung seiner Produkte verwenden, und Menschen können es prüfen. Der Schlüssel wird verschlüsselt auf diesem Gerät gespeichert.</string>
@@ -406,6 +406,8 @@
     <string name="books">Bücher</string>
     <string name="no_books">Füge ein Buch von diesem Gerät hinzu</string>
     <string name="add_books">Bücher hinzufügen</string>
+    <string name="adding_books">%1$d von %2$d wird hinzugefügt</string>
+    <string name="receiving_books">%1$d von %2$d wird empfangen</string>
     <string name="continue_reading">Weiterlesen</string>
     <string name="all_books">Alle</string>
     <string name="reading_books">Angefangen</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Teil des vorherigen Themas</string>
     <string name="remove_from_contents">Aus dem Inhalt entfernen</string>
     <string name="listen">Anhören</string>
-    <string name="listen_to_book">Buch anhören</string>
     <string name="voice">Stimme</string>
     <string name="voices">Stimmen</string>
     <string name="voices_details">Höre deine Bücher mit KI-Stimmen. Sie werden einmal heruntergeladen und funktionieren ohne Verbindung. Der Text des Buches verlässt dieses Gerät nicht.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Es gibt keine Stimmen in der Sprache dieses Buches. Wähle eine andere, um es trotzdem anzuhören.</string>
     <string name="dictionaries_details">Wörter aus deinen Büchern ohne Verbindung nachschlagen</string>
     <string name="speed">Tempo</string>
-    <string name="book_language">Sprache der Stimme</string>
     <string name="own_language">Die des Buches</string>
     <string name="previous_sentence">Vorheriger Satz</string>
     <string name="next_sentence">Nächster Satz</string>
@@ -484,11 +484,21 @@
     <string name="sleep_timer_off">Aus</string>
     <string name="minutes">%1$d Min.</string>
     <string name="end_of_chapter">Ende des Kapitels</string>
-    <string name="back_to_voice">Zurück zur Stimme</string>
+    <string name="read_this_page">Diese Seite von oben vorlesen</string>
+    <string name="add_voices">Stimmen hinzufügen</string>
+    <string name="change_language">Sprache ändern</string>
     <string name="listen_from_here">Ab hier anhören</string>
     <string name="voice_failed">Das Buch konnte nicht vorgelesen werden. Versuche es noch einmal.</string>
     <plurals name="selected">
         <item quantity="one">%d ausgewählt</item>
         <item quantity="other">%d ausgewählt</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d Buch hinzugefügt</item>
+        <item quantity="other">%d Bücher hinzugefügt</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d Buch empfangen</item>
+        <item quantity="other">%d Bücher empfangen</item>
     </plurals>
 </resources>

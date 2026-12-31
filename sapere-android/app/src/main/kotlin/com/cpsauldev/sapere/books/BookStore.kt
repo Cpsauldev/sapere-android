@@ -77,6 +77,12 @@ class BookStore(private val context: Context, val root: File, private val vault:
     /** The same, when they've read here too since then but not so far. */
     val further = mutableStateMapOf<String, Further>()
 
+    /** The ones that are being added from files. */
+    val imports = Arrivals(scope)
+
+    /** The ones that are being brought from other devices. */
+    val received = Arrivals(scope)
+
     val shelves get() = books.orEmpty().map { it.shelf }.filter { it.isNotEmpty() }.distinct().sorted()
 
     operator fun get(id: String) = books?.find { it.id == id }
@@ -113,7 +119,7 @@ class BookStore(private val context: Context, val root: File, private val vault:
         if (books == null) books = found.sorted()
     }
 
-    private fun List<Book>.sorted() = sortedByDescending { maxOf(it.openedAt, it.addedAt) }
+    private fun List<Book>.sorted() = sortedByDescending { it.usedAt }
 
     /**
      * Changes a book that may have changed in the meantime. It's saved in the
@@ -193,7 +199,10 @@ class BookStore(private val context: Context, val root: File, private val vault:
                 throw error
             }
         }
-        withContext(Dispatchers.Main) { books = (books.orEmpty().filter { it.id != book.id } + book).sorted() }
+        withContext(Dispatchers.Main) {
+            books = (books.orEmpty().filter { it.id != book.id } + book).sorted()
+            received.arrive(book.id)
+        }
     }
 
     /** Finds out which text a book has, if it isn't known. */
@@ -258,37 +267,67 @@ class BookStore(private val context: Context, val root: File, private val vault:
         noteStores.keys -= ids
     }
 
+    /** Adds several books, which have their places from the start. [onProblem] gets the ones that can't be added. */
+    suspend fun importAll(uris: List<Uri>, shelf: String, onProblem: (name: String, error: Exception) -> Unit) {
+        val names = withContext(Dispatchers.IO) { uris.map { displayName(context, it) } }
+        val now = System.currentTimeMillis()
+        // In the same order as they were chosen
+        val expected = names.mapIndexed { index, name -> newBook(name, now + names.size - index, shelf) }
+        imports.expect(expected)
+        try {
+            for ((index, book) in expected.withIndex()) {
+                try {
+                    import(uris[index], names[index], book)
+                } catch (error: IOException) {
+                    onProblem(names[index], error)
+                } catch (error: SecurityException) {
+                    onProblem(names[index], error)
+                }
+                // If it's here, it isn't one of them anymore
+                imports.giveUp(book.id)
+            }
+        } finally {
+            imports.giveUp()
+        }
+    }
+
+    private fun newBook(fileName: String, addedAt: Long, shelf: String = "") =
+        Book(UUID.randomUUID().toString(), BookType.Epub, fileName.substringBeforeLast('.'), shelf = shelf, addedAt = addedAt)
+
     /**
      * Copies a book that is in another app. Throws an [IOException] if it can't be read,
      * which is a [ProtectedBookException] if it has copy protection.
      */
     suspend fun import(uri: Uri): Book {
-        load()
         val name = displayName(context, uri)
+        return import(uri, name, newBook(name, System.currentTimeMillis()))
+    }
+
+    private suspend fun import(uri: Uri, name: String, new: Book): Book {
+        load()
         val book = withContext(Dispatchers.IO) {
-            val id = UUID.randomUUID().toString()
-            val folder = folder(id)
+            val folder = folder(new.id)
             if (!folder.mkdirs()) throw IOException("Couldn't create $folder")
             try {
                 val copy = File(folder, "copy")
                 (context.contentResolver.openInputStream(uri) ?: throw IOException("Couldn't open $name")).use { input ->
                     copy.outputStream().use(input::copyTo)
                 }
-                add(id, name, copy)
+                add(new, name, copy)
             } catch (error: Throwable) {
                 folder.deleteRecursively()
                 throw error
             }
         }
         books = (books.orEmpty() + book).sorted()
+        imports.arrive(book.id)
         onChange(false)
         return book
     }
 
-    private suspend fun add(id: String, fileName: String, copy: File): Book {
-        val name = fileName.substringBeforeLast('.')
+    private suspend fun add(new: Book, fileName: String, copy: File): Book {
         val start = copy.inputStream().use { input -> ByteArray(4).also { input.read(it) } }
-        var book = Book(id, BookType.Epub, name, addedAt = System.currentTimeMillis())
+        var book = new
         val cover: Bitmap?
         if (start.decodeToString() == "%PDF") {
             book = book.copy(type = BookType.Pdf)
@@ -307,7 +346,7 @@ class BookStore(private val context: Context, val root: File, private val vault:
             try {
                 if (publication.isRestricted) throw ProtectedBookException()
                 book = book.copy(
-                    title = publication.metadata.title?.takeIf { it.isNotBlank() } ?: name,
+                    title = publication.metadata.title?.takeIf { it.isNotBlank() } ?: new.title,
                     author = publication.metadata.authors.joinToString { it.name },
                 )
                 cover = publication.cover()

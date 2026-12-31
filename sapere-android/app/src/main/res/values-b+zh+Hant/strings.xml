@@ -219,10 +219,9 @@
     <string name="welcome_pages">像看書一樣翻頁</string>
     <string name="welcome_writing">用筆或手指書寫</string>
     <string name="welcome_ai">讓 AI 協助你閱讀和書寫</string>
-    <string name="ai_use_select">在筆記中選擇「%1$s」，再圈出你想要的內容。</string>
-    <string name="ai_use_ask">「%1$s」可以解釋、翻譯或摘要，也能變換公式。回答會留在頁邊。</string>
-    <string name="ai_use_handwriting">「%1$s」會將手寫內容變成文字。</string>
-    <string name="ai_use_books">在書中選取文字，然後點選「%1$s」。</string>
+    <string name="ai_use_select">在筆記中圈出內容</string>
+    <string name="ai_use_ask">請它解釋、翻譯或摘要</string>
+    <string name="ai_use_books">在書中選取文字</string>
     <string name="ai_optional">這是選用功能，之後也可以在設定中連結。</string>
     <string name="change_later">之後可以在設定中變更。</string>
     <string name="start">開始</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">你已達到 ChatGPT 方案的上限，或你為此應用程式設定的上限。</string>
     <string name="chatgpt_offline">無法連線到 ChatGPT。請檢查網路連線後重試。</string>
     <string name="chatgpt_unknown_problem">出了點問題。請重試。</string>
+    <string name="gemini_title">使用你的 Gemini 金鑰</string>
     <string name="gemini_key">Gemini API 金鑰</string>
     <string name="gemini_get_key">取得金鑰</string>
     <string name="gemini_privacy">你圈出的內容會傳送給 Google，而且僅在你要求時傳送。如果你的金鑰沒有付費方案，Google 可能會用這些內容改進產品，並可能由人員審查。金鑰會加密儲存在此裝置上。</string>
@@ -406,6 +406,8 @@
     <string name="books">書籍</string>
     <string name="no_books">加入這部裝置上的書籍</string>
     <string name="add_books">加入書籍</string>
+    <string name="adding_books">正在加入 %1$d/%2$d</string>
+    <string name="receiving_books">正在接收 %1$d/%2$d</string>
     <string name="continue_reading">繼續閱讀</string>
     <string name="all_books">全部</string>
     <string name="reading_books">閱讀中</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">屬於上一個主題</string>
     <string name="remove_from_contents">從目錄中移除</string>
     <string name="listen">聆聽</string>
-    <string name="listen_to_book">聆聽書籍</string>
     <string name="voice">語音</string>
     <string name="voices">語音</string>
     <string name="voices_details">用 AI 語音聽書。只需下載一次，不必連線即可使用。書中的文字不會離開此裝置。</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">沒有這本書所用語言的語音。如果仍想收聽，請選擇其他語言。</string>
     <string name="dictionaries_details">不必連線即可查詢書中的單字</string>
     <string name="speed">速度</string>
-    <string name="book_language">語音的語言</string>
     <string name="own_language">書籍的語言</string>
     <string name="previous_sentence">上一句</string>
     <string name="next_sentence">下一句</string>
@@ -484,10 +484,18 @@
     <string name="sleep_timer_off">關閉</string>
     <string name="minutes">%1$d 分鐘</string>
     <string name="end_of_chapter">本章結束時</string>
-    <string name="back_to_voice">回到朗讀位置</string>
+    <string name="read_this_page">從頭朗讀此頁</string>
+    <string name="add_voices">新增語音</string>
+    <string name="change_language">變更語言</string>
     <string name="listen_from_here">從這裡開始聽</string>
     <string name="voice_failed">無法朗讀此書。請再試一次。</string>
     <plurals name="selected">
         <item quantity="other">已選取 %d 項</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="other">已加入 %d 本書籍</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="other">已接收 %d 本書籍</item>
     </plurals>
 </resources>

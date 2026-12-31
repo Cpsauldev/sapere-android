@@ -6,6 +6,9 @@ import java.io.Closeable
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** The width of the paper of a new note. */
+private const val PAGE_WIDTH = 1000f
+
 /** In the order that the Rust core expects. */
 enum class Pen { Fountain, Ballpoint, Pencil, Highlighter, Shape, Laser }
 
@@ -161,6 +164,9 @@ class Note private constructor(private var handle: Long) : Closeable {
     fun removeHeading(page: Int) = use { NativeCore.setHeading(it, page, null) }
 
     val pageCount get() = use { NativeCore.info(it)[0].toInt() }
+    /** Without the empty pages at the end, but at least one. */
+    val usedPageCount get() = 1 + ((pageCount - 1 downTo 1).firstOrNull { !page(it).isBlank } ?: 0)
+
     val canUndo get() = use { NativeCore.history(it) and 1 != 0 }
     val canRedo get() = use { NativeCore.history(it) and 2 != 0 }
 
@@ -306,9 +312,20 @@ class Note private constructor(private var handle: Long) : Closeable {
 
     /**
      * Makes the paper taller, to at least [ratio] times its width. Documents keep their
-     * shape. It isn't a change to undo, and is only kept if the note is saved.
+     * shape, and templates have the one of a usual sheet. It isn't a change to undo, and is only kept if the note is saved.
      */
     fun fillHeight(ratio: Float) = use { NativeCore.fillHeight(it, ratio) }
+
+    /**
+     * Gives the paper the shape of a screen that is [ratio] times as tall as it's wide, with
+     * space for everything on it. Like [fillHeight], but it can also become wider or smaller.
+     */
+    fun fitScreen(ratio: Float, fonts: NoteFonts) {
+        val style = NoteTextStyle(background.lineHeight, fonts, invert = false)
+        val texts = (0..<pageCount).mapNotNull(::text)
+        val textHeight = texts.maxOfOrNull { style.height(readText(it), PAGE_WIDTH) } ?: 0f
+        use { NativeCore.fitScreen(it, ratio, textHeight) }
+    }
 
     /** Null if the page is like the rest of the note. */
     fun pagePattern(page: Int): String? = content(page).opt("pattern") as? String

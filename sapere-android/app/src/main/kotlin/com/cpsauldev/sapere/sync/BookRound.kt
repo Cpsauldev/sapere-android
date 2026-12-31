@@ -1,12 +1,18 @@
 package com.cpsauldev.sapere.sync
 
 import com.cpsauldev.sapere.NoteStore
+import com.cpsauldev.sapere.books.ArrivingBook
 import com.cpsauldev.sapere.books.Book
 import com.cpsauldev.sapere.books.BookStore
 import com.cpsauldev.sapere.books.BookType
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
@@ -14,9 +20,11 @@ import org.json.JSONObject
 private const val BOOKS = "books:"
 private const val STATE = "state"
 private const val NOTES = "notes/"
+private const val COVER = "cover.jpg"
+private const val PROGRESS_STEP = 0.02f
 
 /** What an EPUB has besides what the person does in it. They never change. */
-private val FILES = listOf("book.epub", "cover.jpg")
+private val FILES = listOf("book.epub", COVER)
 
 /** With what the server says, a file can only end in the folder of its book. */
 private val BOOK_PATH = Regex("""$BOOKS[0-9a-f-]{36}/($STATE|book\.epub|cover\.jpg|$NOTES[^/]+\.sbn2(\.\d+)?)""")
@@ -35,6 +43,8 @@ internal class BookRound(
     private val synced: ConcurrentHashMap<String, Book>,
     /** Whether the new ones can be transferred, which are large. */
     private val takesNew: Boolean,
+    /** How many files can be transferred at the same time. */
+    private val transfers: Int,
 ) {
     @Volatile
     var hasWaiting = false
@@ -55,28 +65,48 @@ internal class BookRound(
             books.load()
             books.books.orEmpty().map { it.id }
         }
-        val skipped = if (takesNew) joinSame(here) else emptySet()
-        val current = onMain { books.books.orEmpty().map { it.id } }
+        val unknown = pathsById.keys.filter { it !in here && !round.synced.containsKey(state(it)) && round.isThere(state(it)) }
+        val new = if (takesNew) readStates(unknown, areNeeded = here.any { it !in pathsById }) else emptyMap()
+        val skipped = if (takesNew) joinSame(here, new) else emptySet()
+        val current = onMain {
+            books.books.orEmpty().map { it.id }.also { current ->
+                // Their places are there from the start
+                books.received.expect(new.values.filter { it.id !in current && it.id !in skipped && isComplete(it) })
+            }
+        }
         return (current + pathsById.keys).distinct().filter { it !in skipped }.map { id -> suspend { sync(id) } }
+    }
+
+    /**
+     * What there is on the server about some books, without the ones that can't be read.
+     * If [areNeeded], a problem with the server isn't one of those.
+     */
+    private suspend fun readStates(ids: List<String>, areNeeded: Boolean): Map<String, Book> = coroutineScope {
+        val limit = Semaphore(transfers)
+        ids.map { id ->
+            async {
+                limit.withPermit {
+                    try {
+                        readState(id, round.remote.getValue(state(id)))
+                    } catch (_: FileException) {
+                        null
+                    } catch (error: ServerException) {
+                        if (areNeeded || error.code == 401) throw error
+                        null
+                    }
+                }
+            }
+        }.awaitAll().filterNotNull().associateBy { it.id }
     }
 
     /**
      * Finds the books that the person added on two devices before they were
      * synced, and makes them the same one. Returns the ones that have to wait.
      */
-    private suspend fun joinSame(here: List<String>): Set<String> {
+    private suspend fun joinSame(here: List<String>, unknown: Map<String, Book>): Set<String> {
         val new = here.filter { it !in pathsById }
-        val unknown = pathsById.keys.filter { it !in here && !round.synced.containsKey(state(it)) && round.isThere(state(it)) }
         if (new.isEmpty() || unknown.isEmpty()) return emptySet()
-        val contents = HashMap<String, String>()
-        for (id in unknown) {
-            val content = try {
-                readState(id, round.remote.getValue(state(id)))?.content
-            } catch (_: FileException) {
-                null
-            }
-            if (!content.isNullOrEmpty()) contents[content] = id
-        }
+        val contents = unknown.values.filter { it.content.isNotEmpty() }.associateTo(HashMap()) { it.content to it.id }
         val skipped = HashSet<String>()
         for (id in new) {
             val content = onMain { books.contentOf(id) }.ifEmpty { null } ?: continue
@@ -175,19 +205,35 @@ internal class BookRound(
         }
     }
 
+    private fun filesOf(id: String) = pathsById.getValue(id).filter { it != state(id) && round.isThere(it) }
+
+    private fun isComplete(book: Book) =
+        path(book.id, if (book.type == BookType.Pdf) "${NOTES}book.sbn2" else "book.epub") in filesOf(book.id)
+
+    /** Not each piece, because there are thousands. */
+    private fun ArrivingBook.show(new: Float) {
+        if (new >= progress + PROGRESS_STEP) progress = new.coerceAtMost(1f)
+    }
+
     /** Brings a book that isn't here. */
     private suspend fun get(id: String, state: RemoteFile) {
         val book = readState(id, state) ?: return
-        val files = pathsById.getValue(id).filter { it != state(id) && round.isThere(it) }
-        val main = path(id, if (book.type == BookType.Pdf) "${NOTES}book.sbn2" else "book.epub")
-        if (main !in files) throw FileException("The book isn't complete")
+        if (!isComplete(book)) throw FileException("The book isn't complete")
+        val cover = path(id, COVER)
+        // The cover is the first thing that the person sees
+        val files = filesOf(id).sortedByDescending { it == cover }
+        val size = files.sumOf { round.remote.getValue(it).size }.toFloat()
+        val arriving = onMain { books.received[id] }
+        var before = 0L
         val arrived = HashMap<String, Synced>()
         books.add(book) { folder ->
             for (path in files) {
                 val file = round.remote.getValue(path)
                 val place = File(folder, path.removePrefix(path(id, "")))
                 place.parentFile!!.mkdirs()
-                round.fetch(path, file, place) ?: throw FileException("The book isn't complete")
+                round.fetch(path, file, place) { arriving?.show((before + it) / size) } ?: throw FileException("The book isn't complete")
+                before += file.size
+                if (path == cover) arriving?.hasCover = true
                 place.setLastModified(file.modified)
                 arrived[path] = Synced(Round.stateOf(place), file.version)
             }

@@ -28,6 +28,10 @@ const val DARKEST = 30
 private const val PATTERN_COLOR = 0x2196F3
 private const val MARGIN_COLOR = 0xF44336
 
+/** How large the dots of the paper are, compared to its lines. They are darker because they are small. */
+private const val DOT_RADIUS = 0.65f
+private const val DOT_ALPHA = 1.8f
+
 /** For the words and numbers that are part of the paper. */
 private const val PRINT_ALPHA = 150
 
@@ -154,8 +158,9 @@ class PagePainter(
 
             fun ink() = ColorUtils.setAlphaComponent(inverted(Color.BLACK, invert), PRINT_ALPHA)
             fun dots() {
+                val dot = Paint(line).apply { this.alpha = (alpha * DOT_ALPHA).roundToInt() }
                 for (y in positions(step * 2, height + 1)) {
-                    for (x in positions(0f, width + 1)) canvas.drawCircle(x, y, line.strokeWidth * 4 / 3, line)
+                    for (x in positions(0f, width + 1)) canvas.drawCircle(x, y, line.strokeWidth * DOT_RADIUS, dot)
                 }
             }
 
@@ -180,7 +185,7 @@ class PagePainter(
                     dots()
                     paintFutureLog(canvas, step, width, height, line)
                 }
-                BULLET_MONTH -> paintMonthlyLog(canvas, step, width, height, line, ink())
+                BULLET_MONTH -> paintMonthlyLog(canvas, step, width, height, line, ink(), fonts)
                 "staffs", "tablature" -> {
                     val spaces = if (background.pattern == "staffs") 4 else 5
                     val staff = step * spaces

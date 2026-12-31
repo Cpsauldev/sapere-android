@@ -219,10 +219,9 @@
     <string name="welcome_pages">Przewracaj strony jak w książce</string>
     <string name="welcome_writing">Pisz rysikiem lub palcem</string>
     <string name="welcome_ai">Pytaj AI o to, co czytasz i piszesz</string>
-    <string name="ai_use_select">W notatce wybierz „%1$s” i zakreśl to, co chcesz.</string>
-    <string name="ai_use_ask">„%1$s” wyjaśnia, tłumaczy lub streszcza oraz przekształca wzory. Odpowiedź zostaje na marginesie.</string>
-    <string name="ai_use_handwriting">„%1$s” zmienia pismo odręczne w tekst.</string>
-    <string name="ai_use_books">W książce zaznacz tekst i dotknij „%1$s”.</string>
+    <string name="ai_use_select">Zakreśl coś w notatce</string>
+    <string name="ai_use_ask">Poproś o wyjaśnienie, tłumaczenie lub streszczenie</string>
+    <string name="ai_use_books">Zaznacz tekst w książce</string>
     <string name="ai_optional">To opcjonalne. Możesz też połączyć ją później w ustawieniach.</string>
     <string name="change_later">Możesz to później zmienić w ustawieniach.</string>
     <string name="start">Rozpocznij</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Osiągnięto limit planu ChatGPT lub ten ustawiony dla tej aplikacji.</string>
     <string name="chatgpt_offline">Nie udało się połączyć z ChatGPT. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="chatgpt_unknown_problem">Coś poszło nie tak. Spróbuj ponownie.</string>
+    <string name="gemini_title">Użyj swojego klucza Gemini</string>
     <string name="gemini_key">Klucz API Gemini</string>
     <string name="gemini_get_key">Uzyskaj klucz</string>
     <string name="gemini_privacy">To, co zakreślisz, jest wysyłane do Google i tylko wtedy, gdy o to poprosisz. Jeśli Twój klucz nie ma płatnego planu, Google może używać tego do ulepszania swoich produktów, a ludzie mogą to przeglądać. Klucz jest przechowywany na tym urządzeniu w postaci zaszyfrowanej.</string>
@@ -406,6 +406,8 @@
     <string name="books">Książki</string>
     <string name="no_books">Dodaj książkę z tego urządzenia</string>
     <string name="add_books">Dodaj książki</string>
+    <string name="adding_books">Dodawanie: %1$d z %2$d</string>
+    <string name="receiving_books">Odbieranie: %1$d z %2$d</string>
     <string name="continue_reading">Czytaj dalej</string>
     <string name="all_books">Wszystkie</string>
     <string name="reading_books">W trakcie</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Część poprzedniego tematu</string>
     <string name="remove_from_contents">Usuń ze spisu treści</string>
     <string name="listen">Słuchaj</string>
-    <string name="listen_to_book">Słuchaj książki</string>
     <string name="voice">Głos</string>
     <string name="voices">Głosy</string>
     <string name="voices_details">Słuchaj książek czytanych głosami AI. Pobiera się je raz i działają bez połączenia. Tekst książki nie opuszcza tego urządzenia.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Nie ma głosów w języku tej książki. Wybierz inny, aby mimo to jej posłuchać.</string>
     <string name="dictionaries_details">Sprawdzaj słowa z książek bez połączenia</string>
     <string name="speed">Szybkość</string>
-    <string name="book_language">Język głosu</string>
     <string name="own_language">Język książki</string>
     <string name="previous_sentence">Poprzednie zdanie</string>
     <string name="next_sentence">Następne zdanie</string>
@@ -484,7 +484,9 @@
     <string name="sleep_timer_off">Wyłączony</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">Koniec rozdziału</string>
-    <string name="back_to_voice">Wróć do głosu</string>
+    <string name="read_this_page">Czytaj tę stronę od góry</string>
+    <string name="add_voices">Dodaj głosy</string>
+    <string name="change_language">Zmień język</string>
     <string name="listen_from_here">Słuchaj od tego miejsca</string>
     <string name="voice_failed">Nie udało się przeczytać książki na głos. Spróbuj ponownie.</string>
     <plurals name="selected">
@@ -492,5 +494,17 @@
         <item quantity="few">Zaznaczono: %d</item>
         <item quantity="many">Zaznaczono: %d</item>
         <item quantity="other">Zaznaczono: %d</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">Dodane książki: %d</item>
+        <item quantity="few">Dodane książki: %d</item>
+        <item quantity="many">Dodane książki: %d</item>
+        <item quantity="other">Dodane książki: %d</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">Odebrane książki: %d</item>
+        <item quantity="few">Odebrane książki: %d</item>
+        <item quantity="many">Odebrane książki: %d</item>
+        <item quantity="other">Odebrane książki: %d</item>
     </plurals>
 </resources>

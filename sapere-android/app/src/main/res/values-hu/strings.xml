@@ -219,10 +219,9 @@
     <string name="welcome_pages">Lapozz úgy, mint egy könyvben</string>
     <string name="welcome_writing">Írj tollal vagy az ujjaddal</string>
     <string name="welcome_ai">Kérdezd az MI-t arról, amit olvasol és írsz</string>
-    <string name="ai_use_select">Egy jegyzetben válaszd a „%1$s” eszközt, és karikázd be, amit szeretnél.</string>
-    <string name="ai_use_ask">A „%1$s” elmagyarázza, lefordítja vagy összefoglalja, és átrendezi a képleteket. A válasz a margón marad.</string>
-    <string name="ai_use_handwriting">A „%1$s” gépelt szöveggé alakítja a kézírásodat.</string>
-    <string name="ai_use_books">Egy könyvben jelölj ki szöveget, és koppints erre: „%1$s”.</string>
+    <string name="ai_use_select">Karikázz be valamit egy jegyzetben</string>
+    <string name="ai_use_ask">Kérj magyarázatot, fordítást vagy összefoglalót</string>
+    <string name="ai_use_books">Jelölj ki szöveget egy könyvben</string>
     <string name="ai_optional">Nem kötelező. Később is csatlakoztathatod a beállításokban.</string>
     <string name="change_later">Később módosíthatod a beállításokban.</string>
     <string name="start">Kezdés</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Elérted a ChatGPT-előfizetésed korlátját, vagy azt, amit ehhez az alkalmazáshoz beállítottál.</string>
     <string name="chatgpt_offline">Nem sikerült csatlakozni a ChatGPT-hez. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
     <string name="chatgpt_unknown_problem">Hiba történt. Próbáld újra.</string>
+    <string name="gemini_title">Használd a Gemini-kulcsodat</string>
     <string name="gemini_key">Gemini API-kulcs</string>
     <string name="gemini_get_key">Kulcs beszerzése</string>
     <string name="gemini_privacy">Amit bekarikázol, a Google-hoz kerül, és csak akkor, ha kéred. Ha a kulcsodhoz nem tartozik fizetős csomag, a Google felhasználhatja a termékei fejlesztésére, és emberek is átnézhetik. A kulcsot titkosítva tároljuk ezen az eszközön.</string>
@@ -406,6 +406,8 @@
     <string name="books">Könyvek</string>
     <string name="no_books">Adj hozzá egy könyvet erről az eszközről</string>
     <string name="add_books">Könyvek hozzáadása</string>
+    <string name="adding_books">Hozzáadás: %1$d / %2$d</string>
+    <string name="receiving_books">Fogadás: %1$d / %2$d</string>
     <string name="continue_reading">Olvasás folytatása</string>
     <string name="all_books">Összes</string>
     <string name="reading_books">Olvasás alatt</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Az előző téma része</string>
     <string name="remove_from_contents">Eltávolítás a tartalomból</string>
     <string name="listen">Meghallgatás</string>
-    <string name="listen_to_book">A könyv meghallgatása</string>
     <string name="voice">Hang</string>
     <string name="voices">Hangok</string>
     <string name="voices_details">Hallgasd a könyveidet MI-hangokkal. Egyszer kell letölteni őket, és kapcsolat nélkül is működnek. A könyv szövege nem hagyja el ezt az eszközt.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Ennek a könyvnek a nyelvén nincsenek hangok. Ha mégis meghallgatnád, válassz másikat.</string>
     <string name="dictionaries_details">Keresd ki a könyveid szavait kapcsolat nélkül</string>
     <string name="speed">Sebesség</string>
-    <string name="book_language">A hang nyelve</string>
     <string name="own_language">A könyvé</string>
     <string name="previous_sentence">Előző mondat</string>
     <string name="next_sentence">Következő mondat</string>
@@ -484,11 +484,21 @@
     <string name="sleep_timer_off">Kikapcsolva</string>
     <string name="minutes">%1$d perc</string>
     <string name="end_of_chapter">A fejezet vége</string>
-    <string name="back_to_voice">Vissza a hanghoz</string>
+    <string name="read_this_page">Az oldal felolvasása az elejétől</string>
+    <string name="add_voices">Hangok hozzáadása</string>
+    <string name="change_language">Nyelv módosítása</string>
     <string name="listen_from_here">Hallgatás innen</string>
     <string name="voice_failed">A könyvet nem sikerült felolvasni. Próbáld újra.</string>
     <plurals name="selected">
         <item quantity="one">%d kijelölve</item>
         <item quantity="other">%d kijelölve</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">%d könyv hozzáadva</item>
+        <item quantity="other">%d könyv hozzáadva</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">%d könyv megérkezett</item>
+        <item quantity="other">%d könyv megérkezett</item>
     </plurals>
 </resources>

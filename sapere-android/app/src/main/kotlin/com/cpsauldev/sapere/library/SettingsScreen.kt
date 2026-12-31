@@ -122,7 +122,7 @@ import kotlin.reflect.KMutableProperty0
 import kotlinx.coroutines.launch
 
 /** It has the privacy policy and the legal notice, in Spanish and in English. */
-private const val WEBSITE = "https://cpsauldev.github.io/sapere-web/"
+private const val WEBSITE = "https://sapere.cpsaul.com/"
 
 private val ACCENTS = listOf(0xFF6750A4, 0xFF1A73E8, 0xFF00796B, 0xFF2E7D32, 0xFFF9A825, 0xFFD84315, 0xFFC2185B).map { it.toInt() }
 
@@ -623,6 +623,15 @@ internal class GroupRows {
             leadingContent = { Icon(painterResource(icon), contentDescription = null) },
             supportingContent = details?.let { { Text(it) } },
         ) { Text(stringResource(label)) }
+
+    /** Something to know, with nothing to tap. */
+    fun note(@DrawableRes icon: Int, @StringRes label: Int) = row { shapes ->
+        SegmentedListItem(
+            shapes = shapes,
+            colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+        ) { Text(stringResource(label)) }
+    }
 
     fun link(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit) = row { shapes ->
         SegmentedListItem(

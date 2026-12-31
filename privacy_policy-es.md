@@ -65,12 +65,18 @@ dispositivo, la versión de la app y de Android, algunos ajustes y los últimos
 fallos, sin tus cuadernos ni sus nombres. No sale del dispositivo hasta que tú lo
 envías, y eliges a quién.
 
-- **Finalidad**: responderte y resolver el problema.
+Si te apuntas a la prueba de Google Play, recibe la dirección de correo de tu cuenta de
+Google, a través de un grupo y de un formulario de Google, para enviarte un código y
+atenderte. Los demás miembros del grupo no la ven. Google trata esos datos según su
+[política de privacidad](https://policies.google.com/privacy).
+
+- **Finalidad**: responderte, resolver el problema y, si te apuntas, organizar la prueba.
 - **Base jurídica**: el interés legítimo en atender a quien escribe (artículo 6.1.f
   del RGPD) y, si ejerces un derecho, la obligación legal de atenderlo
   (artículo 6.1.c).
 - **Conservación**: hasta resolver tu consulta y, como máximo, un año después, salvo
-  que una ley obligue a conservarlo más tiempo.
+  que una ley obligue a conservarlo más tiempo. El correo con el que te apuntas a la
+  prueba se borra cuando termina.
 
 ### 2.3. Propinas
 

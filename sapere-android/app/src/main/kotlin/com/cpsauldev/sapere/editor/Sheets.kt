@@ -252,7 +252,7 @@ private fun PageMenu(editor: EditorViewModel, note: Note, page: Int) {
         Menu(isOpen, { isOpen = false }) {
             val isInContents = editor.headings.any { it.page == page }
             Item(R.drawable.ic_toc, if (isInContents) R.string.contents_title else R.string.add_to_contents) { isNaming = true }
-            Item(R.drawable.ic_note_add, R.string.add_page_after) { editor.insertPage(it + 1) }
+            Item(R.drawable.ic_note_add, R.string.add_page_after, !editor.isBoard) { editor.insertPage(it + 1) }
             Item(R.drawable.ic_library_add, R.string.duplicate, action = editor::duplicatePage)
             Item(R.drawable.ic_arrow_upward, R.string.move_earlier, page > 0) { editor.movePage(it, it - 1) }
             Item(R.drawable.ic_arrow_downward, R.string.move_later, page < editor.pageCount - 1) {

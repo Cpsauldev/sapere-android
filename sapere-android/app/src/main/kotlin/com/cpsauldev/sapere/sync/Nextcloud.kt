@@ -67,8 +67,8 @@ class Nextcloud(
         return ifFound { send(request) { readFiles(it.body.byteStream()) } }
     }
 
-    override fun download(file: RemoteFile, to: File): Boolean = ifFound {
-        send(request(url(file.name))) { response -> to.outputStream().use { response.body.byteStream().copyTo(it) } }
+    override fun download(file: RemoteFile, to: File, onBytes: (Long) -> Unit): Boolean = ifFound {
+        send(request(url(file.name))) { response -> response.body.byteStream().save(to, onBytes) }
     } != null
 
     override fun upload(name: String, contents: File, modified: Long, previous: RemoteFile?): String =

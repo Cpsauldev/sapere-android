@@ -219,10 +219,9 @@
     <string name="welcome_pages">לדפדף כמו בספר</string>
     <string name="welcome_writing">לכתוב בעט או באצבע</string>
     <string name="welcome_ai">לשאול את הבינה המלאכותית על מה שקוראים וכותבים</string>
-    <string name="ai_use_select">בהערה, בוחרים ב„%1$s” ומקיפים את מה שרוצים.</string>
-    <string name="ai_use_ask">„%1$s” מסביר, מתרגם או מסכם אותו, ומסדר מחדש נוסחאות. התשובה נשארת בשוליים.</string>
-    <string name="ai_use_handwriting">„%1$s” הופך את כתב היד לטקסט מוקלד.</string>
-    <string name="ai_use_books">בספר, מסמנים טקסט ולוחצים על „%1$s”.</string>
+    <string name="ai_use_select">מקיפים משהו בהערה</string>
+    <string name="ai_use_ask">מבקשים הסבר, תרגום או סיכום</string>
+    <string name="ai_use_books">מסמנים טקסט בספר</string>
     <string name="ai_optional">זה לא חובה. אפשר לחבר גם אחר כך בהגדרות.</string>
     <string name="change_later">אפשר לשנות זאת אחר כך בהגדרות.</string>
     <string name="start">התחלה</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">הגעת למגבלה של תוכנית ChatGPT שלך, או לזו שהגדרת ליישום הזה.</string>
     <string name="chatgpt_offline">לא ניתן להתחבר ל־ChatGPT. יש לבדוק את החיבור ולנסות שוב.</string>
     <string name="chatgpt_unknown_problem">משהו השתבש. יש לנסות שוב.</string>
+    <string name="gemini_title">שימוש במפתח Gemini שלך</string>
     <string name="gemini_key">מפתח API של Gemini</string>
     <string name="gemini_get_key">קבלת מפתח</string>
     <string name="gemini_privacy">מה שהקפת נשלח ל־Google, ורק כשמבקשים זאת. אם למפתח שלך אין תוכנית בתשלום, Google עשויה להשתמש בו כדי לשפר את מוצריה, וייתכן שאנשים יבדקו אותו. המפתח נשמר מוצפן במכשיר הזה.</string>
@@ -406,6 +406,8 @@
     <string name="books">ספרים</string>
     <string name="no_books">הוסיפו ספר מהמכשיר הזה</string>
     <string name="add_books">הוספת ספרים</string>
+    <string name="adding_books">בהוספה: %1$d מתוך %2$d</string>
+    <string name="receiving_books">בקבלה: %1$d מתוך %2$d</string>
     <string name="continue_reading">המשך קריאה</string>
     <string name="all_books">הכול</string>
     <string name="reading_books">בקריאה</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">חלק מהנושא הקודם</string>
     <string name="remove_from_contents">הסרה מתוכן העניינים</string>
     <string name="listen">האזנה</string>
-    <string name="listen_to_book">האזנה לספר</string>
     <string name="voice">קול</string>
     <string name="voices">קולות</string>
     <string name="voices_details">האזינו לספרים שלכם בקולות של בינה מלאכותית. מורידים אותם פעם אחת והם פועלים ללא חיבור. טקסט הספר לא יוצא מהמכשיר הזה.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">אין קולות בשפה של הספר הזה. כדי להאזין לו בכל זאת, בחרו שפה אחרת.</string>
     <string name="dictionaries_details">חפשו מילים מהספרים שלכם ללא חיבור</string>
     <string name="speed">מהירות</string>
-    <string name="book_language">שפת הקול</string>
     <string name="own_language">שפת הספר</string>
     <string name="previous_sentence">המשפט הקודם</string>
     <string name="next_sentence">המשפט הבא</string>
@@ -484,12 +484,24 @@
     <string name="sleep_timer_off">כבוי</string>
     <string name="minutes">%1$d דק׳</string>
     <string name="end_of_chapter">סוף הפרק</string>
-    <string name="back_to_voice">חזרה לקול</string>
+    <string name="read_this_page">הקראת הדף הזה מההתחלה</string>
+    <string name="add_voices">הוספת קולות</string>
+    <string name="change_language">שינוי שפה</string>
     <string name="listen_from_here">האזנה מכאן</string>
     <string name="voice_failed">לא ניתן להקריא את הספר. נסו שוב.</string>
     <plurals name="selected">
         <item quantity="one">נבחרו: %d</item>
         <item quantity="two">נבחרו: %d</item>
         <item quantity="other">נבחרו: %d</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">ספרים שנוספו: %d</item>
+        <item quantity="two">ספרים שנוספו: %d</item>
+        <item quantity="other">ספרים שנוספו: %d</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">ספרים שהתקבלו: %d</item>
+        <item quantity="two">ספרים שהתקבלו: %d</item>
+        <item quantity="other">ספרים שהתקבלו: %d</item>
     </plurals>
 </resources>

@@ -23,8 +23,8 @@ val TOOLS_EDGE = 8.dp
 val BUTTON_HEIGHT = 40.dp
 val BAR_PADDING = 4.dp
 
-val PAGE_BAR_HEIGHT = 48.dp
-private val PAGE_BAR_WIDTH = 176.dp
+val PAGE_BAR_HEIGHT = 40.dp
+private val PAGE_BAR_WIDTH = 156.dp
 
 /** The height of the bar over and under the round button. A part that isn't there has none. */
 private data class BarShape(val above: Dp, val below: Dp)

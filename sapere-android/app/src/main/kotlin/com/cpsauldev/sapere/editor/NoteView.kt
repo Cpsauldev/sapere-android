@@ -100,6 +100,9 @@ private const val STROKES_UNTIL_CLEAN = 30
 /** A window can be very narrow. */
 private const val MAX_PAPER_RATIO = 2.2f
 
+/** A board follows the window in both directions. */
+private const val MAX_BOARD_RATIO = 3f
+
 /** The one of new notes. */
 private const val PAPER_RATIO = 1.4f
 
@@ -168,9 +171,11 @@ class NoteView(
     context: Context,
     private val note: Note,
     assets: NoteAssets,
-    fonts: NoteFonts,
+    private val fonts: NoteFonts,
     invert: Boolean,
     private val isGray: Boolean = false,
+    /** The paper always has the shape of the screen. */
+    private val isBoard: Boolean = false,
 ) : View(context) {
     var options = NoteViewOptions()
         set(value) {
@@ -252,8 +257,8 @@ class NoteView(
     var onTapPage: () -> Unit = {}
 
     val camera = Camera().apply {
-        jumpTo(note.initialPage)
-        maxFit = resources.displayMetrics.density
+        jumpTo(if (isBoard) note.initialPage.coerceAtMost(note.usedPageCount - 1) else note.initialPage)
+        if (!isBoard) maxFit = resources.displayMetrics.density
         // Only what was made taller for a screen. Documents are shown whole.
         fitsWidth = {
             options.fitsWidth && !options.isPageFitLocked &&
@@ -298,8 +303,16 @@ class NoteView(
     private val laserTrails = mutableListOf<LaserTrail>()
     private var pointTimes = LongArray(256)
 
+    /** What [papers] was when a board got its size. */
+    private var fitted: Any? = null
+
+    /** The paper of the note, and of the pages that have their own. */
+    private fun papers() = note.background to (0..<note.pageCount).mapNotNull(note::pagePattern)
+
     /** The pages changed: how many there are, or what is on them. */
     fun update() {
+        // Choosing a template gives the paper the shape of a sheet
+        if (isBoard && fitted != null && fitted != papers()) resize()
         val sizes = pageSizes()
         if (sizes != camera.pages) {
             camera.pages = sizes
@@ -310,7 +323,11 @@ class NoteView(
         invalidate()
     }
 
-    private fun pageSizes() = List(note.pageCount) { note.pageWidth(it) to note.pageHeight(it) }
+    private fun pageSizes(): List<Pair<Float, Float>> {
+        // A board has no empty page to go to, but the one on screen doesn't go away while it's erased
+        val count = if (isBoard) maxOf(note.usedPageCount, camera.page + 1).coerceAtMost(note.pageCount) else note.pageCount
+        return List(count) { note.pageWidth(it) to note.pageHeight(it) }
+    }
 
     override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
         finishTurn()
@@ -327,10 +344,16 @@ class NoteView(
     var fullHeight = 0
 
     private fun resize() {
+        if (isBoard) fitted = papers()
         val fitHeight = maxOf(height, fullHeight).toFloat()
         camera.resize(width.toFloat(), height.toFloat(), fitHeight)
         if (options.fillsScreen && width > 0) {
-            note.fillHeight((fitHeight / width).coerceAtMost(MAX_PAPER_RATIO))
+            val ratio = fitHeight / width
+            if (isBoard) {
+                note.fitScreen(ratio.coerceIn(1 / MAX_BOARD_RATIO, MAX_BOARD_RATIO), fonts)
+            } else {
+                note.fillHeight(ratio.coerceAtMost(MAX_PAPER_RATIO))
+            }
             camera.pages = pageSizes()
         }
     }

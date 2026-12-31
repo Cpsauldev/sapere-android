@@ -973,6 +973,27 @@ pub unsafe extern "system" fn Java_com_cpsauldev_sapere_core_NativeCore_fillHeig
     });
 }
 
+/// Gives the paper the shape of the screen, with space for what is on it.
+///
+/// # Safety
+///
+/// `handle` must be open.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn Java_com_cpsauldev_sapere_core_NativeCore_fitScreen(
+    mut env: JNIEnv,
+    _: JClass,
+    handle: jlong,
+    ratio: jfloat,
+    text_height: jfloat,
+) {
+    throwing(&mut env, (), |_| {
+        // SAFETY: guaranteed by the caller
+        let mut editor = unsafe { editor(handle) };
+        editor.fit_screen(ratio.into(), text_height.into());
+        Ok(())
+    });
+}
+
 /// Adds a copy after the page.
 ///
 /// # Safety

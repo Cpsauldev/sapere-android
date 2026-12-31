@@ -97,6 +97,8 @@ class EditorViewModel(
     private val initialPage: Int? = null,
     /** The highlighter follows the text of a PDF. */
     val isBook: Boolean = false,
+    /** The whiteboard is one sheet, without an empty page after it. It can have more if they were already used. */
+    val isBoard: Boolean = false,
 ) : ViewModel() {
     /** Where the note is. */
     var file by mutableStateOf(file)
@@ -149,6 +151,9 @@ class EditorViewModel(
     /** A page that has to be shown because something was added there. */
     var pageToShow by mutableStateOf<Int?>(null)
 
+    /** There are no pages to turn. */
+    val isOneSheet get() = isBoard && pageCount == 1
+
     val color get() = settings.color(tool)
     val size get() = settings.size(tool)
 
@@ -187,6 +192,7 @@ class EditorViewModel(
                 withContext(Dispatchers.IO) { read = store.open(file) }
                 val opened = checkNotNull(read)
                 currentPage = initialPage?.coerceIn(0, opened.pageCount - 1) ?: opened.initialPage
+                if (isBoard) currentPage = currentPage.coerceAtMost(opened.usedPageCount - 1)
                 hasInlineAssets = opened.inlineAssetCount > 0
                 note = opened
                 refresh()
@@ -707,7 +713,7 @@ class EditorViewModel(
 
     private fun refresh() {
         val note = note ?: return
-        pageCount = note.pageCount
+        pageCount = if (isBoard) maxOf(note.usedPageCount, currentPage + 1) else note.pageCount
         canUndo = note.canUndo
         canRedo = note.canRedo
         recordings = note.recordings

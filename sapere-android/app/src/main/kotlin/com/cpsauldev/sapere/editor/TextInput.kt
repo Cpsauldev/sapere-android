@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 import org.json.JSONArray
 
 /** These can't be combined on a line. */
-private val BLOCKS = setOf("header", "list", "blockquote", "code-block")
+private val BLOCKS = setOf("header", "list", "blockquote", "code-block", "font")
 
 private const val SELECTION_ALPHA = 0x55
 
@@ -262,7 +262,7 @@ class TextInput(context: Context, private val style: NoteTextStyle) : EditText(c
                     text.delete(start, start + 1)
                     isLoading = false
                 } else {
-                    val next = if (current["list"] == "checked") current + ("list" to "unchecked") else current - "header"
+                    val next = if (current["list"] == "checked") current + ("list" to "unchecked") else current - "header" - "font"
                     repeat(added.count { it == '\n' }) { lines.add(line + 1, next) }
                 }
             }

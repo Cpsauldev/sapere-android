@@ -46,9 +46,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cpsauldev.sapere.ai.AiUses
-import com.cpsauldev.sapere.ai.Connect
+import com.cpsauldev.sapere.ai.ConnectRows
 import com.cpsauldev.sapere.ai.ReadingAssistant
-import com.cpsauldev.sapere.ai.usedService
 import com.cpsauldev.sapere.library.Group
 import kotlinx.coroutines.launch
 
@@ -156,13 +155,10 @@ private fun Step(step: WelcomeStep, settings: Settings) = Box(Modifier.fillMaxSi
                 Details(R.string.change_later)
             }
             WelcomeStep.Ai -> {
-                // Without a picture, so that the button to connect fits on a phone
+                Picture(R.drawable.ic_star_shine)
                 Title(R.string.welcome_ai)
                 AiUses()
-                val assistant = ReadingAssistant.of(LocalContext.current)
-                Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-                    if (assistant.isReady) Text(usedService(), style = MaterialTheme.typography.titleMedium) else Connect(assistant)
-                }
+                ConnectRows(ReadingAssistant.of(LocalContext.current))
                 Details(R.string.ai_optional)
             }
             WelcomeStep.Crashes -> {

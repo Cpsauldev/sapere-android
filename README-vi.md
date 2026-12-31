@@ -10,19 +10,34 @@
 **Tiếng Việt** |
 [Bahasa Indonesia](README-id.md)
 
-Sapere là ứng dụng ghi chú viết tay cho Android. Ứng dụng bắt nguồn từ
-[Saber](https://github.com/saber-notes/saber) của Adil Hanney và có cùng giấy phép GPL-3.0.
-Đây là phiên bản sửa đổi của Saber từ tháng 12 năm 2026.
-
-Phần lõi viết bằng Rust, giao diện viết bằng Kotlin với Jetpack Compose và
-Material 3 Expressive. Ghi chú được đọc và lưu theo định dạng của Saber. Cần
-Android 8 trở lên, 64 bit.
+Sapere là ứng dụng Android để viết tay, và để đọc hoặc nghe sách của bạn. Ứng dụng bắt nguồn
+từ [Saber](https://github.com/saber-notes/saber) của Adil Hanney và có cùng giấy phép GPL-3.0.
+Đây là phiên bản sửa đổi của Saber từ tháng 12 năm 2026, với **phần lõi được viết lại bằng
+Rust**, giao diện mới bằng Kotlin và
+[nhiều tính năng mà Saber không có](#những-gì-sapere-thêm-vào-saber).
 
 Do [cpsauldev](https://github.com/Cpsauldev) thiết kế và được xây dựng cùng [Claude](https://claude.com/claude-code).
 
-**Tải về tại [Releases](https://github.com/Cpsauldev/sapere-android/releases).** Ứng dụng vẫn đang được thử nghiệm: [xem những gì còn lại](#còn-phải-thử).
+**Tải về từ [Releases](https://github.com/Cpsauldev/sapere-android/releases), [F-Droid](https://fdroid.cpsaul.com/fdroid/repo?fingerprint=D92167769A5DC22F9D9CF223E45D16C6315A7FC4F41E7F6258C3E683BD9750BA) hoặc [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).**
+F-Droid và Obtainium cũng mang đến các bản cập nhật. Cần Android 8 trở lên, 64 bit.
+Ứng dụng vẫn đang được thử nghiệm: [xem những gì còn lại](#còn-phải-thử).
 
-Để nhận bản cập nhật, hãy thêm vào [**Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).
+Trang web: [sapere.cpsaul.com](https://sapere.cpsaul.com) (tiếng Anh và tiếng Tây Ban Nha)
+
+## Phần lõi được viết lại bằng Rust
+
+Saber được viết bằng Dart, với Flutter. Ở Sapere, phần lõi được viết lại bằng Rust và giao diện
+bằng Kotlin, với Jetpack Compose và Material 3 Expressive. Phần lõi đảm nhiệm:
+
+- **Ghi chú:** đọc và lưu định dạng của Saber, chỉnh sửa, hoàn tác và làm lại.
+- **Nét vẽ:** tạo hình theo lực nhấn của bút và nhận ra đường thẳng, hình tròn, hình chữ nhật,
+  hình tam giác và ngôi sao.
+- **Mã hóa** các ghi chú được bảo vệ, bằng Argon2id và XChaCha20-Poly1305.
+- **Sách:** mở các định dạng không phải EPUB hay PDF và tra từ trong từ điển.
+- **Giọng đọc:** chạy ngay trên thiết bị các mô hình AI đọc sách thành tiếng.
+
+Đọc một ghi chú 1,9 MB mất 3 mili giây với phần lõi này và 592 với mã Dart mà nó thay thế. Kết
+quả đo trên máy tính, không phải trên máy tính bảng.
 
 ## Ảnh chụp màn hình
 
@@ -34,58 +49,65 @@ Do [cpsauldev](https://github.com/Cpsauldev) thiết kế và được xây dự
 | --- | --- |
 | <img src="sapere-android/screenshots/tablet.png" width="480" alt="Trên máy tính bảng"> | <img src="sapere-android/screenshots/eink.png" width="260" alt="Ở chế độ mực điện tử"> |
 
-## Tính năng
+## Những gì Sapere thêm vào Saber
 
-### Đọc và viết
+### Sách của bạn, cả dưới dạng sách nói
 
-- Trang lật ngang như sách: vuốt, chạm vào mép hoặc dùng nút. Thu phóng không làm
-  lệch trang.
-- Bút máy, bút bi, bút chì, bút dạ quang và hình vẽ. Tẩy còn có thể xóa những gì
-  bạn khoanh tròn.
-- Các công cụ thu gọn vào một nút mà bạn có thể kéo đến bất kỳ đâu. Nút này mở
-  một thanh hẹp ở cạnh bên với công cụ, màu, hoàn tác và trang.
-- Chạm hai lần vào trang để ẩn các thanh công cụ.
-- Khi bạn dùng bút, ngón tay ngừng viết và di chuyển trang.
-- Trợ lý đọc giải thích, dịch hoặc tóm tắt phần bạn khoanh tròn và chép lại công
-  thức cho gọn.
-- Chữ viết tay có thể chuyển thành văn bản.
-- Cả hai dùng tài khoản ChatGPT hoặc khóa API Gemini của riêng bạn. Phần khoanh
-  tròn được gửi đến OpenAI hoặc Google.
-
-### Sách
-
-- Sách có mục và kệ riêng, tách khỏi sổ ghi chú.
-- Mở được EPUB, PDF, MOBI, AZW3, KFX, FB2, CBZ, TXT, Markdown, HTML và Word
-  (DOCX). Sách có bảo vệ chống sao chép chỉ mở được trong ứng dụng của cửa hàng
-  bán sách.
-- Tô sáng, dấu trang và ghi chú, gõ phím hoặc viết tay. Trợ lý đọc làm việc với
-  phần văn bản được chọn.
-- Từ điển của Wiktionary và FreeDict, tải về một lần và dùng ngoại tuyến, để tra
-  và dịch từ.
-- Nghe sách EPUB như sách nói, với giọng đọc AI hoạt động ngoại tuyến: câu đang đọc
-  được tô sáng và vẫn đọc tiếp khi tắt màn hình. Chọn giọng theo cách nghe, bằng
-  tiếng Tây Ban Nha của Tây Ban Nha hoặc Mỹ Latinh, tiếng Anh, Đức và Pháp: nghe
-  thử, xem dung lượng (60 đến 230 MB, ít hơn nếu đã có giọng khác) và chỉ tải giọng
-  đó. Trên
-  điện thoại và máy tính bảng, không có trên màn hình mực điện tử.
+- **Biến các EPUB của bạn thành sách nói**, với giọng đọc AI chạy trên thiết bị, không cần kết
+  nối và không cần tài khoản. Câu đang đọc được tô sáng và vẫn đọc tiếp khi tắt màn hình. Có hẹn
+  giờ ngủ.
+- Chọn từng giọng theo cách nghe, bằng tiếng Tây Ban Nha của Tây Ban Nha hoặc Mỹ Latinh, tiếng
+  Anh, Đức và Pháp, và chỉ tải giọng đó (60 đến 230 MB). Trên điện thoại và máy tính bảng, không
+  có trên màn hình mực điện tử.
+- Thư viện sách với kệ riêng, tách khỏi sổ ghi chú. Mở được EPUB, PDF, MOBI, AZW3, KFX, FB2, CBZ,
+  TXT, Markdown, HTML và Word (DOCX). Sách có bảo vệ chống sao chép chỉ mở được trong ứng dụng của
+  cửa hàng bán sách.
+- Tô sáng, dấu trang và ghi chú, gõ phím hoặc viết tay.
+- Từ điển của Wiktionary và FreeDict, dùng ngoại tuyến, để tra và dịch từ.
 - Cỡ chữ, phông chữ, giãn dòng, lề và màu trang.
-- Đồng bộ cùng sổ tay qua Drime, được mã hóa, kèm vị trí đang đọc, phần tô sáng,
-  dấu trang và ghi chú. Chưa được sao lưu.
 
-### Sắp xếp
+### AI với gói bạn đã có
 
-- Bìa sổ: nhiều mẫu và màu, hoặc một bức ảnh.
+- Đăng nhập bằng tài khoản ChatGPT của bạn, không cần khóa API hay gói đăng ký khác, hoặc dùng
+  khóa API Gemini của riêng bạn.
+- Khoanh tròn nội dung trong sổ, hoặc chọn nó trong sách, để được giải thích, dịch hoặc tóm tắt.
+  Công thức cũng được chép lại cho gọn.
+- Chuyển chữ viết tay thành văn bản.
+- Chỉ phần bạn khoanh tròn hoặc chọn mới được gửi đến OpenAI hoặc Google, và chỉ khi bạn yêu cầu.
+
+### Sổ ghi chú
+
+- Trang lật ngang như sách: vuốt, chạm vào mép hoặc dùng nút. Khi xoay ngang, hai trang hiện cùng
+  lúc.
+- Mẫu để lập kế hoạch: nhật ký chấm, ma trận Eisenhower và một ngày của Franklin. Mỗi trang có thể
+  có mẫu riêng.
+- Mục lục trong mỗi sổ, để quay lại trang bắt đầu một chủ đề.
+- Ghi chú âm thanh, ghi trong khi viết hoặc thêm từ tệp. Mỗi ghi chú nằm ở trang của nó.
+- Bìa với nhiều mẫu và màu, hoặc một bức ảnh.
+- Các công cụ thu gọn vào một nút có thể kéo đến bất kỳ đâu, và chạm hai lần vào trang để ẩn các
+  thanh. Tẩy còn có thể xóa những gì bạn khoanh tròn.
+- Khi bạn dùng bút, ngón tay ngừng viết và di chuyển trang.
+
+### Quyền riêng tư và sao lưu
+
+- Ghi chú được bảo vệ bằng mật khẩu và mã hóa trên thiết bị. Mở khóa bằng vân tay hoặc mã PIN.
+- Đồng bộ được mã hóa với Drime, bên cạnh Nextcloud, gồm cả sách cùng phần tô sáng, ghi chú và vị
+  trí đang đọc.
+- Sao lưu tự động các sổ, mỗi ngày một lần, vào Google Drive hoặc nơi khác, có mật khẩu nếu bạn
+  muốn.
 - Thùng rác: có thể khôi phục những gì đã xóa trong 30 ngày.
-- Ghi chú được bảo vệ bằng mật khẩu và mã hóa trên thiết bị. Mở khóa bằng vân tay,
-  hoặc bằng mã PIN nếu không có đầu đọc.
-- Sao lưu tự động, mỗi ngày một lần, vào Google Drive hoặc nơi khác, có mật khẩu
-  nếu bạn muốn.
 
-### Giao diện
+### Máy tính bảng, điện thoại và mực điện tử
 
-- Giao diện cho điện thoại và máy tính bảng.
-- Không có màn hình tải khi mở sổ.
+- Giao diện cho từng kích thước, bằng 28 ngôn ngữ, không có màn hình tải khi mở sổ.
 - Chế độ mực điện tử, tự bật trên những máy đọc mà ứng dụng nhận ra.
+
+## Những gì giữ lại từ Saber
+
+Định dạng ghi chú, nên mở được ghi chú của Saber, và những điều làm nên cái hay của nó: bút máy, bút
+bi, bút chì, bút dạ quang, hình vẽ và con trỏ laser; viết lên PDF và ảnh; thư mục trong thư mục; bảng
+trắng phủ kín màn hình; giao diện tối, cả trên trang; và đồng bộ được mã hóa với Nextcloud. Saber còn
+có cho iPhone, Windows, Mac và Linux; Sapere chỉ dành cho Android.
 
 ## Máy đọc mực điện tử (thử nghiệm)
 
@@ -143,7 +165,10 @@ cd sapere-android
 Với `-Ptrial`, ứng dụng được cài như một ứng dụng khác và không động đến ghi chú
 thật. Với `-Ponyx`, có kèm bút Onyx.
 
-- `rust/`: phần lõi, gồm định dạng ghi chú, nét vẽ và mã hóa.
+- `rust/sapere_core/`: phần lõi.
+- `rust/sapere_speech/`: giọng đọc.
+- `rust/pokka_core/`: bộ máy của một số giọng đọc, từ [Pokka](https://pypi.org/project/pokka-tts/), được điều chỉnh cho điện thoại.
+- `rust/sapere_android/`: phần nối lõi với ứng dụng.
 - `sapere-android/`: ứng dụng.
 
 ## Ghi công

@@ -10,20 +10,37 @@
 [Tiếng Việt](README-vi.md) |
 [Bahasa Indonesia](README-id.md)
 
-Sapere es una app para tomar notas a mano y leer libros en Android. Parte de
-[Saber](https://github.com/saber-notes/saber), de Adil Hanney, y tiene la misma
-licencia, GPL-3.0.
-Es una versión modificada de Saber desde diciembre de 2026.
-
-Su núcleo está escrito en Rust y su interfaz en Kotlin, con Jetpack Compose y
-Material 3 Expressive. Lee y guarda las notas en el formato de Saber, y necesita
-Android 8 o posterior de 64 bits.
+Sapere es una app de Android para escribir a mano, y para leer o escuchar tus libros.
+Parte de [Saber](https://github.com/saber-notes/saber), de Adil Hanney, y tiene la misma
+licencia, GPL-3.0. Es una versión modificada de Saber desde diciembre de 2026, con **el
+núcleo reescrito en Rust**, una interfaz nueva en Kotlin y
+[muchas funciones que Saber no tiene](#lo-que-sapere-añade-a-saber).
 
 Diseñada por [cpsauldev](https://github.com/Cpsauldev) y construida con [Claude](https://claude.com/claude-code).
 
-**Las versiones están en [Releases](https://github.com/Cpsauldev/sapere-android/releases).** Aún está en pruebas: [mira lo que falta](#pendiente-de-probar).
+**Descárgala en [Releases](https://github.com/Cpsauldev/sapere-android/releases), [F-Droid](https://fdroid.cpsaul.com/fdroid/repo?fingerprint=D92167769A5DC22F9D9CF223E45D16C6315A7FC4F41E7F6258C3E683BD9750BA) u [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).**
+F-Droid y Obtainium también traen las actualizaciones. Necesita Android 8 o posterior de
+64 bits. Aún está en pruebas: [mira lo que falta](#pendiente-de-probar).
 
-Para recibir las actualizaciones, añádela a [**Obtainium**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Cpsauldev/sapere-android).
+Web: [sapere.cpsaul.com](https://sapere.cpsaul.com/?es)
+
+## Un núcleo reescrito en Rust
+
+Saber está escrita en Dart, con Flutter. En Sapere, el núcleo está escrito de nuevo
+en Rust y la interfaz en Kotlin, con Jetpack Compose y Material 3
+Expressive. El núcleo se encarga de:
+
+- **Las notas:** lee y guarda el formato de Saber, y edita, deshace y rehace.
+- **Los trazos:** les da forma según la presión del lápiz y reconoce líneas, círculos,
+  rectángulos, triángulos y estrellas.
+- **El cifrado** de las notas protegidas, con Argon2id y XChaCha20-Poly1305.
+- **Los libros:** abre los formatos que no son EPUB ni PDF y busca palabras en los
+  diccionarios.
+- **Las voces:** ejecuta en el propio dispositivo los modelos de IA que leen los libros en
+  voz alta.
+
+Leer una nota de 1,9 MB tarda 3 milisegundos con este núcleo y 592 con el código en Dart
+al que sustituye. Está medido en un ordenador, no en una tablet.
 
 ## Capturas
 
@@ -35,65 +52,70 @@ Para recibir las actualizaciones, añádela a [**Obtainium**](https://apps.obtai
 | --- | --- |
 | <img src="sapere-android/screenshots/tablet.png" width="480" alt="En una tablet"> | <img src="sapere-android/screenshots/eink.png" width="260" alt="En el modo de tinta electrónica"> |
 
-## Funciones
+## Lo que Sapere añade a Saber
 
-### Leer y escribir
+### Tus libros, también como audiolibros
 
-- Las páginas se pasan en horizontal, como en un libro: deslizando, tocando los
-  bordes o con los botones. El zoom no descuadra la página.
-- En apaisado se ven dos páginas juntas, como un libro abierto.
-- Índice en cada cuaderno: pon título a la página donde empieza un tema y vuelve a
-  ella desde la lista.
-- Pluma, bolígrafo, lápiz, subrayador y formas. El borrador también puede quitar
-  lo que rodeas.
-- Las herramientas se pliegan en un solo botón, que puedes arrastrar a cualquier
-  sitio. Abre una barra lateral estrecha con herramientas, colores, deshacer y
-  páginas.
-- Dos toques en la página ocultan las barras.
-- Al usar un lápiz, el dedo deja de escribir y mueve la página.
-- Un asistente de lectura explica, traduce o resume lo que se rodea, y pasa a
-  limpio fórmulas.
-- Notas de audio: se graba mientras se escribe, o se añade un archivo de audio.
-  Cada una queda en su página y se guarda y sincroniza con el cuaderno.
-- La escritura a mano se puede convertir en texto.
-- Las dos cosas usan la cuenta de ChatGPT de cada persona o su propia clave de
-  API de Gemini. Lo rodeado se envía a OpenAI o a Google.
-
-### Libros
-
-- Los libros tienen su propia sección y sus estantes, aparte de los cuadernos.
-- Abre EPUB, PDF, MOBI, AZW3, KFX, FB2, CBZ, TXT, Markdown, HTML y Word (DOCX).
-  Los libros con protección anticopia solo se abren en la app de su tienda.
-- Subrayados, marcadores y notas, escritas con teclado o a mano. El asistente de
-  lectura trabaja con lo que se selecciona.
-- Diccionarios de Wikcionario y FreeDict, que se descargan una vez y sirven sin
-  conexión para buscar palabras y traducirlas.
-- Escuchar un EPUB como un audiolibro, con voces de IA que funcionan sin conexión: se
-  resalta la frase que suena y sigue con la pantalla apagada. La voz se elige por
-  cómo suena, en español de España o de Latinoamérica, inglés, alemán y francés:
-  escuchas una muestra, ves lo que ocupa (de 60 a 230 MB, y menos si ya tienes otra)
-  y descargas solo esa. En móviles y tablets, no en tinta electrónica.
+- **Convierte tus propios EPUB en audiolibros**, con voces de IA que funcionan en el
+  dispositivo, sin conexión y sin cuenta. Se resalta la frase que suena y sigue con la
+  pantalla apagada. Tiene temporizador para dormir.
+- Cada voz se elige por cómo suena, en español de España o de Latinoamérica, inglés,
+  alemán y francés, y se descarga solo esa (de 60 a 230 MB). En móviles y tablets, no en
+  tinta electrónica.
+- Una biblioteca para los libros, con sus estantes, aparte de los cuadernos. Abre EPUB,
+  PDF, MOBI, AZW3, KFX, FB2, CBZ, TXT, Markdown, HTML y Word (DOCX). Los libros con
+  protección anticopia solo se abren en la app de su tienda.
+- Subrayados, marcadores y notas, escritas con teclado o a mano.
+- Diccionarios de Wikcionario y FreeDict, que sirven sin conexión, para buscar palabras y
+  traducirlas.
 - Tamaño y tipo de letra, interlineado, márgenes y color de la página.
-- Se sincronizan con tus cuadernos por Nextcloud o Drime, cifrados, con el punto por donde vas,
-  los subrayados, los marcadores y las notas. Aún no entran en la copia automática.
 
-### Organizar
+### IA con el plan que ya tienes
 
-- Portadas para los cuadernos: varios diseños y colores, o una foto.
-- Papelera: lo eliminado se puede recuperar durante 30 días.
-- Notas protegidas con contraseña, cifradas en el dispositivo. Se desbloquean
-  con huella o, si no hay lector, con un PIN.
-- Copia automática, una vez al día, en Google Drive o en otro sitio, con
+- Inicia sesión con tu cuenta de ChatGPT, sin clave de API ni otra suscripción, o usa tu
+  propia clave de API de Gemini.
+- Rodea algo en un cuaderno, o selecciónalo en un libro, para que te lo explique, traduzca
+  o resuma. También pasa a limpio fórmulas.
+- Convierte en texto lo escrito a mano.
+- Solo se envía lo que rodeas o seleccionas, a OpenAI o a Google, y solo cuando lo pides.
+
+### Cuadernos
+
+- Las páginas se pasan en horizontal, como en un libro: deslizando, tocando los bordes o
+  con los botones. En apaisado se ven dos juntas.
+- Plantillas para planificar: diario por puntos, matriz de Eisenhower y día de Franklin.
+  Cada página puede tener la suya.
+- Índice en cada cuaderno, para volver a la página donde empieza un tema.
+- Notas de audio, grabadas mientras escribes o añadidas desde un archivo. Cada una queda en
+  su página.
+- Portadas con varios diseños y colores, o con una foto.
+- Las herramientas se pliegan en un solo botón, que puedes arrastrar a cualquier sitio, y
+  dos toques en la página ocultan las barras. El borrador también puede quitar lo que
+  rodeas.
+- Al usar un lápiz, el dedo deja de escribir y mueve la página.
+
+### Privacidad y copias
+
+- Notas protegidas con contraseña, cifradas en el dispositivo. Se desbloquean con huella o
+  con un PIN.
+- Sincronización cifrada con Drime, además de Nextcloud, que incluye los libros con sus
+  subrayados, sus notas y el punto por donde vas.
+- Copia automática de los cuadernos, una vez al día, en Google Drive o en otro sitio, con
   contraseña si quieres.
+- Papelera: lo eliminado se puede recuperar durante 30 días.
 
-### Interfaz
+### Tablets, móviles y tinta electrónica
 
-- Interfaz para móviles y tablets.
-- Al abrir un cuaderno no aparece ninguna pantalla de carga.
-- Modo de tinta electrónica, que se activa solo en los lectores que reconoce:
-  blanco y negro, sin animaciones y con limpieza de la pantalla.
-- En el Lenovo Smart Paper (SP101FU), el sistema dibuja el trazo mientras se
-  escribe, con funciones internas de Lenovo.
+- Una interfaz para cada tamaño, en 28 idiomas, sin pantalla de carga al abrir un cuaderno.
+- Modo de tinta electrónica, que se activa solo en los lectores que reconoce.
+
+## Lo que conserva de Saber
+
+El formato de las notas, así que abre las de Saber, y lo que la hacía buena:
+pluma, bolígrafo, lápiz, subrayador, formas y puntero láser; escribir sobre PDF y fotos;
+carpetas dentro de carpetas; la pizarra, que ocupa toda la pantalla; el tema oscuro, también
+en las páginas; y la sincronización cifrada con Nextcloud. Saber también es para iPhone,
+Windows, Mac y Linux; Sapere es solo para Android.
 
 ## Lectores de tinta electrónica (experimental)
 
@@ -153,7 +175,10 @@ cd sapere-android
 Con `-Ptrial` se instala como otra app, sin tocar las notas de la real. Con
 `-Ponyx` incluye el lápiz de Onyx.
 
-- `rust/`: el núcleo, con el formato de las notas, los trazos y el cifrado.
+- `rust/sapere_core/`: el núcleo.
+- `rust/sapere_speech/`: las voces.
+- `rust/pokka_core/`: el motor de algunas de las voces, de [Pokka](https://pypi.org/project/pokka-tts/), adaptado a móviles.
+- `rust/sapere_android/`: lo que une el núcleo con la app.
 - `sapere-android/`: la app.
 
 ## Créditos

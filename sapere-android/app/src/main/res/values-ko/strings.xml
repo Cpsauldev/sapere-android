@@ -219,10 +219,9 @@
     <string name="welcome_pages">책처럼 페이지를 넘기세요</string>
     <string name="welcome_writing">펜이나 손가락으로 쓰세요</string>
     <string name="welcome_ai">읽고 쓰는 내용을 AI에게 물어보세요</string>
-    <string name="ai_use_select">노트에서 “%1$s”을(를) 고르고 원하는 부분에 동그라미를 치세요.</string>
-    <string name="ai_use_ask">“%1$s”(으)로 설명, 번역, 요약을 받고 수식을 변형할 수 있습니다. 답은 여백에 남습니다.</string>
-    <string name="ai_use_handwriting">“%1$s”(으)로 손글씨를 입력된 글자로 바꿉니다.</string>
-    <string name="ai_use_books">책에서는 글자를 선택하고 “%1$s”을(를) 누르세요.</string>
+    <string name="ai_use_select">노트에서 원하는 부분에 동그라미 치기</string>
+    <string name="ai_use_ask">설명, 번역, 요약 요청하기</string>
+    <string name="ai_use_books">책에서 글자 선택하기</string>
     <string name="ai_optional">선택 사항입니다. 나중에 설정에서 연결할 수도 있습니다.</string>
     <string name="change_later">나중에 설정에서 바꿀 수 있습니다.</string>
     <string name="start">시작</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">ChatGPT 요금제 한도 또는 이 앱에 설정한 한도에 도달했습니다.</string>
     <string name="chatgpt_offline">ChatGPT에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
     <string name="chatgpt_unknown_problem">문제가 발생했습니다. 다시 시도하세요.</string>
+    <string name="gemini_title">Gemini 키 사용</string>
     <string name="gemini_key">Gemini API 키</string>
     <string name="gemini_get_key">키 받기</string>
     <string name="gemini_privacy">동그라미 친 부분은 요청할 때만 Google로 전송됩니다. 키에 유료 요금제가 없으면 Google이 제품 개선에 사용할 수 있고 사람이 검토할 수 있습니다. 키는 이 기기에 암호화되어 저장됩니다.</string>
@@ -406,6 +406,8 @@
     <string name="books">책</string>
     <string name="no_books">이 기기에 있는 책을 추가하세요</string>
     <string name="add_books">책 추가</string>
+    <string name="adding_books">추가 중 %1$d/%2$d</string>
+    <string name="receiving_books">받는 중 %1$d/%2$d</string>
     <string name="continue_reading">이어서 읽기</string>
     <string name="all_books">전체</string>
     <string name="reading_books">읽는 중</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">이전 주제의 일부</string>
     <string name="remove_from_contents">목차에서 제거</string>
     <string name="listen">듣기</string>
-    <string name="listen_to_book">책 듣기</string>
     <string name="voice">음성</string>
     <string name="voices">음성</string>
     <string name="voices_details">AI 음성으로 책을 들어 보세요. 한 번만 다운로드하면 연결 없이도 작동합니다. 책의 텍스트는 이 기기를 벗어나지 않습니다.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">이 책의 언어로 된 음성이 없습니다. 그래도 들으려면 다른 언어를 선택하세요.</string>
     <string name="dictionaries_details">연결 없이 책의 단어를 찾아보세요</string>
     <string name="speed">속도</string>
-    <string name="book_language">음성 언어</string>
     <string name="own_language">책의 언어</string>
     <string name="previous_sentence">이전 문장</string>
     <string name="next_sentence">다음 문장</string>
@@ -484,10 +484,18 @@
     <string name="sleep_timer_off">끄기</string>
     <string name="minutes">%1$d분</string>
     <string name="end_of_chapter">챕터 끝</string>
-    <string name="back_to_voice">음성 위치로 돌아가기</string>
+    <string name="read_this_page">이 페이지를 처음부터 읽기</string>
+    <string name="add_voices">음성 추가</string>
+    <string name="change_language">언어 변경</string>
     <string name="listen_from_here">여기부터 듣기</string>
     <string name="voice_failed">책을 읽어 줄 수 없습니다. 다시 시도하세요.</string>
     <plurals name="selected">
         <item quantity="other">%d개 선택됨</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="other">책 %d권을 추가했습니다</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="other">책 %d권을 받았습니다</item>
     </plurals>
 </resources>

@@ -17,6 +17,8 @@ import android.graphics.RectF
 import android.media.MediaMetadataRetriever.METADATA_KEY_DURATION
 import android.media.MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO
 import android.net.Uri
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.view.InputDevice
@@ -107,6 +109,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+import org.json.JSONArray
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -206,7 +209,7 @@ class AppTest {
         settings.hasSeenWelcome = false
         settings.hasSeenAi = false
         settings.hasDecidedCrashes = false
-        launch {
+        launch { activity ->
             compose.onNodeWithText("Te damos la bienvenida a Sapere").assertIsDisplayed()
             screenshot("bienvenida_${name}_1")
             compose.onNodeWithText("Siguiente").performClick()
@@ -217,12 +220,18 @@ class AppTest {
             screenshot("bienvenida_${name}_3")
             compose.onNodeWithText("Siguiente").performClick()
             compose.onNodeWithText("Pregunta a la IA sobre lo que lees y escribes").assertIsDisplayed()
-            compose.onNodeWithText("Continuar con ChatGPT").assertExists()
+            compose.onNodeWithText("Usa tu clave de Gemini").assertIsDisplayed()
             screenshot("bienvenida_${name}_ia")
-            compose.onNodeWithText("Gemini").performScrollTo().performClick()
+            compose.onNodeWithText("Usa tu clave de Gemini").performClick()
             compose.onNodeWithText("Guardar").performScrollTo().assertIsDisplayed()
-            screenshot("bienvenida_${name}_ia_gemini")
-            compose.onNodeWithText("ChatGPT").performScrollTo().performClick()
+            dialogScreenshot(activity, "bienvenida_${name}_ia_gemini")
+            compose.runOnUiThread { ShadowDialog.getLatestDialog().onBackPressed() }
+            compose.waitForIdle()
+            compose.onNodeWithText("Usa tu plan de ChatGPT").performClick()
+            compose.onNodeWithText("Continuar con ChatGPT").performScrollTo().assertIsDisplayed()
+            dialogScreenshot(activity, "bienvenida_${name}_ia_chatgpt")
+            compose.runOnUiThread { ShadowDialog.getLatestDialog().onBackPressed() }
+            compose.waitForIdle()
             if (CrashReports.isAvailable) {
                 compose.onNodeWithText("Siguiente").performClick()
                 compose.onNodeWithText("¿Quieres enviar informes de fallos?").assertIsDisplayed()
@@ -727,6 +736,8 @@ class AppTest {
                 assertEquals(titles, note.headings.map { it.title })
                 val painter = PagePainter(store.assetsOf(note) { file }, NoteFonts(context), invert = false, isGray = isEink)
                 for (page in listOf(0, 1, 4, 5)) savePage(painter, note.page(page), "${name}_$page")
+                val darkPainter = PagePainter(store.assetsOf(note) { file }, NoteFonts(context), invert = true, isGray = isEink)
+                for (page in listOf(0, 1)) savePage(darkPainter, note.page(page), "${name}_oscuro_$page")
                 for (pattern in listOf("eisenhower", "franklin")) {
                     note.background = note.background.copy(pattern = pattern)
                     savePage(painter, note.page(6), "${name}_$pattern")
@@ -758,6 +769,8 @@ class AppTest {
                 assertEquals("eisenhower", it.pagePattern(0))
                 assertEquals("franklin", it.background.pattern)
                 assertEquals("franklin", it.page(3).background.pattern)
+                // Also on a screen that is taller
+                for (page in 0 until it.pageCount) assertEquals(1400f, it.pageHeight(page), 0.5f)
             }
         }
     }
@@ -789,7 +802,8 @@ class AppTest {
         val style = NoteTextStyle(page.background.lineHeight, fonts, invert = false)
         val paint = TextPaint().also(style::applyTo)
         return page.text.sumOf { line ->
-            val text = line.runs.joinToString("") { it.text }
+            val text = SpannableString(line.runs.joinToString("") { it.text })
+            for (span in style.lineSpans(line.attributes, null)) text.setSpan(span, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             StaticLayout.Builder.obtain(text, 0, text.length, paint, style.width(page.width)).build().lineCount
         }
     }
@@ -1183,7 +1197,7 @@ class AppTest {
             compose.onNodeWithText(label).performClick()
             var opened: Intent? = null
             compose.waitUntil(TIMEOUT) { app.nextStartedActivity?.let { opened = it } != null }
-            assertEquals("https://cpsauldev.github.io/sapere-web/$page", opened?.dataString)
+            assertEquals("https://sapere.cpsaul.com/$page", opened?.dataString)
         }
         screenshot("acerca_$settings")
     }
@@ -1416,6 +1430,75 @@ class AppTest {
         compose.onNodeWithText("Pizarra").performClick()
         waitForPainting()
         screenshot("pizarra")
+    }
+
+    @Test
+    @Config(qualifiers = "es-w1280dp-h800dp-land-mdpi")
+    fun `the whiteboard fills a tablet that is lying down`() = checksWhiteboard("tablet_tumbada")
+
+    @Test
+    fun `the whiteboard fills a tablet`() = checksWhiteboard("tablet")
+
+    @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `the whiteboard fills a phone`() = checksWhiteboard("movil")
+
+    private fun checksWhiteboard(name: String) = launch { activity ->
+        compose.onNodeWithText("Pizarra").performClick()
+        waitForPainting()
+        fun check(step: String) = compose.waitForIdle().let { readView(activity) {
+            val page = it.camera.bounds(it.camera.page)
+            val place = "$step: $page in ${it.width} x ${it.height}"
+            assertTrue(place, abs(page.left) < 1 && abs(page.right - it.width) < 1)
+            assertTrue(place, abs(page.top) < 1 && abs(page.bottom - it.height) < 1)
+            page.roundedToInts()
+        } }
+        val open = check("open")
+        draw(activity, MotionEvent.TOOL_TYPE_STYLUS)
+        press("Pantalla completa")
+        check("full screen")
+        press("Salir de pantalla completa")
+        assertEquals(open, check("with the bars again"))
+        waitForPainting()
+        screenshot("pizarra_$name")
+        if (name == "tablet_tumbada") {
+            press("Plantilla")
+            for (whole in listOf(false, true)) {
+                if (whole) compose.onNodeWithText("Todo el cuaderno").performClick()
+                compose.onNodeWithText("Matriz de Eisenhower").performScrollTo().performClick()
+                waitForPainting()
+                check("with a template, $whole")
+            }
+            compose.runOnUiThread { (ShadowDialog.getLatestDialog() as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+            waitForPainting()
+            screenshot("pizarra_plantilla")
+        }
+
+        // It's one sheet, also after writing on it
+        assertEquals(1, readView(activity) { it.camera.pages.size })
+        compose.onNodeWithContentDescription("Página siguiente").assertDoesNotExist()
+        compose.onNodeWithText("1 / 1").assertDoesNotExist()
+        press("Más")
+        for (option in listOf("Exportar", "Bloquear el zoom")) compose.onNodeWithText(option).assertExists()
+        for (option in listOf("Índice", "Ver siempre la página completa", "Deslizar para pasar página", "Dos páginas en apaisado")) {
+            compose.onNodeWithText(option).assertDoesNotExist()
+        }
+        screenshot("pizarra_${name}_menu")
+    }
+
+    @Test
+    fun `the whiteboard keeps the pages that it had`() {
+        val board = store.whiteboard(Settings.of(ApplicationProvider.getApplicationContext()).paper)
+        store.open(board).use {
+            for (page in 0..1) it.setText(page, JSONArray("""[{"insert": "Escrito antes\\n"}]"""), false)
+            board.writeBytes(it.write(0))
+        }
+        launch { activity ->
+            compose.onNodeWithText("Pizarra").performClick()
+            waitForPainting()
+            assertEquals(2, readView(activity) { it.camera.pages.size })
+            compose.onNodeWithContentDescription("Página siguiente").assertExists()
+        }
     }
 
     /** Without a microphone, and with audio that only the tests can play. */

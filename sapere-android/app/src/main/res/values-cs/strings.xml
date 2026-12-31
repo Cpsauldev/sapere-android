@@ -219,10 +219,9 @@
     <string name="welcome_pages">Obracejte stránky jako v knize</string>
     <string name="welcome_writing">Pište perem nebo prstem</string>
     <string name="welcome_ai">Zeptejte se AI na to, co čtete a píšete</string>
-    <string name="ai_use_select">V poznámce zvolte „%1$s“ a zakroužkujte, co chcete.</string>
-    <string name="ai_use_ask">„%1$s“ to vysvětlí, přeloží nebo shrne a upraví vzorce. Odpověď zůstane na okraji.</string>
-    <string name="ai_use_handwriting">„%1$s“ změní váš rukopis na psaný text.</string>
-    <string name="ai_use_books">V knize označte text a klepněte na „%1$s“.</string>
+    <string name="ai_use_select">Zakroužkujte něco v poznámce</string>
+    <string name="ai_use_ask">Požádejte o vysvětlení, překlad nebo shrnutí</string>
+    <string name="ai_use_books">Označte text v knize</string>
     <string name="ai_optional">Je to volitelné. Připojit to můžete i později v nastavení.</string>
     <string name="change_later">Později to můžete změnit v nastavení.</string>
     <string name="start">Začít</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Dosáhli jste limitu svého tarifu ChatGPT nebo toho, který jste nastavili pro tuto aplikaci.</string>
     <string name="chatgpt_offline">K ChatGPT se nepodařilo připojit. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="chatgpt_unknown_problem">Něco se pokazilo. Zkuste to znovu.</string>
+    <string name="gemini_title">Použít váš klíč Gemini</string>
     <string name="gemini_key">Klíč API Gemini</string>
     <string name="gemini_get_key">Získat klíč</string>
     <string name="gemini_privacy">Co zakroužkujete, se posílá do Googlu, a to jen když o to požádáte. Pokud váš klíč nemá placený tarif, může to Google použít ke zlepšování svých produktů a mohou to kontrolovat lidé. Klíč je v tomto zařízení uložen zašifrovaně.</string>
@@ -406,6 +406,8 @@
     <string name="books">Knihy</string>
     <string name="no_books">Přidejte knihu z tohoto zařízení</string>
     <string name="add_books">Přidat knihy</string>
+    <string name="adding_books">Přidávání: %1$d z %2$d</string>
+    <string name="receiving_books">Přijímání: %1$d z %2$d</string>
     <string name="continue_reading">Pokračovat ve čtení</string>
     <string name="all_books">Všechny</string>
     <string name="reading_books">Rozečtené</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Část předchozího tématu</string>
     <string name="remove_from_contents">Odebrat z obsahu</string>
     <string name="listen">Poslouchat</string>
-    <string name="listen_to_book">Poslouchat knihu</string>
     <string name="voice">Hlas</string>
     <string name="voices">Hlasy</string>
     <string name="voices_details">Poslouchejte své knihy s hlasy umělé inteligence. Stáhnou se jednou a fungují bez připojení. Text knihy neopustí toto zařízení.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">V jazyce této knihy nejsou žádné hlasy. Pokud ji přesto chcete poslouchat, vyberte jiný.</string>
     <string name="dictionaries_details">Vyhledávejte slova ze svých knih bez připojení</string>
     <string name="speed">Rychlost</string>
-    <string name="book_language">Jazyk hlasu</string>
     <string name="own_language">Jazyk knihy</string>
     <string name="previous_sentence">Předchozí věta</string>
     <string name="next_sentence">Další věta</string>
@@ -484,7 +484,9 @@
     <string name="sleep_timer_off">Vypnuto</string>
     <string name="minutes">%1$d min</string>
     <string name="end_of_chapter">Konec kapitoly</string>
-    <string name="back_to_voice">Zpět k hlasu</string>
+    <string name="read_this_page">Číst tuto stránku od začátku</string>
+    <string name="add_voices">Přidat hlasy</string>
+    <string name="change_language">Změnit jazyk</string>
     <string name="listen_from_here">Poslouchat odtud</string>
     <string name="voice_failed">Knihu se nepodařilo přečíst nahlas. Zkuste to znovu.</string>
     <plurals name="selected">
@@ -492,5 +494,17 @@
         <item quantity="few">Vybráno: %d</item>
         <item quantity="many">Vybráno: %d</item>
         <item quantity="other">Vybráno: %d</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">Přidané knihy: %d</item>
+        <item quantity="few">Přidané knihy: %d</item>
+        <item quantity="many">Přidané knihy: %d</item>
+        <item quantity="other">Přidané knihy: %d</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">Přijaté knihy: %d</item>
+        <item quantity="few">Přijaté knihy: %d</item>
+        <item quantity="many">Přijaté knihy: %d</item>
+        <item quantity="other">Přijaté knihy: %d</item>
     </plurals>
 </resources>

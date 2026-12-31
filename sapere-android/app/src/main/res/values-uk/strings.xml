@@ -219,10 +219,9 @@
     <string name="welcome_pages">Гортайте сторінки, як у книзі</string>
     <string name="welcome_writing">Пишіть пером або пальцем</string>
     <string name="welcome_ai">Запитуйте ШІ про те, що читаєте й пишете</string>
-    <string name="ai_use_select">У нотатці виберіть «%1$s» і обведіть потрібне.</string>
-    <string name="ai_use_ask">«%1$s» пояснить, перекладе або підсумує це, а також перетворить формули. Відповідь залишиться на полях.</string>
-    <string name="ai_use_handwriting">«%1$s» перетворює рукописний текст на друкований.</string>
-    <string name="ai_use_books">У книзі виділіть текст і натисніть «%1$s».</string>
+    <string name="ai_use_select">Обведіть щось у нотатці</string>
+    <string name="ai_use_ask">Попросіть пояснити, перекласти або підсумувати</string>
+    <string name="ai_use_books">Виділіть текст у книзі</string>
     <string name="ai_optional">Це необов’язково. Під’єднати можна й пізніше в налаштуваннях.</string>
     <string name="change_later">Це можна змінити пізніше в налаштуваннях.</string>
     <string name="start">Почати</string>
@@ -386,6 +385,7 @@
     <string name="chatgpt_usage_limit">Досягнуто ліміту вашого тарифу ChatGPT або того, що ви встановили для цього застосунку.</string>
     <string name="chatgpt_offline">Не вдалося підключитися до ChatGPT. Перевірте з’єднання та спробуйте ще раз.</string>
     <string name="chatgpt_unknown_problem">Щось пішло не так. Спробуйте ще раз.</string>
+    <string name="gemini_title">Використати ваш ключ Gemini</string>
     <string name="gemini_key">Ключ API Gemini</string>
     <string name="gemini_get_key">Отримати ключ</string>
     <string name="gemini_privacy">Обведене надсилається до Google і лише за вашим запитом. Якщо ваш ключ не має платного тарифу, Google може використовувати це для вдосконалення своїх продуктів, і це можуть переглядати люди. Ключ зберігається на цьому пристрої в зашифрованому вигляді.</string>
@@ -406,6 +406,8 @@
     <string name="books">Книги</string>
     <string name="no_books">Додайте книгу з цього пристрою</string>
     <string name="add_books">Додати книги</string>
+    <string name="adding_books">Додавання: %1$d з %2$d</string>
+    <string name="receiving_books">Отримання: %1$d з %2$d</string>
     <string name="continue_reading">Продовжити читання</string>
     <string name="all_books">Усі</string>
     <string name="reading_books">Читаю</string>
@@ -466,7 +468,6 @@
     <string name="part_of_topic">Частина попередньої теми</string>
     <string name="remove_from_contents">Прибрати зі змісту</string>
     <string name="listen">Слухати</string>
-    <string name="listen_to_book">Слухати книгу</string>
     <string name="voice">Голос</string>
     <string name="voices">Голоси</string>
     <string name="voices_details">Слухайте книги голосами ШІ. Вони завантажуються один раз і працюють без з’єднання. Текст книги не залишає цей пристрій.</string>
@@ -475,7 +476,6 @@
     <string name="no_voices_in_language">Для мови цієї книги немає голосів. Виберіть іншу, щоб усе одно її послухати.</string>
     <string name="dictionaries_details">Шукайте слова з книг без з’єднання</string>
     <string name="speed">Швидкість</string>
-    <string name="book_language">Мова голосу</string>
     <string name="own_language">Мова книги</string>
     <string name="previous_sentence">Попереднє речення</string>
     <string name="next_sentence">Наступне речення</string>
@@ -484,7 +484,9 @@
     <string name="sleep_timer_off">Вимкнено</string>
     <string name="minutes">%1$d хв</string>
     <string name="end_of_chapter">Кінець розділу</string>
-    <string name="back_to_voice">Повернутися до голосу</string>
+    <string name="read_this_page">Читати цю сторінку з початку</string>
+    <string name="add_voices">Додати голоси</string>
+    <string name="change_language">Змінити мову</string>
     <string name="listen_from_here">Слухати звідси</string>
     <string name="voice_failed">Не вдалося прочитати книгу вголос. Спробуйте ще раз.</string>
     <plurals name="selected">
@@ -492,5 +494,17 @@
         <item quantity="few">Вибрано: %d</item>
         <item quantity="many">Вибрано: %d</item>
         <item quantity="other">Вибрано: %d</item>
+    </plurals>
+    <plurals name="books_added">
+        <item quantity="one">Додано книг: %d</item>
+        <item quantity="few">Додано книг: %d</item>
+        <item quantity="many">Додано книг: %d</item>
+        <item quantity="other">Додано книг: %d</item>
+    </plurals>
+    <plurals name="books_received">
+        <item quantity="one">Отримано книг: %d</item>
+        <item quantity="few">Отримано книг: %d</item>
+        <item quantity="many">Отримано книг: %d</item>
+        <item quantity="other">Отримано книг: %d</item>
     </plurals>
 </resources>
