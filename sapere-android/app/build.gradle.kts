@@ -135,7 +135,7 @@ dependencies {
         implementation("com.onyx.android.sdk:onyxsdk-pen:1.5.4") {
             exclude(group = "com.tencent", module = "mmkv")
         }
-        implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
+        implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.2")
     }
 
     testImplementation(composeBom)
