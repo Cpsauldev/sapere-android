@@ -20,5 +20,6 @@ pub mod editor;
 pub mod freehand;
 pub mod note;
 pub mod shapes;
-pub mod speech;
 pub mod vault;
+
+pub use sapere_speech as speech;

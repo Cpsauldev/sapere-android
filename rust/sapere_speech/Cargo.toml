@@ -1,0 +1,38 @@
+[package]
+name = "sapere_speech"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "GPL-3.0-only"
+description = "Voces sin conexión de Sapere, que también usa D'Voile"
+publish = false
+
+[features]
+default = ["piper"]
+# eSpeak NG is under the GPL, so an app with another license leaves Piper out
+piper = [
+    "dep:espeak-ng",
+    "dep:espeak-ng-data-dict-de",
+    "dep:espeak-ng-data-dict-en",
+    "dep:espeak-ng-data-dict-es",
+    "dep:espeak-ng-data-dict-fr",
+    "dep:espeak-ng-data-phonemes",
+    "dep:rten",
+    "dep:rten-tensor",
+]
+
+[dependencies]
+espeak-ng = { version = "0.4", optional = true }
+espeak-ng-data-dict-de = { version = "0.3", optional = true }
+espeak-ng-data-dict-en = { version = "0.3", optional = true }
+espeak-ng-data-dict-es = { version = "0.3", optional = true }
+espeak-ng-data-dict-fr = { version = "0.3", optional = true }
+espeak-ng-data-phonemes = { version = "0.3", optional = true }
+pokka_core = { path = "../pokka_core" }
+ptts = "0.10.2"
+rten = { version = "0.28", default-features = false, features = ["mmap", "onnx_format", "random"], optional = true }
+rten-tensor = { version = "0.28", optional = true }
+safetensors = "0.7"
+serde_json = "1.0.157"
+unicode-normalization = "0.1.24"
+xn = "0.2.16"

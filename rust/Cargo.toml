@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["pokka_core", "sapere_android", "sapere_core"]
+members = ["pokka_core", "sapere_android", "sapere_core", "sapere_speech"]
 
 [profile.release]
 lto = true

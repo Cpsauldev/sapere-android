@@ -6,7 +6,7 @@ use std::path::Path;
 use std::time::Instant;
 use std::{env, fs};
 
-use sapere_core::speech::{Failure, Speaker, prepare, split};
+use sapere_speech::{Failure, Speaker, prepare, split};
 
 fn main() -> Result<(), Failure> {
     let arguments: Vec<_> = env::args().skip(1).collect();

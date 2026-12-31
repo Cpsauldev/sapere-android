@@ -1,10 +1,14 @@
 //! Reads text aloud with a voice model, without a connection.
 //!
 //! There are three kinds, which the app downloads apart: Pocket TTS, which sounds
-//! natural, Pokka, which has a better intonation, and Piper, which is lighter. [`split`] and [`prepare`] are
-//! about the text, and the same for all.
+//! natural, Pokka, which has a better intonation, and Piper, which is lighter.
+//! [`split`] and [`prepare`] are about the text, and the same for all.
+//!
+//! It knows nothing about the rest of Sapere, because D'Voile uses it too,
+//! without the `piper` feature.
 
 mod numbers;
+#[cfg(feature = "piper")]
 mod piper;
 mod pocket;
 mod pokka;
@@ -16,6 +20,7 @@ use std::path::Path;
 
 pub use text::{prepare, split};
 
+#[cfg(feature = "piper")]
 use piper::Piper;
 use pocket::Pocket;
 use pokka::Pokka;
@@ -26,11 +31,13 @@ pub type Failure = Box<dyn Error>;
 pub type Sink<'a> = &'a mut dyn FnMut(&[i16]) -> bool;
 
 /// More threads than this end up on the slow cores of a phone, and the others wait for them.
+#[cfg(feature = "piper")]
 const MOST_THREADS: usize = 4;
 
 enum Kind {
     Pocket(Box<Pocket>),
     Pokka(Box<Pokka>),
+    #[cfg(feature = "piper")]
     Piper(Box<Piper>),
 }
 
@@ -42,7 +49,10 @@ impl Speaker {
         Ok(Self(match path.extension() {
             _ if Pokka::is_in(path) => Kind::Pokka(Box::new(Pokka::open(path)?)),
             Some(kind) if kind == "safetensors" => Kind::Pocket(Box::new(Pocket::open(path)?)),
+            #[cfg(feature = "piper")]
             _ => Kind::Piper(Box::new(Piper::open(path)?)),
+            #[cfg(not(feature = "piper"))]
+            _ => return Err("there are no voices of this kind".into()),
         }))
     }
 
@@ -51,6 +61,7 @@ impl Speaker {
         match &self.0 {
             Kind::Pocket(pocket) => pocket.sample_rate(),
             Kind::Pokka(pokka) => pokka.sample_rate(),
+            #[cfg(feature = "piper")]
             Kind::Piper(piper) => piper.sample_rate(),
         }
     }
@@ -73,6 +84,7 @@ impl Speaker {
         match &self.0 {
             Kind::Pocket(pocket) => pocket.speak(&spoken, language, Path::new(voice), volume, sink),
             Kind::Pokka(pokka) => pokka.speak(&spoken, language, Path::new(voice), volume, sink),
+            #[cfg(feature = "piper")]
             Kind::Piper(piper) => piper.speak(&spoken, voice.parse()?, volume, sink),
         }
     }
