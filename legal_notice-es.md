@@ -1,6 +1,6 @@
 # Aviso legal y condiciones de uso de Sapere
 
-Última modificación: 31 de diciembre de 2026.
+Última modificación: 1 de enero de 2027.
 
 ## De un vistazo
 
@@ -38,7 +38,7 @@ Las tipografías, las voces, los diccionarios y otros componentes tienen sus pro
 licencias. Las de los componentes incluidos en la app están en Ajustes › Acerca de ›
 Licencias.
 
-ChatGPT, Gemini, Google Drive, Nextcloud, Drime, Ko-fi, Obtainium y las demás marcas son de sus dueños.
+ChatGPT, Gemini, Nextcloud, Drime, Ko-fi, Obtainium y las demás marcas son de sus dueños.
 Sapere no está afiliada a ellos ni cuenta con su respaldo.
 
 ## 4. Tus cuadernos y tus libros

@@ -100,7 +100,7 @@ al que sustituye. Está medido en un ordenador, no en una tablet.
   con un PIN.
 - Sincronización cifrada con Drime, además de Nextcloud, que incluye los libros con sus
   subrayados, sus notas y el punto por donde vas.
-- Copia automática de los cuadernos, una vez al día, en Google Drive o en otro sitio, con
+- Copia automática de los cuadernos, una vez al día, donde tú elijas, con
   contraseña si quieres.
 - Papelera: lo eliminado se puede recuperar durante 30 días.
 
@@ -150,7 +150,7 @@ aparatos y cuentas reales:
 - [ ] Desbloquear con la huella.
 - [ ] Sincronizar con un servidor Nextcloud real, y con Saber en otro aparato.
 - [ ] Sincronizar con una cuenta real de Drime.
-- [ ] La copia automática en una cuenta real de Google Drive.
+- [ ] La copia automática en una cuenta real de una nube.
 - [ ] Iniciar sesión en ChatGPT y recibir respuestas.
 - [ ] Usar una clave de API de Gemini.
 - [ ] Convertir en texto escritura real en español.

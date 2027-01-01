@@ -93,7 +93,7 @@ quả đo trên máy tính, không phải trên máy tính bảng.
 - Ghi chú được bảo vệ bằng mật khẩu và mã hóa trên thiết bị. Mở khóa bằng vân tay hoặc mã PIN.
 - Đồng bộ được mã hóa với Drime, bên cạnh Nextcloud, gồm cả sách cùng phần tô sáng, ghi chú và vị
   trí đang đọc.
-- Sao lưu tự động các sổ, mỗi ngày một lần, vào Google Drive hoặc nơi khác, có mật khẩu nếu bạn
+- Sao lưu tự động các sổ, mỗi ngày một lần, vào nơi bạn chọn, có mật khẩu nếu bạn
   muốn.
 - Thùng rác: có thể khôi phục những gì đã xóa trong 30 ngày.
 
@@ -141,7 +141,7 @@ cần thiết bị và tài khoản thật:
 - [ ] Mở khóa bằng vân tay.
 - [ ] Đồng bộ với máy chủ Nextcloud thật và với Saber trên thiết bị khác.
 - [ ] Đồng bộ với một tài khoản Drime thật.
-- [ ] Sao lưu tự động vào một tài khoản Google Drive thật.
+- [ ] Sao lưu tự động vào một tài khoản đám mây thật.
 - [ ] Đăng nhập ChatGPT và nhận câu trả lời.
 - [ ] Dùng khóa API Gemini.
 - [ ] Chuyển chữ viết tay thật thành văn bản.
