@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Petu klarigon, tradukon aŭ resumon</string>
     <string name="ai_use_books">Elektu tekston en libro</string>
     <string name="ai_optional">Ĝi estas nedeviga. Vi povas konekti ĝin ankaŭ poste en la agordoj.</string>
+    <string name="welcome_backup">Havu kopion de viaj kajeroj kaj libroj</string>
+    <string name="backup_on_all_devices">Ĝisdata en ĉiuj viaj aparatoj</string>
+    <string name="backup_is_encrypted">Ĉifrita per via pasvorto</string>
+    <string name="sync_optional">Ĝi estas nedeviga. Drime kaj Nextcloud estas servoj ekster Sapere, kun siaj propraj kondiĉoj.</string>
+    <string name="welcome_terms">Daŭrigante, vi akceptas la &lt;a href=legal&gt;juran noton&lt;/a&gt;. Vidu ankaŭ la &lt;a href=privacy&gt;privatecan politikon&lt;/a&gt;.</string>
     <string name="change_later">Vi povas ŝanĝi tion poste en la agordoj.</string>
     <string name="start">Komenci</string>
     <string name="crashes_question">Ĉu vi volas sendi raportojn pri kolapsoj?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s el %2$s uzata</string>
     <string name="backup">Savkopio</string>
     <string name="backup_automatic">Aŭtomata savkopio</string>
-    <string name="backup_details">Unufoje ĉiutage, per Wi-Fi, en Google Drive aŭ alia loko, kiun vi elektas</string>
-    <string name="backup_explanation">Ĉiuj viaj notoj konserviĝas en unu dosiero. Ĝi ĝisdatiĝas unufoje ĉiutage, per Wi-Fi, se io ŝanĝiĝis. Poste elektu la lokon: Google Drive, alia nubo aŭ ĉi tiu aparato.</string>
+    <string name="backup_details">Unufoje ĉiutage, per Wi-Fi, en la loko, kiun vi elektas</string>
+    <string name="backup_explanation">Ĉiuj viaj notoj konserviĝas en unu dosiero. Ĝi ĝisdatiĝas unufoje ĉiutage, per Wi-Fi, se io ŝanĝiĝis. Poste elektu la lokon: nubo aŭ ĉi tiu aparato.</string>
     <string name="backup_encrypt">Ĉifri per pasvorto</string>
     <string name="backup_password_warning">Vi bezonos ĉi tiun pasvorton por restaŭri la savkopion, kaj ĝi ne estas rehavebla.</string>
     <string name="backup_now">Savkopii nun</string>

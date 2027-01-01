@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Yêu cầu giải thích, dịch hoặc tóm tắt</string>
     <string name="ai_use_books">Chọn văn bản trong sách</string>
     <string name="ai_optional">Không bắt buộc. Bạn cũng có thể kết nối sau trong phần cài đặt.</string>
+    <string name="welcome_backup">Giữ một bản sao sổ và sách của bạn</string>
+    <string name="backup_on_all_devices">Luôn cập nhật trên mọi thiết bị của bạn</string>
+    <string name="backup_is_encrypted">Được mã hóa bằng mật khẩu của bạn</string>
+    <string name="sync_optional">Không bắt buộc. Drime và Nextcloud là các dịch vụ bên ngoài Sapere, có điều khoản riêng.</string>
+    <string name="welcome_terms">Khi tiếp tục, bạn chấp nhận &lt;a href=legal&gt;thông báo pháp lý&lt;/a&gt;. Hãy xem thêm &lt;a href=privacy&gt;chính sách quyền riêng tư&lt;/a&gt;.</string>
     <string name="change_later">Bạn có thể thay đổi sau trong phần cài đặt.</string>
     <string name="start">Bắt đầu</string>
     <string name="crashes_question">Bạn có muốn gửi báo cáo sự cố không?</string>
@@ -305,8 +310,8 @@
     <string name="quota">Đã dùng %1$s trong %2$s</string>
     <string name="backup">Sao lưu</string>
     <string name="backup_automatic">Sao lưu tự động</string>
-    <string name="backup_details">Mỗi ngày một lần, qua Wi-Fi, vào Google Drive hoặc nơi khác bạn chọn</string>
-    <string name="backup_explanation">Tất cả ghi chú của bạn được lưu trong một tệp. Tệp được cập nhật mỗi ngày một lần qua Wi-Fi nếu có thay đổi. Sau đó hãy chọn nơi lưu: Google Drive, đám mây khác hoặc thiết bị này.</string>
+    <string name="backup_details">Mỗi ngày một lần, qua Wi-Fi, vào nơi bạn chọn</string>
+    <string name="backup_explanation">Tất cả ghi chú của bạn được lưu trong một tệp. Tệp được cập nhật mỗi ngày một lần qua Wi-Fi nếu có thay đổi. Sau đó hãy chọn nơi lưu: đám mây hoặc thiết bị này.</string>
     <string name="backup_encrypt">Mã hóa bằng mật khẩu</string>
     <string name="backup_password_warning">Bạn sẽ cần mật khẩu này để khôi phục bản sao lưu và không thể lấy lại mật khẩu.</string>
     <string name="backup_now">Sao lưu ngay</string>

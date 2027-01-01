@@ -97,8 +97,8 @@ that it replaces. It was measured on a computer, not on a tablet.
   fingerprint or a PIN.
 - Encrypted sync with Drime, as well as with Nextcloud, which includes the books with
   their highlights, notes, and the place where you are.
-- An automatic backup of the notebooks, once a day, in Google Drive or anywhere else,
-  with a password if you want.
+- An automatic backup of the notebooks, once a day, in the place that you
+  choose, with a password if you want.
 - A trash: what you delete can be restored for 30 days.
 
 ### Tablets, phones, and electronic ink
@@ -148,7 +148,7 @@ need real devices and accounts:
 - [ ] Unlocking with a fingerprint.
 - [ ] Syncing with a real Nextcloud server, and with Saber on another device.
 - [ ] Syncing with a real Drime account.
-- [ ] The automatic backup in a real Google Drive account.
+- [ ] The automatic backup in a real cloud account.
 - [ ] Signing in to ChatGPT and getting answers.
 - [ ] Using a Gemini API key.
 - [ ] Converting real handwriting to text.

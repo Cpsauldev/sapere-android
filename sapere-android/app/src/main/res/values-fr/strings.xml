@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Demandez une explication, une traduction ou un résumé</string>
     <string name="ai_use_books">Sélectionnez du texte dans un livre</string>
     <string name="ai_optional">C’est facultatif. Vous pourrez aussi la connecter plus tard dans les paramètres.</string>
+    <string name="welcome_backup">Gardez une copie de vos cahiers et de vos livres</string>
+    <string name="backup_on_all_devices">À jour sur tous vos appareils</string>
+    <string name="backup_is_encrypted">Chiffrée avec votre mot de passe</string>
+    <string name="sync_optional">C’est facultatif. Drime et Nextcloud sont des services indépendants de Sapere, avec leurs propres conditions.</string>
+    <string name="welcome_terms">En continuant, vous acceptez les &lt;a href=legal&gt;mentions légales&lt;/a&gt;. Consultez aussi la &lt;a href=privacy&gt;politique de confidentialité&lt;/a&gt;.</string>
     <string name="change_later">Vous pourrez changer cela plus tard dans les paramètres.</string>
     <string name="start">Commencer</string>
     <string name="crashes_question">Voulez-vous envoyer les rapports de plantage ?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s utilisés sur %2$s</string>
     <string name="backup">Sauvegarde</string>
     <string name="backup_automatic">Sauvegarde automatique</string>
-    <string name="backup_details">Une fois par jour, en Wi-Fi, sur Google Drive ou à l’endroit de votre choix</string>
-    <string name="backup_explanation">Toutes vos notes sont enregistrées dans un seul fichier. Il est mis à jour une fois par jour, en Wi-Fi, si quelque chose a changé. Choisissez ensuite où : Google Drive, un autre cloud ou cet appareil.</string>
+    <string name="backup_details">Une fois par jour, en Wi-Fi, à l’endroit de votre choix</string>
+    <string name="backup_explanation">Toutes vos notes sont enregistrées dans un seul fichier. Il est mis à jour une fois par jour, en Wi-Fi, si quelque chose a changé. Choisissez ensuite où : un cloud ou cet appareil.</string>
     <string name="backup_encrypt">Chiffrer avec un mot de passe</string>
     <string name="backup_password_warning">Ce mot de passe sera nécessaire pour restaurer la sauvegarde et ne peut pas être récupéré.</string>
     <string name="backup_now">Sauvegarder maintenant</string>

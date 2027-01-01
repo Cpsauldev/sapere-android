@@ -224,6 +224,11 @@
     <string name="ai_use_ask">اطلب شرحًا أو ترجمة أو ملخصًا</string>
     <string name="ai_use_books">حدّد نصًا في كتاب</string>
     <string name="ai_optional">هذا اختياري. يمكنك أيضًا ربطه لاحقًا من الإعدادات.</string>
+    <string name="welcome_backup">احتفظ بنسخة من دفاترك وكتبك</string>
+    <string name="backup_on_all_devices">محدّثة على جميع أجهزتك</string>
+    <string name="backup_is_encrypted">مشفّرة بكلمة مرورك</string>
+    <string name="sync_optional">هذا اختياري. Drime وNextcloud خدمتان مستقلتان عن Sapere، ولكل منهما شروطها.</string>
+    <string name="welcome_terms">بالمتابعة فإنك توافق على &lt;a href=legal&gt;الإشعار القانوني&lt;/a&gt;. اطّلع أيضًا على &lt;a href=privacy&gt;سياسة الخصوصية&lt;/a&gt;.</string>
     <string name="change_later">يمكنك تغيير ذلك لاحقًا من الإعدادات.</string>
     <string name="start">ابدأ</string>
     <string name="crashes_question">هل تريد إرسال تقارير الأعطال؟</string>
@@ -305,8 +310,8 @@
     <string name="quota">استُخدم %1$s من %2$s</string>
     <string name="backup">النسخ الاحتياطي</string>
     <string name="backup_automatic">نسخ احتياطي تلقائي</string>
-    <string name="backup_details">مرة في اليوم، عبر Wi-Fi، إلى Google Drive أو أي مكان آخر تختاره</string>
-    <string name="backup_explanation">تُحفظ كل ملاحظاتك في ملف واحد. يُحدَّث مرة في اليوم عبر Wi-Fi إذا تغيّر شيء. بعد ذلك اختر المكان: Google Drive أو سحابة أخرى أو هذا الجهاز.</string>
+    <string name="backup_details">مرة في اليوم، عبر Wi-Fi، إلى أي مكان تختاره</string>
+    <string name="backup_explanation">تُحفظ كل ملاحظاتك في ملف واحد. يُحدَّث مرة في اليوم عبر Wi-Fi إذا تغيّر شيء. بعد ذلك اختر المكان: سحابة أو هذا الجهاز.</string>
     <string name="backup_encrypt">التشفير بكلمة مرور</string>
     <string name="backup_password_warning">ستحتاج إلى كلمة المرور هذه لاستعادة النسخة، ولا يمكن استردادها.</string>
     <string name="backup_now">النسخ الآن</string>

@@ -1,6 +1,6 @@
 # Privacy policy of Sapere
 
-Last changed on December 31, 2026.
+Last changed on January 1, 2027.
 
 This policy explains which data Sapere, the Android app for notebooks and books,
 processes, and what happens to it. It follows Regulation (EU) 2016/679 (GDPR) and
@@ -154,12 +154,12 @@ Union. Its [privacy policy](https://drime.cloud/privacy-policy) applies.
 
 ### 3.3. Automatic backup
 
-The app saves a copy of your notebooks in the file that you choose, such as one in
-Google Drive. It doesn't sign in to that service: Android gives the copy to its app,
-and its policy applies. Books aren't included.
+The app saves a copy of your notebooks in the file that you choose, on the
+device or in a cloud. If it's a cloud, the app doesn't sign in to it: Android gives
+the copy to its app, and its policy applies. Books aren't included.
 
 If you choose a password, the notebooks and their names are encrypted on the device
-first. Without one, that service can read them, except the protected notebooks.
+first. Without one, that cloud can read them, except the protected notebooks.
 
 Also, if the backups of Android are turned on, the system may include the data of the
 app in them. That depends on your device and your account.

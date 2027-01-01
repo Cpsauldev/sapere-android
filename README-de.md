@@ -101,8 +101,8 @@ Dart-Code, den er ersetzt, 592. Gemessen auf einem Computer, nicht auf einem Tab
   oder PIN.
 - Verschlüsselte Synchronisierung mit Drime, zusätzlich zu Nextcloud, auch für die Bücher
   samt Markierungen, Notizen und Lesestelle.
-- Eine automatische Sicherung der Notizbücher, einmal am Tag, in Google Drive oder an einem
-  anderen Ort, auf Wunsch mit Passwort.
+- Eine automatische Sicherung der Notizbücher, einmal am Tag, an einem Ort deiner Wahl,
+  auf Wunsch mit Passwort.
 - Ein Papierkorb: Gelöschtes lässt sich 30 Tage lang wiederherstellen.
 
 ### Tablets, Handys und E-Ink
@@ -152,7 +152,7 @@ bestanden. Auf echten Geräten und mit echten Konten fehlt:
 - [ ] Synchronisieren mit einem echten Nextcloud-Server und mit Saber auf einem
       anderen Gerät.
 - [ ] Synchronisieren mit einem echten Drime-Konto.
-- [ ] Die automatische Sicherung in einem echten Google-Drive-Konto.
+- [ ] Die automatische Sicherung in einem echten Cloud-Konto.
 - [ ] Anmelden bei ChatGPT und Antworten erhalten.
 - [ ] Einen Gemini-API-Schlüssel verwenden.
 - [ ] Echte Handschrift in Text umwandeln.

@@ -203,9 +203,10 @@ class BooksTest {
         val book = runBlocking { store.import(file("propina.html", html("Propina", "Ana"))) }
 
         fun read(page: Int): Boolean {
-            val opened = store[book.id]!!.openedAt
+            // Opening it again can be in the same millisecond
+            store.update(book.id) { it.copy(openedAt = 0) }
             val reader = ReaderViewModel(context, book.id)
-            waitFor { store[book.id]!!.openedAt > opened }
+            waitFor { store[book.id]!!.openedAt > 0 }
             reader.showedPage(page, 10)
             assertFalse(Tips.isAsking)
             reader.leave()

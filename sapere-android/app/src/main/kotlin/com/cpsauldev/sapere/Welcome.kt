@@ -43,15 +43,23 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.cpsauldev.sapere.ai.AiUses
 import com.cpsauldev.sapere.ai.ConnectRows
 import com.cpsauldev.sapere.ai.ReadingAssistant
+import com.cpsauldev.sapere.library.ConnectSync
 import com.cpsauldev.sapere.library.Group
+import com.cpsauldev.sapere.sync.Syncer
 import kotlinx.coroutines.launch
 
-enum class WelcomeStep { Hello, Pages, Writing, Ai, Crashes }
+enum class WelcomeStep { Hello, Pages, Writing, Ai, Backup, Crashes }
 
 /** What the person hasn't seen yet. Whoever already had the app doesn't need the basics. */
 fun welcomeSteps(
@@ -60,8 +68,10 @@ fun welcomeSteps(
     isAiReady: () -> Boolean,
     canSendCrashes: Boolean = CrashReports.isAvailable,
 ) = buildList {
-    if (!settings.hasSeenWelcome && !isUpdate) addAll(listOf(WelcomeStep.Hello, WelcomeStep.Pages, WelcomeStep.Writing))
+    val isNew = !settings.hasSeenWelcome && !isUpdate
+    if (isNew) addAll(listOf(WelcomeStep.Hello, WelcomeStep.Pages, WelcomeStep.Writing))
     if (!settings.hasSeenAi && !isAiReady()) add(WelcomeStep.Ai)
+    if (isNew) add(WelcomeStep.Backup)
     if (!settings.hasDecidedCrashes && canSendCrashes) add(WelcomeStep.Crashes)
 }
 
@@ -95,6 +105,7 @@ fun Welcome(steps: List<WelcomeStep>, onDone: () -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             HorizontalPager(pager, Modifier.weight(1f), userScrollEnabled = !settings.isEink) { Step(steps[it], settings) }
+            if (steps[pager.currentPage] == WelcomeStep.Hello) Terms()
             if (steps.size > 1) Dots(steps.size, pager.currentPage)
             Row(
                 Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(24.dp),
@@ -161,6 +172,18 @@ private fun Step(step: WelcomeStep, settings: Settings) = Box(Modifier.fillMaxSi
                 ConnectRows(ReadingAssistant.of(LocalContext.current))
                 Details(R.string.ai_optional)
             }
+            WelcomeStep.Backup -> {
+                val context = LocalContext.current
+                Picture(R.drawable.ic_cloud)
+                Title(R.string.welcome_backup)
+                Group {
+                    note(R.drawable.ic_sync, R.string.backup_on_all_devices)
+                    note(R.drawable.ic_lock, R.string.backup_is_encrypted)
+                }
+                ConnectSync(Syncer.of(context))
+                Details(R.string.sync_optional)
+                TextButton({ WebPage.Privacy.open(context) }) { Text(stringResource(WebPage.Privacy.title)) }
+            }
             WelcomeStep.Crashes -> {
                 Picture(R.drawable.ic_bug_report)
                 Title(R.string.crashes_question)
@@ -169,6 +192,23 @@ private fun Step(step: WelcomeStep, settings: Settings) = Box(Modifier.fillMaxSi
             }
         }
     }
+}
+
+/** Going on is enough to accept them, without a box to check. */
+@Composable
+private fun Terms() {
+    val context = LocalContext.current
+    val style = SpanStyle(MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+    val text = AnnotatedString.fromHtml(stringResource(R.string.welcome_terms), TextLinkStyles(style)) { link ->
+        (if ((link as LinkAnnotation.Url).url == "legal") WebPage.Legal else WebPage.Privacy).open(context)
+    }
+    Text(
+        text,
+        Modifier.widthIn(max = 560.dp).padding(24.dp, 0.dp, 24.dp, 20.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

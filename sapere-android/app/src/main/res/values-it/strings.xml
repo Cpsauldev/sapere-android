@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Chiedi una spiegazione, una traduzione o un riassunto</string>
     <string name="ai_use_books">Seleziona del testo in un libro</string>
     <string name="ai_optional">È facoltativo. Puoi collegarla anche più tardi nelle impostazioni.</string>
+    <string name="welcome_backup">Tieni una copia dei tuoi quaderni e libri</string>
+    <string name="backup_on_all_devices">Aggiornata su tutti i tuoi dispositivi</string>
+    <string name="backup_is_encrypted">Crittografata con la tua password</string>
+    <string name="sync_optional">È facoltativo. Drime e Nextcloud sono servizi esterni a Sapere, con le proprie condizioni.</string>
+    <string name="welcome_terms">Continuando accetti le &lt;a href=legal&gt;note legali&lt;/a&gt;. Consulta anche l’&lt;a href=privacy&gt;informativa sulla privacy&lt;/a&gt;.</string>
     <string name="change_later">Puoi cambiarlo più tardi nelle impostazioni.</string>
     <string name="start">Inizia</string>
     <string name="crashes_question">Vuoi inviare le segnalazioni di arresto anomalo?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s di %2$s usati</string>
     <string name="backup">Backup</string>
     <string name="backup_automatic">Backup automatico</string>
-    <string name="backup_details">Una volta al giorno, con il Wi-Fi, su Google Drive o dove preferisci</string>
-    <string name="backup_explanation">Tutte le tue note vengono salvate in un unico file. Si aggiorna una volta al giorno, con il Wi-Fi, se qualcosa è cambiato. Poi scegli dove: Google Drive, un altro cloud o questo dispositivo.</string>
+    <string name="backup_details">Una volta al giorno, con il Wi-Fi, dove preferisci</string>
+    <string name="backup_explanation">Tutte le tue note vengono salvate in un unico file. Si aggiorna una volta al giorno, con il Wi-Fi, se qualcosa è cambiato. Poi scegli dove: un cloud o questo dispositivo.</string>
     <string name="backup_encrypt">Cifra con una password</string>
     <string name="backup_password_warning">Ti servirà questa password per ripristinare il backup e non può essere recuperata.</string>
     <string name="backup_now">Esegui ora il backup</string>

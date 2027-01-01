@@ -224,6 +224,11 @@
     <string name="ai_use_ask">מבקשים הסבר, תרגום או סיכום</string>
     <string name="ai_use_books">מסמנים טקסט בספר</string>
     <string name="ai_optional">זה לא חובה. אפשר לחבר גם אחר כך בהגדרות.</string>
+    <string name="welcome_backup">כדאי לשמור עותק של המחברות והספרים</string>
+    <string name="backup_on_all_devices">מעודכן בכל המכשירים שלך</string>
+    <string name="backup_is_encrypted">מוצפן בסיסמה שלך</string>
+    <string name="sync_optional">זה לא חובה. Drime ו־Nextcloud הם שירותים שאינם קשורים ל־Sapere, עם תנאים משלהם.</string>
+    <string name="welcome_terms">המשך השימוש מהווה הסכמה ל&lt;a href=legal&gt;הודעה המשפטית&lt;/a&gt;. אפשר לעיין גם ב&lt;a href=privacy&gt;מדיניות הפרטיות&lt;/a&gt;.</string>
     <string name="change_later">אפשר לשנות זאת אחר כך בהגדרות.</string>
     <string name="start">התחלה</string>
     <string name="crashes_question">לשלוח דוחות קריסה?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s מתוך %2$s בשימוש</string>
     <string name="backup">גיבוי</string>
     <string name="backup_automatic">גיבוי אוטומטי</string>
-    <string name="backup_details">פעם ביום, ב־Wi-Fi, ל־Google Drive או לכל מקום אחר לבחירתך</string>
-    <string name="backup_explanation">כל ההערות נשמרות בקובץ אחד. הוא מתעדכן פעם ביום, ב־Wi-Fi, אם משהו השתנה. לאחר מכן יש לבחור היכן: Google Drive, ענן אחר או המכשיר הזה.</string>
+    <string name="backup_details">פעם ביום, ב־Wi-Fi, לכל מקום לבחירתך</string>
+    <string name="backup_explanation">כל ההערות נשמרות בקובץ אחד. הוא מתעדכן פעם ביום, ב־Wi-Fi, אם משהו השתנה. לאחר מכן יש לבחור היכן: ענן או המכשיר הזה.</string>
     <string name="backup_encrypt">הצפנה בסיסמה</string>
     <string name="backup_password_warning">הסיסמה הזו תידרש לשחזור הגיבוי, ואי אפשר לשחזר אותה.</string>
     <string name="backup_now">גיבוי עכשיו</string>

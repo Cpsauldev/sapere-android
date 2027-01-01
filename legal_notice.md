@@ -1,6 +1,6 @@
 # Legal notice and terms of use of Sapere
 
-Last changed on December 31, 2026.
+Last changed on January 1, 2027.
 
 ## At a glance
 
@@ -37,7 +37,7 @@ in section 1.
 The fonts, voices, dictionaries, and other components have their own licenses. The ones
 of the components included in the app are in Settings › About › Licenses.
 
-ChatGPT, Gemini, Google Drive, Nextcloud, Drime, Ko-fi, Obtainium, and the other brands belong to their
+ChatGPT, Gemini, Nextcloud, Drime, Ko-fi, Obtainium, and the other brands belong to their
 owners. Sapere isn't affiliated with them or endorsed by them.
 
 ## 4. Your notebooks and books

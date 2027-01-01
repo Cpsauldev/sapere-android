@@ -90,6 +90,7 @@ import com.cpsauldev.sapere.ScreenChoice
 import com.cpsauldev.sapere.Settings
 import com.cpsauldev.sapere.ThemeChoice
 import com.cpsauldev.sapere.Tips
+import com.cpsauldev.sapere.WebPage
 import com.cpsauldev.sapere.XiaomiPen
 import com.cpsauldev.sapere.ai.AssistantAccountSheet
 import com.cpsauldev.sapere.ai.ReadingAssistant
@@ -101,7 +102,6 @@ import com.cpsauldev.sapere.books.DictionariesSheet
 import com.cpsauldev.sapere.books.VOICE_LANGUAGES
 import com.cpsauldev.sapere.books.Voices
 import com.cpsauldev.sapere.books.VoicesSheet
-import com.cpsauldev.sapere.currentLanguage
 import com.cpsauldev.sapere.editor.ActionButton
 import com.cpsauldev.sapere.editor.ColorPicker
 import com.cpsauldev.sapere.isWide
@@ -120,9 +120,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.reflect.KMutableProperty0
 import kotlinx.coroutines.launch
-
-/** It has the privacy policy and the legal notice, in Spanish and in English. */
-private const val WEBSITE = "https://sapere.cpsaul.com/"
 
 private val ACCENTS = listOf(0xFF6750A4, 0xFF1A73E8, 0xFF00796B, 0xFF2E7D32, 0xFFF9A825, 0xFFD84315, 0xFFC2185B).map { it.toInt() }
 
@@ -394,6 +391,26 @@ private fun Sync(settings: Settings, context: Context) {
     if (restores) RestoreSettingsDialog(syncer::savedSettings, settings) { restores = false }
 }
 
+/** Only what it takes to start syncing. The rest is in the settings. */
+@Composable
+internal fun ConnectSync(syncer: Syncer) {
+    var signingIn by rememberSaveable { mutableStateOf<SyncService?>(null) }
+    val account = syncer.account
+    Group {
+        when {
+            account == null -> {
+                if (syncer.hasDrime) action(R.drawable.ic_cloud, R.string.sign_in_drime, null) { signingIn = SyncService.Drime }
+                action(R.drawable.ic_cloud, R.string.sign_in, null) { signingIn = SyncService.Nextcloud }
+            }
+            !syncer.isReady -> action(R.drawable.ic_lock, R.string.encryption_password, R.string.encryption_password_needed) {
+                signingIn = account.service
+            }
+            else -> row { Row(it, R.drawable.ic_check, account.user, account.server.toUri().host.orEmpty()) }
+        }
+    }
+    signingIn?.let { SignInDialog(syncer, it) { signingIn = null } }
+}
+
 private fun SyncProblem.explanation(service: SyncService) = when (this) {
     SyncProblem.Offline -> R.string.no_connection
     SyncProblem.NotSecure -> R.string.server_not_secure
@@ -511,7 +528,6 @@ private fun About(context: Context) {
     var showsLicenses by rememberSaveable { mutableStateOf(false) }
     if (showsLicenses) LicensesSheet { showsLicenses = false }
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-    val isSpanish = currentLanguage(LocalResources.current) == "es"
     Group {
         row { Row(it, R.drawable.ic_info, context.getString(R.string.app_name), context.getString(R.string.version, version)) }
         link(R.drawable.ic_draw, R.string.credits) {
@@ -527,12 +543,8 @@ private fun About(context: Context) {
             context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/saber-notes/saber".toUri()))
         }
         link(R.drawable.ic_info, R.string.licenses) { showsLicenses = true }
-        link(R.drawable.ic_lock, R.string.privacy_policy) {
-            context.startActivity(Intent(Intent.ACTION_VIEW, "$WEBSITE${if (isSpanish) "privacidad.html" else "privacy.html"}".toUri()))
-        }
-        link(R.drawable.ic_info, R.string.legal_notice) {
-            context.startActivity(Intent(Intent.ACTION_VIEW, "$WEBSITE${if (isSpanish) "aviso-legal.html" else "legal.html"}".toUri()))
-        }
+        link(R.drawable.ic_lock, WebPage.Privacy.title) { WebPage.Privacy.open(context) }
+        link(R.drawable.ic_info, WebPage.Legal.title) { WebPage.Legal.open(context) }
     }
 }
 

@@ -94,7 +94,7 @@ který nahrazuje, 592. Měřeno na počítači, ne na tabletu.
 - Poznámky chráněné heslem a šifrované v zařízení. Odemykají se otiskem prstu nebo PINem.
 - Šifrovaná synchronizace s Drime, kromě Nextcloudu, a to i knih se zvýrazněním, poznámkami
   a místem čtení.
-- Automatická záloha sešitů jednou denně na Disk Google nebo kamkoli jinam, volitelně
+- Automatická záloha sešitů jednou denně na místo, které si vyberete, volitelně
   s heslem.
 - Koš: smazané poznámky lze obnovit po dobu 30 dnů.
 
@@ -143,7 +143,7 @@ zařízeních a účtech je třeba vyzkoušet:
 - [ ] Odemykání otiskem prstu.
 - [ ] Synchronizaci se skutečným serverem Nextcloud a se Saberem na jiném zařízení.
 - [ ] Synchronizaci se skutečným účtem Drime.
-- [ ] Automatická záloha ve skutečném účtu Disku Google.
+- [ ] Automatická záloha ve skutečném cloudovém účtu.
 - [ ] Přihlášení k ChatGPT a odpovědi.
 - [ ] Použití klíče API Gemini.
 - [ ] Převod skutečného rukopisu na text.

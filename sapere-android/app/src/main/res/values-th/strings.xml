@@ -224,6 +224,11 @@
     <string name="ai_use_ask">ขอคำอธิบาย คำแปล หรือบทสรุป</string>
     <string name="ai_use_books">เลือกข้อความในหนังสือ</string>
     <string name="ai_optional">ไม่บังคับ เชื่อมต่อภายหลังในการตั้งค่าก็ได้</string>
+    <string name="welcome_backup">เก็บสำเนาสมุดและหนังสือของคุณ</string>
+    <string name="backup_on_all_devices">เป็นปัจจุบันในทุกอุปกรณ์ของคุณ</string>
+    <string name="backup_is_encrypted">เข้ารหัสด้วยรหัสผ่านของคุณ</string>
+    <string name="sync_optional">ไม่บังคับ Drime และ Nextcloud เป็นบริการภายนอก Sapere และมีเงื่อนไขของตัวเอง</string>
+    <string name="welcome_terms">เมื่อดำเนินการต่อ ถือว่าคุณยอมรับ&lt;a href=legal&gt;ประกาศทางกฎหมาย&lt;/a&gt; โปรดดู&lt;a href=privacy&gt;นโยบายความเป็นส่วนตัว&lt;/a&gt;ด้วย</string>
     <string name="change_later">เปลี่ยนภายหลังได้ในการตั้งค่า</string>
     <string name="start">เริ่ม</string>
     <string name="crashes_question">ต้องการส่งรายงานข้อขัดข้องไหม</string>
@@ -305,8 +310,8 @@
     <string name="quota">ใช้ไป %1$s จาก %2$s</string>
     <string name="backup">ข้อมูลสำรอง</string>
     <string name="backup_automatic">สำรองข้อมูลอัตโนมัติ</string>
-    <string name="backup_details">วันละครั้ง ผ่าน Wi-Fi ไปยัง Google Drive หรือที่อื่นที่คุณเลือก</string>
-    <string name="backup_explanation">โน้ตทั้งหมดของคุณจะบันทึกไว้ในไฟล์เดียว ไฟล์จะอัปเดตวันละครั้งผ่าน Wi-Fi หากมีการเปลี่ยนแปลง จากนั้นเลือกที่เก็บ: Google Drive คลาวด์อื่น หรืออุปกรณ์นี้</string>
+    <string name="backup_details">วันละครั้ง ผ่าน Wi-Fi ไปยังที่ที่คุณเลือก</string>
+    <string name="backup_explanation">โน้ตทั้งหมดของคุณจะบันทึกไว้ในไฟล์เดียว ไฟล์จะอัปเดตวันละครั้งผ่าน Wi-Fi หากมีการเปลี่ยนแปลง จากนั้นเลือกที่เก็บ: คลาวด์หรืออุปกรณ์นี้</string>
     <string name="backup_encrypt">เข้ารหัสด้วยรหัสผ่าน</string>
     <string name="backup_password_warning">คุณต้องใช้รหัสผ่านนี้เพื่อกู้คืนข้อมูลสำรอง และไม่สามารถกู้คืนรหัสผ่านได้</string>
     <string name="backup_now">สำรองข้อมูลตอนนี้</string>

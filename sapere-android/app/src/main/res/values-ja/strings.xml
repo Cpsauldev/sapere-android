@@ -224,6 +224,11 @@
     <string name="ai_use_ask">説明、翻訳、要約を頼む</string>
     <string name="ai_use_books">本で文字を選ぶ</string>
     <string name="ai_optional">使わなくてもかまいません。あとで設定から接続することもできます。</string>
+    <string name="welcome_backup">ノートと本のコピーを残しましょう</string>
+    <string name="backup_on_all_devices">すべてのデバイスで最新の状態に</string>
+    <string name="backup_is_encrypted">あなたのパスワードで暗号化</string>
+    <string name="sync_optional">使わなくてもかまいません。Drime と Nextcloud は Sapere とは別のサービスで、それぞれの利用条件があります。</string>
+    <string name="welcome_terms">続けると、&lt;a href=legal&gt;法的通知&lt;/a&gt;に同意したことになります。&lt;a href=privacy&gt;プライバシーポリシー&lt;/a&gt;もご覧ください。</string>
     <string name="change_later">あとで設定から変更できます。</string>
     <string name="start">始める</string>
     <string name="crashes_question">クラッシュレポートを送信しますか？</string>
@@ -305,8 +310,8 @@
     <string name="quota">%2$s 中 %1$s を使用</string>
     <string name="backup">バックアップ</string>
     <string name="backup_automatic">自動バックアップ</string>
-    <string name="backup_details">1日1回、Wi-Fi 接続時に、Google ドライブなど選んだ場所へ保存します</string>
-    <string name="backup_explanation">すべてのノートを1つのファイルに保存します。変更があれば、1日1回 Wi-Fi 接続時に更新します。次に保存先を選びます。Google ドライブ、他のクラウド、またはこのデバイスです。</string>
+    <string name="backup_details">1日1回、Wi-Fi 接続時に、選んだ場所へ保存します</string>
+    <string name="backup_explanation">すべてのノートを1つのファイルに保存します。変更があれば、1日1回 Wi-Fi 接続時に更新します。次に保存先を選びます。クラウドまたはこのデバイスです。</string>
     <string name="backup_encrypt">パスワードで暗号化</string>
     <string name="backup_password_warning">バックアップの復元にはこのパスワードが必要です。忘れると取り戻せません。</string>
     <string name="backup_now">今すぐバックアップ</string>

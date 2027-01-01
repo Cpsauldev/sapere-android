@@ -98,7 +98,7 @@ digantikannya. Diukur di komputer, bukan di tablet.
   PIN.
 - Sinkronisasi terenkripsi dengan Drime, selain Nextcloud, termasuk buku beserta sorotan,
   catatan, dan posisi bacanya.
-- Pencadangan otomatis buku catatan, sekali sehari, di Google Drive atau tempat lain, dengan
+- Pencadangan otomatis buku catatan, sekali sehari, di tempat pilihan Anda, dengan
   kata sandi jika diinginkan.
 - Tempat sampah: yang dihapus bisa dipulihkan selama 30 hari.
 
@@ -148,7 +148,7 @@ perangkat dan akun sungguhan:
 - [ ] Membuka dengan sidik jari.
 - [ ] Sinkronisasi dengan server Nextcloud sungguhan dan dengan Saber di perangkat lain.
 - [ ] Sinkronisasi dengan akun Drime sungguhan.
-- [ ] Pencadangan otomatis di akun Google Drive sungguhan.
+- [ ] Pencadangan otomatis di akun cloud sungguhan.
 - [ ] Masuk ke ChatGPT dan mendapat jawaban.
 - [ ] Memakai kunci API Gemini.
 - [ ] Mengubah tulisan tangan sungguhan menjadi teks.

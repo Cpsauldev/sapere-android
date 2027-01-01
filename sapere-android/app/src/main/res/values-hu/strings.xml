@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Kérj magyarázatot, fordítást vagy összefoglalót</string>
     <string name="ai_use_books">Jelölj ki szöveget egy könyvben</string>
     <string name="ai_optional">Nem kötelező. Később is csatlakoztathatod a beállításokban.</string>
+    <string name="welcome_backup">Legyen másolatod a füzeteidről és a könyveidről</string>
+    <string name="backup_on_all_devices">Naprakész minden eszközödön</string>
+    <string name="backup_is_encrypted">A jelszavaddal titkosítva</string>
+    <string name="sync_optional">Nem kötelező. A Drime és a Nextcloud a Saperétől független szolgáltatás, saját feltételekkel.</string>
+    <string name="welcome_terms">A folytatással elfogadod a &lt;a href=legal&gt;jogi nyilatkozatot&lt;/a&gt;. Olvasd el az &lt;a href=privacy&gt;adatvédelmi szabályzatot&lt;/a&gt; is.</string>
     <string name="change_later">Később módosíthatod a beállításokban.</string>
     <string name="start">Kezdés</string>
     <string name="crashes_question">Szeretnél összeomlási jelentéseket küldeni?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s / %2$s felhasználva</string>
     <string name="backup">Biztonsági mentés</string>
     <string name="backup_automatic">Automatikus biztonsági mentés</string>
-    <string name="backup_details">Naponta egyszer, Wi-Fin, a Google Drive-ra vagy máshová, ahová szeretnéd</string>
-    <string name="backup_explanation">Minden jegyzeted egyetlen fájlba kerül. Ha valami változott, naponta egyszer frissül Wi-Fin. Ezután válaszd ki a helyét: Google Drive, másik felhő vagy ez az eszköz.</string>
+    <string name="backup_details">Naponta egyszer, Wi-Fin, oda, ahová szeretnéd</string>
+    <string name="backup_explanation">Minden jegyzeted egyetlen fájlba kerül. Ha valami változott, naponta egyszer frissül Wi-Fin. Ezután válaszd ki a helyét: egy felhő vagy ez az eszköz.</string>
     <string name="backup_encrypt">Titkosítás jelszóval</string>
     <string name="backup_password_warning">A mentés visszaállításához szükséged lesz erre a jelszóra, és nem lehet visszaszerezni.</string>
     <string name="backup_now">Mentés most</string>

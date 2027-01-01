@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Попросите объяснить, перевести или пересказать</string>
     <string name="ai_use_books">Выделите текст в книге</string>
     <string name="ai_optional">Это необязательно. Подключить можно и позже в настройках.</string>
+    <string name="welcome_backup">Храните копию своих тетрадей и книг</string>
+    <string name="backup_on_all_devices">Актуальна на всех ваших устройствах</string>
+    <string name="backup_is_encrypted">Зашифрована вашим паролем</string>
+    <string name="sync_optional">Это необязательно. Drime и Nextcloud — сторонние для Sapere сервисы со своими условиями.</string>
+    <string name="welcome_terms">Продолжая, вы принимаете &lt;a href=legal&gt;правовую информацию&lt;/a&gt;. Ознакомьтесь также с &lt;a href=privacy&gt;политикой конфиденциальности&lt;/a&gt;.</string>
     <string name="change_later">Это можно изменить позже в настройках.</string>
     <string name="start">Начать</string>
     <string name="crashes_question">Отправлять отчёты о сбоях?</string>
@@ -305,8 +310,8 @@
     <string name="quota">Занято %1$s из %2$s</string>
     <string name="backup">Резервная копия</string>
     <string name="backup_automatic">Автоматическое копирование</string>
-    <string name="backup_details">Раз в день, по Wi-Fi, на Google Диск или в другое место по вашему выбору</string>
-    <string name="backup_explanation">Все ваши заметки сохраняются в одном файле. Он обновляется раз в день по Wi-Fi, если что-то изменилось. Затем выберите место: Google Диск, другое облако или это устройство.</string>
+    <string name="backup_details">Раз в день, по Wi-Fi, в выбранное вами место</string>
+    <string name="backup_explanation">Все ваши заметки сохраняются в одном файле. Он обновляется раз в день по Wi-Fi, если что-то изменилось. Затем выберите место: облако или это устройство.</string>
     <string name="backup_encrypt">Зашифровать паролем</string>
     <string name="backup_password_warning">Этот пароль понадобится для восстановления копии, и его нельзя восстановить.</string>
     <string name="backup_now">Создать копию сейчас</string>

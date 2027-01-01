@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Vraag om uitleg, een vertaling of een samenvatting</string>
     <string name="ai_use_books">Selecteer tekst in een boek</string>
     <string name="ai_optional">Het is optioneel. Je kunt het ook later verbinden in de instellingen.</string>
+    <string name="welcome_backup">Bewaar een kopie van je schriften en boeken</string>
+    <string name="backup_on_all_devices">Bijgewerkt op al je apparaten</string>
+    <string name="backup_is_encrypted">Versleuteld met je wachtwoord</string>
+    <string name="sync_optional">Het is optioneel. Drime en Nextcloud zijn diensten buiten Sapere, met hun eigen voorwaarden.</string>
+    <string name="welcome_terms">Door verder te gaan, accepteer je de &lt;a href=legal&gt;juridische kennisgeving&lt;/a&gt;. Bekijk ook het &lt;a href=privacy&gt;privacybeleid&lt;/a&gt;.</string>
     <string name="change_later">Je kunt dit later wijzigen in de instellingen.</string>
     <string name="start">Beginnen</string>
     <string name="crashes_question">Wil je crashrapporten verzenden?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s van %2$s gebruikt</string>
     <string name="backup">Back-up</string>
     <string name="backup_automatic">Automatische back-up</string>
-    <string name="backup_details">Eén keer per dag, via wifi, naar Google Drive of een andere plek die je kiest</string>
-    <string name="backup_explanation">Al je notities worden in één bestand opgeslagen. Het wordt één keer per dag via wifi bijgewerkt als er iets is veranderd. Kies daarna waar: Google Drive, een andere cloud of dit apparaat.</string>
+    <string name="backup_details">Eén keer per dag, via wifi, naar een plek die je kiest</string>
+    <string name="backup_explanation">Al je notities worden in één bestand opgeslagen. Het wordt één keer per dag via wifi bijgewerkt als er iets is veranderd. Kies daarna waar: een cloud of dit apparaat.</string>
     <string name="backup_encrypt">Versleutelen met een wachtwoord</string>
     <string name="backup_password_warning">Je hebt dit wachtwoord nodig om de back-up te herstellen en het kan niet worden teruggehaald.</string>
     <string name="backup_now">Nu een back-up maken</string>

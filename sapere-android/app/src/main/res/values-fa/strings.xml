@@ -224,6 +224,11 @@
     <string name="ai_use_ask">توضیح، ترجمه یا خلاصه بخواهید</string>
     <string name="ai_use_books">متنی را در کتاب انتخاب کنید</string>
     <string name="ai_optional">اختیاری است. بعداً هم می‌توانید آن را در تنظیمات متصل کنید.</string>
+    <string name="welcome_backup">نسخه‌ای از دفترها و کتاب‌هایتان داشته باشید</string>
+    <string name="backup_on_all_devices">به‌روز در همهٔ دستگاه‌هایتان</string>
+    <string name="backup_is_encrypted">رمزگذاری‌شده با گذرواژهٔ شما</string>
+    <string name="sync_optional">اختیاری است. Drime و Nextcloud سرویس‌هایی مستقل از Sapere هستند و شرایط خودشان را دارند.</string>
+    <string name="welcome_terms">با ادامه دادن، &lt;a href=legal&gt;اطلاعیهٔ حقوقی&lt;/a&gt; را می‌پذیرید. &lt;a href=privacy&gt;سیاست حریم خصوصی&lt;/a&gt; را هم ببینید.</string>
     <string name="change_later">بعداً می‌توانید آن را در تنظیمات تغییر دهید.</string>
     <string name="start">شروع</string>
     <string name="crashes_question">می‌خواهید گزارش خرابی ارسال شود؟</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s از %2$s استفاده شده</string>
     <string name="backup">پشتیبان‌گیری</string>
     <string name="backup_automatic">پشتیبان‌گیری خودکار</string>
-    <string name="backup_details">روزی یک بار، با Wi-Fi، در Google Drive یا هر جای دیگری که انتخاب کنید</string>
-    <string name="backup_explanation">همهٔ یادداشت‌هایتان در یک فایل ذخیره می‌شوند. اگر چیزی تغییر کرده باشد، روزی یک بار با Wi-Fi به‌روز می‌شود. سپس محل را انتخاب کنید: Google Drive، فضای ابری دیگر یا همین دستگاه.</string>
+    <string name="backup_details">روزی یک بار، با Wi-Fi، در هر جایی که انتخاب کنید</string>
+    <string name="backup_explanation">همهٔ یادداشت‌هایتان در یک فایل ذخیره می‌شوند. اگر چیزی تغییر کرده باشد، روزی یک بار با Wi-Fi به‌روز می‌شود. سپس محل را انتخاب کنید: فضای ابری یا همین دستگاه.</string>
     <string name="backup_encrypt">رمزگذاری با گذرواژه</string>
     <string name="backup_password_warning">برای بازیابی پشتیبان به این گذرواژه نیاز دارید و خود گذرواژه قابل بازیابی نیست.</string>
     <string name="backup_now">اکنون پشتیبان بگیر</string>

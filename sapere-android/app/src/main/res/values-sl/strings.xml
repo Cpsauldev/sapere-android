@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Prosite za razlago, prevod ali povzetek</string>
     <string name="ai_use_books">Izberite besedilo v knjigi</string>
     <string name="ai_optional">To ni obvezno. Povežete jo lahko tudi pozneje v nastavitvah.</string>
+    <string name="welcome_backup">Imejte kopijo svojih zvezkov in knjig</string>
+    <string name="backup_on_all_devices">Posodobljena v vseh vaših napravah</string>
+    <string name="backup_is_encrypted">Šifrirana z vašim geslom</string>
+    <string name="sync_optional">To ni obvezno. Drime in Nextcloud sta storitvi zunaj Sapere z lastnimi pogoji.</string>
+    <string name="welcome_terms">Z nadaljevanjem sprejemate &lt;a href=legal&gt;pravno obvestilo&lt;/a&gt;. Preberite tudi &lt;a href=privacy&gt;pravilnik o zasebnosti&lt;/a&gt;.</string>
     <string name="change_later">To lahko pozneje spremenite v nastavitvah.</string>
     <string name="start">Začni</string>
     <string name="crashes_question">Želite pošiljati poročila o sesutjih?</string>
@@ -305,8 +310,8 @@
     <string name="quota">Uporabljeno %1$s od %2$s</string>
     <string name="backup">Varnostna kopija</string>
     <string name="backup_automatic">Samodejna varnostna kopija</string>
-    <string name="backup_details">Enkrat na dan prek Wi-Fi v Google Drive ali kamor koli drugam</string>
-    <string name="backup_explanation">Vsi vaši zapiski se shranijo v eno datoteko. Če se je kaj spremenilo, se posodobi enkrat na dan prek Wi-Fi. Nato izberite mesto: Google Drive, drug oblak ali ta naprava.</string>
+    <string name="backup_details">Enkrat na dan prek Wi-Fi kamor želite</string>
+    <string name="backup_explanation">Vsi vaši zapiski se shranijo v eno datoteko. Če se je kaj spremenilo, se posodobi enkrat na dan prek Wi-Fi. Nato izberite mesto: oblak ali ta naprava.</string>
     <string name="backup_encrypt">Šifriraj z geslom</string>
     <string name="backup_password_warning">To geslo boste potrebovali za obnovitev kopije in ga ni mogoče povrniti.</string>
     <string name="backup_now">Ustvari kopijo zdaj</string>

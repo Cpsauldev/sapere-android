@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Minta penjelasan, terjemahan, atau ringkasan</string>
     <string name="ai_use_books">Pilih teks di buku</string>
     <string name="ai_optional">Ini opsional. Anda juga dapat menghubungkannya nanti di setelan.</string>
+    <string name="welcome_backup">Simpan salinan buku catatan dan buku Anda</string>
+    <string name="backup_on_all_devices">Selalu terbaru di semua perangkat Anda</string>
+    <string name="backup_is_encrypted">Dienkripsi dengan kata sandi Anda</string>
+    <string name="sync_optional">Ini opsional. Drime dan Nextcloud adalah layanan di luar Sapere, dengan ketentuannya sendiri.</string>
+    <string name="welcome_terms">Dengan melanjutkan, Anda menyetujui &lt;a href=legal&gt;pemberitahuan hukum&lt;/a&gt;. Lihat juga &lt;a href=privacy&gt;kebijakan privasi&lt;/a&gt;.</string>
     <string name="change_later">Anda dapat mengubahnya nanti di setelan.</string>
     <string name="start">Mulai</string>
     <string name="crashes_question">Ingin mengirim laporan kerusakan?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s dari %2$s terpakai</string>
     <string name="backup">Cadangan</string>
     <string name="backup_automatic">Pencadangan otomatis</string>
-    <string name="backup_details">Sekali sehari, dengan Wi-Fi, ke Google Drive atau tempat lain pilihan Anda</string>
-    <string name="backup_explanation">Semua catatan Anda disimpan dalam satu file. File diperbarui sekali sehari, dengan Wi-Fi, jika ada perubahan. Setelah itu, pilih tempatnya: Google Drive, cloud lain, atau perangkat ini.</string>
+    <string name="backup_details">Sekali sehari, dengan Wi-Fi, ke tempat pilihan Anda</string>
+    <string name="backup_explanation">Semua catatan Anda disimpan dalam satu file. File diperbarui sekali sehari, dengan Wi-Fi, jika ada perubahan. Setelah itu, pilih tempatnya: cloud atau perangkat ini.</string>
     <string name="backup_encrypt">Enkripsi dengan kata sandi</string>
     <string name="backup_password_warning">Anda memerlukan kata sandi ini untuk memulihkan cadangan, dan kata sandi tidak dapat dipulihkan.</string>
     <string name="backup_now">Cadangkan sekarang</string>

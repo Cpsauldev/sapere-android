@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Açıklama, çeviri veya özet isteyin</string>
     <string name="ai_use_books">Bir kitapta metin seçin</string>
     <string name="ai_optional">İsteğe bağlıdır. Daha sonra ayarlardan da bağlayabilirsiniz.</string>
+    <string name="welcome_backup">Defterlerinizin ve kitaplarınızın bir kopyası olsun</string>
+    <string name="backup_on_all_devices">Tüm cihazlarınızda güncel</string>
+    <string name="backup_is_encrypted">Parolanızla şifrelenir</string>
+    <string name="sync_optional">İsteğe bağlıdır. Drime ve Nextcloud, Sapere dışındaki hizmetlerdir ve kendi koşulları vardır.</string>
+    <string name="welcome_terms">Devam ederek &lt;a href=legal&gt;yasal uyarıyı&lt;/a&gt; kabul edersiniz. &lt;a href=privacy&gt;Gizlilik politikasına&lt;/a&gt; da bakın.</string>
     <string name="change_later">Bunu daha sonra ayarlardan değiştirebilirsiniz.</string>
     <string name="start">Başla</string>
     <string name="crashes_question">Çökme raporları gönderilsin mi?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s / %2$s kullanıldı</string>
     <string name="backup">Yedekleme</string>
     <string name="backup_automatic">Otomatik yedekleme</string>
-    <string name="backup_details">Günde bir kez, Wi-Fi ile, Google Drive’a veya seçtiğiniz başka bir yere</string>
-    <string name="backup_explanation">Tüm notlarınız tek bir dosyaya kaydedilir. Bir şey değiştiyse günde bir kez Wi-Fi ile güncellenir. Ardından yeri seçin: Google Drive, başka bir bulut veya bu cihaz.</string>
+    <string name="backup_details">Günde bir kez, Wi-Fi ile, seçtiğiniz yere</string>
+    <string name="backup_explanation">Tüm notlarınız tek bir dosyaya kaydedilir. Bir şey değiştiyse günde bir kez Wi-Fi ile güncellenir. Ardından yeri seçin: bir bulut veya bu cihaz.</string>
     <string name="backup_encrypt">Parolayla şifrele</string>
     <string name="backup_password_warning">Yedeği geri yüklemek için bu parola gerekir ve parola kurtarılamaz.</string>
     <string name="backup_now">Şimdi yedekle</string>

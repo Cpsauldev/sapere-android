@@ -1,6 +1,6 @@
 # Política de privacidad de Sapere
 
-Última modificación: 31 de diciembre de 2026.
+Última modificación: 1 de enero de 2027.
 
 Esta política explica qué datos trata Sapere, la app para Android de cuadernos y
 libros, y qué ocurre con ellos. Sigue el Reglamento (UE) 2016/679 (RGPD) y la Ley
@@ -155,12 +155,12 @@ Europea. Se aplica su [política de privacidad](https://drime.cloud/privacy-poli
 
 ### 3.3. Copia automática
 
-La app guarda una copia de tus cuadernos en el archivo que elijas, por ejemplo en
-Google Drive. No inicia sesión en ese servicio: Android entrega la copia a su app, y
-se aplica su política. Los libros no se incluyen.
+La app guarda una copia de tus cuadernos en el archivo que elijas, en el
+dispositivo o en una nube. Si es una nube, la app no inicia sesión en ella: Android
+entrega la copia a su app, y se aplica su política. Los libros no se incluyen.
 
 Si eliges una contraseña, los cuadernos y sus nombres se cifran antes en el
-dispositivo. Sin ella, ese servicio puede leerlos, salvo los cuadernos protegidos.
+dispositivo. Sin ella, esa nube puede leerlos, salvo los cuadernos protegidos.
 
 Además, si tienes activadas las copias de seguridad de Android, el sistema puede
 incluir en ellas los datos de la app. Depende de tu dispositivo y de tu cuenta.

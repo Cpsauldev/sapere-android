@@ -224,6 +224,11 @@
     <string name="ai_use_ask">설명, 번역, 요약 요청하기</string>
     <string name="ai_use_books">책에서 글자 선택하기</string>
     <string name="ai_optional">선택 사항입니다. 나중에 설정에서 연결할 수도 있습니다.</string>
+    <string name="welcome_backup">노트와 책의 사본을 보관하세요</string>
+    <string name="backup_on_all_devices">모든 기기에서 최신 상태로</string>
+    <string name="backup_is_encrypted">내 비밀번호로 암호화</string>
+    <string name="sync_optional">선택 사항입니다. Drime과 Nextcloud는 Sapere와 별개의 서비스이며 자체 약관이 있습니다.</string>
+    <string name="welcome_terms">계속하면 &lt;a href=legal&gt;법적 고지&lt;/a&gt;에 동의하게 됩니다. &lt;a href=privacy&gt;개인정보처리방침&lt;/a&gt;도 확인하세요.</string>
     <string name="change_later">나중에 설정에서 바꿀 수 있습니다.</string>
     <string name="start">시작</string>
     <string name="crashes_question">비정상 종료 보고서를 보낼까요?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%2$s 중 %1$s 사용</string>
     <string name="backup">백업</string>
     <string name="backup_automatic">자동 백업</string>
-    <string name="backup_details">하루에 한 번, Wi-Fi로 Google Drive나 원하는 위치에 저장</string>
-    <string name="backup_explanation">모든 노트가 파일 하나에 저장됩니다. 변경 사항이 있으면 하루에 한 번 Wi-Fi로 업데이트됩니다. 다음으로 저장 위치를 선택하세요. Google Drive, 다른 클라우드 또는 이 기기입니다.</string>
+    <string name="backup_details">하루에 한 번, Wi-Fi로 원하는 위치에 저장</string>
+    <string name="backup_explanation">모든 노트가 파일 하나에 저장됩니다. 변경 사항이 있으면 하루에 한 번 Wi-Fi로 업데이트됩니다. 다음으로 저장 위치를 선택하세요. 클라우드 또는 이 기기입니다.</string>
     <string name="backup_encrypt">비밀번호로 암호화</string>
     <string name="backup_password_warning">백업을 복원하려면 이 비밀번호가 필요하며, 비밀번호는 복구할 수 없습니다.</string>
     <string name="backup_now">지금 백업</string>

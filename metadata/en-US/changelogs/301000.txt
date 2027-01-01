@@ -1,3 +1,0 @@
-• On a phone, swipe to go from your notes to your books, the whiteboard, and the settings. Pressing their names still works.
-• When you swipe to the whiteboard, you see what you drew. Tap it to draw.
-• On electronic ink, the section changes at once, without animation.

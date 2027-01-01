@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Попросіть пояснити, перекласти або підсумувати</string>
     <string name="ai_use_books">Виділіть текст у книзі</string>
     <string name="ai_optional">Це необов’язково. Під’єднати можна й пізніше в налаштуваннях.</string>
+    <string name="welcome_backup">Майте копію своїх зошитів і книжок</string>
+    <string name="backup_on_all_devices">Актуальна на всіх ваших пристроях</string>
+    <string name="backup_is_encrypted">Зашифрована вашим паролем</string>
+    <string name="sync_optional">Це необов’язково. Drime і Nextcloud — сторонні для Sapere сервіси з власними умовами.</string>
+    <string name="welcome_terms">Продовжуючи, ви приймаєте &lt;a href=legal&gt;правову інформацію&lt;/a&gt;. Перегляньте також &lt;a href=privacy&gt;політику конфіденційності&lt;/a&gt;.</string>
     <string name="change_later">Це можна змінити пізніше в налаштуваннях.</string>
     <string name="start">Почати</string>
     <string name="crashes_question">Надсилати звіти про збої?</string>
@@ -305,8 +310,8 @@
     <string name="quota">Зайнято %1$s із %2$s</string>
     <string name="backup">Резервна копія</string>
     <string name="backup_automatic">Автоматичне копіювання</string>
-    <string name="backup_details">Раз на день, через Wi-Fi, на Google Диск або в інше вибране місце</string>
-    <string name="backup_explanation">Усі ваші нотатки зберігаються в одному файлі. Він оновлюється раз на день через Wi-Fi, якщо щось змінилося. Потім виберіть місце: Google Диск, інша хмара або цей пристрій.</string>
+    <string name="backup_details">Раз на день, через Wi-Fi, у вибране вами місце</string>
+    <string name="backup_explanation">Усі ваші нотатки зберігаються в одному файлі. Він оновлюється раз на день через Wi-Fi, якщо щось змінилося. Потім виберіть місце: хмара або цей пристрій.</string>
     <string name="backup_encrypt">Зашифрувати паролем</string>
     <string name="backup_password_warning">Цей пароль знадобиться для відновлення копії, і його неможливо відновити.</string>
     <string name="backup_now">Створити копію зараз</string>

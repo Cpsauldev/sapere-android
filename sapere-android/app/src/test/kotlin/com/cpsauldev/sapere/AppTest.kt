@@ -55,6 +55,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -216,6 +217,8 @@ class AppTest {
         settings.hasDecidedCrashes = false
         launch { activity ->
             compose.onNodeWithText("Te damos la bienvenida a Sapere").assertIsDisplayed()
+            compose.onNodeWithText("Al continuar aceptas el aviso legal", substring = true).assertIsDisplayed().performFirstLinkClick()
+            activity.onActivity { assertEquals("https://sapere.cpsaul.com/aviso-legal.html", shadowOf(it).nextStartedActivity.dataString) }
             screenshot("bienvenida_${name}_1")
             compose.onNodeWithText("Siguiente").performClick()
             compose.onNodeWithText("Pasa las páginas como en un libro").assertIsDisplayed()
@@ -237,6 +240,15 @@ class AppTest {
             dialogScreenshot(activity, "bienvenida_${name}_ia_chatgpt")
             compose.runOnUiThread { ShadowDialog.getLatestDialog().onBackPressed() }
             compose.waitForIdle()
+            compose.onNodeWithText("Siguiente").performClick()
+            compose.onNodeWithText("Ten una copia de tus cuadernos y libros").assertIsDisplayed()
+            compose.onNodeWithText("Conectar con Drime").assertIsDisplayed()
+            compose.onNodeWithText("Política de privacidad").performScrollTo().assertIsDisplayed()
+            screenshot("bienvenida_${name}_copias")
+            compose.onNodeWithText("Conectar con Nextcloud").performScrollTo().performClick()
+            compose.onNodeWithText("Servidor").assertIsDisplayed()
+            compose.onNodeWithText("Cancelar").performClick()
+            compose.onNodeWithText("Servidor").assertDoesNotExist()
             if (CrashReports.isAvailable) {
                 compose.onNodeWithText("Siguiente").performClick()
                 compose.onNodeWithText("¿Quieres enviar informes de fallos?").assertIsDisplayed()

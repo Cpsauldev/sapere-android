@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Eskatu azalpena, itzulpena edo laburpena</string>
     <string name="ai_use_books">Hautatu testua liburu batean</string>
     <string name="ai_optional">Aukerakoa da. Geroago ere konekta dezakezu ezarpenetan.</string>
+    <string name="welcome_backup">Izan zure koadernoen eta liburuen kopia bat</string>
+    <string name="backup_on_all_devices">Eguneratuta zure gailu guztietan</string>
+    <string name="backup_is_encrypted">Zure pasahitzarekin zifratuta</string>
+    <string name="sync_optional">Aukerakoa da. Drime eta Nextcloud Sapererekin zerikusirik ez duten zerbitzuak dira, beren baldintzekin.</string>
+    <string name="welcome_terms">Aurrera eginez gero, &lt;a href=legal&gt;lege-oharra&lt;/a&gt; onartzen duzu. Ikusi &lt;a href=privacy&gt;pribatutasun-politika&lt;/a&gt; ere.</string>
     <string name="change_later">Geroago alda dezakezu ezarpenetan.</string>
     <string name="start">Hasi</string>
     <string name="crashes_question">Hutsegite-txostenak bidali nahi dituzu?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s / %2$s erabilita</string>
     <string name="backup">Babeskopia</string>
     <string name="backup_automatic">Babeskopia automatikoa</string>
-    <string name="backup_details">Egunean behin, Wi-Fi bidez, Google Drive-n edo zuk aukeratutako lekuan</string>
-    <string name="backup_explanation">Zure ohar guztiak fitxategi bakarrean gordetzen dira. Egunean behin eguneratzen da, Wi-Fi bidez, zerbait aldatu bada. Ondoren, aukeratu non: Google Drive, beste hodei bat edo gailu hau.</string>
+    <string name="backup_details">Egunean behin, Wi-Fi bidez, zuk aukeratutako lekuan</string>
+    <string name="backup_explanation">Zure ohar guztiak fitxategi bakarrean gordetzen dira. Egunean behin eguneratzen da, Wi-Fi bidez, zerbait aldatu bada. Ondoren, aukeratu non: hodei bat edo gailu hau.</string>
     <string name="backup_encrypt">Zifratu pasahitz batekin</string>
     <string name="backup_password_warning">Pasahitz hau beharko duzu babeskopia leheneratzeko, eta ezin da berreskuratu.</string>
     <string name="backup_now">Egin babeskopia orain</string>

@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Pide una explicación, una traducción o un resumen</string>
     <string name="ai_use_books">Selecciona texto en un libro</string>
     <string name="ai_optional">Es opcional. También puedes conectarla más adelante en Ajustes.</string>
+    <string name="welcome_backup">Ten una copia de tus cuadernos y libros</string>
+    <string name="backup_on_all_devices">Al día en todos tus dispositivos</string>
+    <string name="backup_is_encrypted">Cifrada con tu contraseña</string>
+    <string name="sync_optional">Es opcional. Drime y Nextcloud son servicios ajenos a Sapere, con sus propias condiciones.</string>
+    <string name="welcome_terms">Al continuar aceptas el &lt;a href=legal&gt;aviso legal&lt;/a&gt;. Consulta también la &lt;a href=privacy&gt;política de privacidad&lt;/a&gt;.</string>
     <string name="change_later">Puedes cambiarlo más adelante en Ajustes.</string>
     <string name="start">Empezar</string>
     <string name="crashes_question">¿Quieres enviar informes de fallos?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s de %2$s ocupados</string>
     <string name="backup">Copia de seguridad</string>
     <string name="backup_automatic">Copia automática</string>
-    <string name="backup_details">Una vez al día, con wifi, en Google Drive o donde tú elijas</string>
-    <string name="backup_explanation">Todos tus cuadernos se guardan en un solo archivo. Se actualiza una vez al día, con wifi, si algo ha cambiado. Después elige dónde: Google Drive, otra nube o este dispositivo.</string>
+    <string name="backup_details">Una vez al día, con wifi, donde tú elijas</string>
+    <string name="backup_explanation">Todos tus cuadernos se guardan en un solo archivo. Se actualiza una vez al día, con wifi, si algo ha cambiado. Después elige dónde: una nube o este dispositivo.</string>
     <string name="backup_encrypt">Cifrar con contraseña</string>
     <string name="backup_password_warning">Necesitarás esta contraseña para restaurar la copia y no se puede recuperar.</string>
     <string name="backup_now">Copiar ahora</string>

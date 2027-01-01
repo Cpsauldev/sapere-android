@@ -48,8 +48,8 @@ data class BackupPlace(val name: String, val isEncrypted: Boolean)
 /**
  * Keeps a copy of all the notes in one file that the person chose.
  *
- * It's a file and not a folder because Google Drive always lets apps create
- * files, but it only offers its folders to some people.
+ * It's a file and not a folder because the apps of some clouds always let other
+ * apps create files, but don't offer their folders to everyone.
  */
 class Backups(
     private val context: Context,
@@ -94,7 +94,7 @@ class Backups(
         check((key != null) == isEncrypted) { "The key is missing" }
         val name = withContext(Dispatchers.IO) {
             resolver.takePersistableUriPermission(uri, ACCESS)
-            // Google Drive can take a moment
+            // The app of a cloud can take a moment
             displayName(context, uri)
         }
         if (uri.toString() != saved.getString(PLACE, null)) release()

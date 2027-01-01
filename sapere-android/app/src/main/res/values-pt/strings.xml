@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Peça uma explicação, uma tradução ou um resumo</string>
     <string name="ai_use_books">Selecione texto num livro</string>
     <string name="ai_optional">É opcional. Também pode ligá-la mais tarde nas definições.</string>
+    <string name="welcome_backup">Tenha uma cópia dos seus cadernos e livros</string>
+    <string name="backup_on_all_devices">Em dia em todos os seus dispositivos</string>
+    <string name="backup_is_encrypted">Cifrada com a sua palavra-passe</string>
+    <string name="sync_optional">É opcional. O Drime e o Nextcloud são serviços alheios ao Sapere, com as suas próprias condições.</string>
+    <string name="welcome_terms">Ao continuar, aceita o &lt;a href=legal&gt;aviso legal&lt;/a&gt;. Consulte também a &lt;a href=privacy&gt;política de privacidade&lt;/a&gt;.</string>
     <string name="change_later">Pode alterar isto mais tarde nas definições.</string>
     <string name="start">Começar</string>
     <string name="crashes_question">Quer enviar relatórios de falhas?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s de %2$s usados</string>
     <string name="backup">Cópia de segurança</string>
     <string name="backup_automatic">Cópia automática</string>
-    <string name="backup_details">Uma vez por dia, com Wi-Fi, no Google Drive ou onde escolher</string>
-    <string name="backup_explanation">Todas as suas notas são guardadas num único ficheiro. É atualizado uma vez por dia, com Wi-Fi, se algo mudou. Depois, escolha onde: Google Drive, outra nuvem ou este dispositivo.</string>
+    <string name="backup_details">Uma vez por dia, com Wi-Fi, onde escolher</string>
+    <string name="backup_explanation">Todas as suas notas são guardadas num único ficheiro. É atualizado uma vez por dia, com Wi-Fi, se algo mudou. Depois, escolha onde: uma nuvem ou este dispositivo.</string>
     <string name="backup_encrypt">Encriptar com palavra-passe</string>
     <string name="backup_password_warning">Vai precisar desta palavra-passe para restaurar a cópia e não é possível recuperá-la.</string>
     <string name="backup_now">Copiar agora</string>

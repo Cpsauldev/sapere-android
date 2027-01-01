@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Bitte um eine Erklärung, Übersetzung oder Zusammenfassung</string>
     <string name="ai_use_books">Markiere Text in einem Buch</string>
     <string name="ai_optional">Das ist optional. Du kannst es auch später in den Einstellungen verbinden.</string>
+    <string name="welcome_backup">Behalte eine Kopie deiner Notizbücher und Bücher</string>
+    <string name="backup_on_all_devices">Auf all deinen Geräten aktuell</string>
+    <string name="backup_is_encrypted">Mit deinem Passwort verschlüsselt</string>
+    <string name="sync_optional">Das ist optional. Drime und Nextcloud sind von Sapere unabhängige Dienste mit eigenen Bedingungen.</string>
+    <string name="welcome_terms">Wenn du fortfährst, akzeptierst du die &lt;a href=legal&gt;rechtlichen Hinweise&lt;/a&gt;. Lies auch die &lt;a href=privacy&gt;Datenschutzerklärung&lt;/a&gt;.</string>
     <string name="change_later">Du kannst das später in den Einstellungen ändern.</string>
     <string name="start">Loslegen</string>
     <string name="crashes_question">Möchtest du Absturzberichte senden?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s von %2$s belegt</string>
     <string name="backup">Sicherung</string>
     <string name="backup_automatic">Automatische Sicherung</string>
-    <string name="backup_details">Einmal am Tag, mit WLAN, in Google Drive oder an einem anderen Ort deiner Wahl</string>
-    <string name="backup_explanation">Alle deine Notizen werden in einer einzigen Datei gespeichert. Sie wird einmal am Tag mit WLAN aktualisiert, wenn sich etwas geändert hat. Wähle danach den Ort: Google Drive, eine andere Cloud oder dieses Gerät.</string>
+    <string name="backup_details">Einmal am Tag, mit WLAN, an einem Ort deiner Wahl</string>
+    <string name="backup_explanation">Alle deine Notizen werden in einer einzigen Datei gespeichert. Sie wird einmal am Tag mit WLAN aktualisiert, wenn sich etwas geändert hat. Wähle danach den Ort: eine Cloud oder dieses Gerät.</string>
     <string name="backup_encrypt">Mit Passwort verschlüsseln</string>
     <string name="backup_password_warning">Du brauchst dieses Passwort, um die Sicherung wiederherzustellen. Es kann nicht zurückgesetzt werden.</string>
     <string name="backup_now">Jetzt sichern</string>

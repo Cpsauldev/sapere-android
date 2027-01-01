@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Demana una explicació, una traducció o un resum</string>
     <string name="ai_use_books">Selecciona text en un llibre</string>
     <string name="ai_optional">És opcional. També ho pots connectar més endavant a la configuració.</string>
+    <string name="welcome_backup">Tingues una còpia dels teus quaderns i llibres</string>
+    <string name="backup_on_all_devices">Al dia a tots els teus dispositius</string>
+    <string name="backup_is_encrypted">Xifrada amb la teva contrasenya</string>
+    <string name="sync_optional">És opcional. Drime i Nextcloud són serveis aliens a Sapere, amb les seves pròpies condicions.</string>
+    <string name="welcome_terms">En continuar acceptes l’&lt;a href=legal&gt;avís legal&lt;/a&gt;. Consulta també la &lt;a href=privacy&gt;política de privadesa&lt;/a&gt;.</string>
     <string name="change_later">Ho pots canviar més endavant a la configuració.</string>
     <string name="start">Comença</string>
     <string name="crashes_question">Vols enviar informes d’errors?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s de %2$s en ús</string>
     <string name="backup">Còpia de seguretat</string>
     <string name="backup_automatic">Còpia automàtica</string>
-    <string name="backup_details">Un cop al dia, amb Wi-Fi, a Google Drive o on tu triïs</string>
-    <string name="backup_explanation">Totes les teves notes es desen en un sol fitxer. S’actualitza un cop al dia, amb Wi-Fi, si alguna cosa ha canviat. Després tria on: Google Drive, un altre núvol o aquest dispositiu.</string>
+    <string name="backup_details">Un cop al dia, amb Wi-Fi, on tu triïs</string>
+    <string name="backup_explanation">Totes les teves notes es desen en un sol fitxer. S’actualitza un cop al dia, amb Wi-Fi, si alguna cosa ha canviat. Després tria on: un núvol o aquest dispositiu.</string>
     <string name="backup_encrypt">Xifra amb contrasenya</string>
     <string name="backup_password_warning">Necessitaràs aquesta contrasenya per restaurar la còpia i no es pot recuperar.</string>
     <string name="backup_now">Copia ara</string>

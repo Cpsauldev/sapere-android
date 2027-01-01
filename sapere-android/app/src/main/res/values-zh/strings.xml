@@ -224,6 +224,11 @@
     <string name="ai_use_ask">请它解释、翻译或总结</string>
     <string name="ai_use_books">在书中选中文字</string>
     <string name="ai_optional">这是可选的，以后也可以在设置中连接。</string>
+    <string name="welcome_backup">为你的笔记本和图书保留一份副本</string>
+    <string name="backup_on_all_devices">在你的所有设备上保持最新</string>
+    <string name="backup_is_encrypted">用你的密码加密</string>
+    <string name="sync_optional">这是可选的。Drime 和 Nextcloud 是独立于 Sapere 的服务，有各自的条款。</string>
+    <string name="welcome_terms">继续即表示你接受&lt;a href=legal&gt;法律声明&lt;/a&gt;。另请参阅&lt;a href=privacy&gt;隐私政策&lt;/a&gt;。</string>
     <string name="change_later">以后可以在设置中更改。</string>
     <string name="start">开始</string>
     <string name="crashes_question">要发送崩溃报告吗？</string>
@@ -305,8 +310,8 @@
     <string name="quota">已用 %1$s，共 %2$s</string>
     <string name="backup">备份</string>
     <string name="backup_automatic">自动备份</string>
-    <string name="backup_details">每天一次，使用 Wi-Fi，备份到 Google Drive 或你选择的其他位置</string>
-    <string name="backup_explanation">你的所有笔记会保存在一个文件中。如有更改，每天会通过 Wi-Fi 更新一次。接下来选择位置：Google Drive、其他云端或这台设备。</string>
+    <string name="backup_details">每天一次，使用 Wi-Fi，备份到你选择的位置</string>
+    <string name="backup_explanation">你的所有笔记会保存在一个文件中。如有更改，每天会通过 Wi-Fi 更新一次。接下来选择位置：云端或这台设备。</string>
     <string name="backup_encrypt">使用密码加密</string>
     <string name="backup_password_warning">恢复备份时需要这个密码，而且密码无法找回。</string>
     <string name="backup_now">立即备份</string>

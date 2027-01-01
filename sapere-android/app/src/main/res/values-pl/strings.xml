@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Poproś o wyjaśnienie, tłumaczenie lub streszczenie</string>
     <string name="ai_use_books">Zaznacz tekst w książce</string>
     <string name="ai_optional">To opcjonalne. Możesz też połączyć ją później w ustawieniach.</string>
+    <string name="welcome_backup">Miej kopię swoich zeszytów i książek</string>
+    <string name="backup_on_all_devices">Aktualna na wszystkich urządzeniach</string>
+    <string name="backup_is_encrypted">Zaszyfrowana Twoim hasłem</string>
+    <string name="sync_optional">To opcjonalne. Drime i Nextcloud to usługi niezależne od Sapere, z własnymi warunkami.</string>
+    <string name="welcome_terms">Kontynuując, akceptujesz &lt;a href=legal&gt;notę prawną&lt;/a&gt;. Zobacz też &lt;a href=privacy&gt;politykę prywatności&lt;/a&gt;.</string>
     <string name="change_later">Możesz to później zmienić w ustawieniach.</string>
     <string name="start">Rozpocznij</string>
     <string name="crashes_question">Czy chcesz wysyłać raporty o awariach?</string>
@@ -305,8 +310,8 @@
     <string name="quota">Zajęte %1$s z %2$s</string>
     <string name="backup">Kopia zapasowa</string>
     <string name="backup_automatic">Automatyczna kopia zapasowa</string>
-    <string name="backup_details">Raz dziennie, przez Wi-Fi, na Dysku Google lub w innym wybranym miejscu</string>
-    <string name="backup_explanation">Wszystkie notatki są zapisywane w jednym pliku. Jeśli coś się zmieniło, plik jest aktualizowany raz dziennie przez Wi-Fi. Następnie wybierz miejsce: Dysk Google, inna chmura lub to urządzenie.</string>
+    <string name="backup_details">Raz dziennie, przez Wi-Fi, w wybranym miejscu</string>
+    <string name="backup_explanation">Wszystkie notatki są zapisywane w jednym pliku. Jeśli coś się zmieniło, plik jest aktualizowany raz dziennie przez Wi-Fi. Następnie wybierz miejsce: chmura lub to urządzenie.</string>
     <string name="backup_encrypt">Zaszyfruj hasłem</string>
     <string name="backup_password_warning">To hasło będzie potrzebne do przywrócenia kopii i nie można go odzyskać.</string>
     <string name="backup_now">Utwórz kopię teraz</string>

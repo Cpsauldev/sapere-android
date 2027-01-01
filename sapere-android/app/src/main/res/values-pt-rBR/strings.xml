@@ -224,6 +224,11 @@
     <string name="ai_use_ask">Peça uma explicação, uma tradução ou um resumo</string>
     <string name="ai_use_books">Selecione um texto em um livro</string>
     <string name="ai_optional">É opcional. Você também pode conectá-la depois nas configurações.</string>
+    <string name="welcome_backup">Tenha uma cópia dos seus cadernos e livros</string>
+    <string name="backup_on_all_devices">Em dia em todos os seus dispositivos</string>
+    <string name="backup_is_encrypted">Criptografada com a sua senha</string>
+    <string name="sync_optional">É opcional. O Drime e o Nextcloud são serviços externos ao Sapere, com seus próprios termos.</string>
+    <string name="welcome_terms">Ao continuar, você aceita o &lt;a href=legal&gt;aviso legal&lt;/a&gt;. Consulte também a &lt;a href=privacy&gt;política de privacidade&lt;/a&gt;.</string>
     <string name="change_later">Você pode mudar isso depois nas configurações.</string>
     <string name="start">Começar</string>
     <string name="crashes_question">Quer enviar relatórios de falhas?</string>
@@ -305,8 +310,8 @@
     <string name="quota">%1$s de %2$s usados</string>
     <string name="backup">Backup</string>
     <string name="backup_automatic">Backup automático</string>
-    <string name="backup_details">Uma vez por dia, com Wi-Fi, no Google Drive ou onde você escolher</string>
-    <string name="backup_explanation">Todas as suas notas são salvas em um único arquivo. Ele é atualizado uma vez por dia, com Wi-Fi, se algo mudou. Depois, escolha onde: Google Drive, outra nuvem ou este dispositivo.</string>
+    <string name="backup_details">Uma vez por dia, com Wi-Fi, onde você escolher</string>
+    <string name="backup_explanation">Todas as suas notas são salvas em um único arquivo. Ele é atualizado uma vez por dia, com Wi-Fi, se algo mudou. Depois, escolha onde: uma nuvem ou este dispositivo.</string>
     <string name="backup_encrypt">Criptografar com senha</string>
     <string name="backup_password_warning">Você vai precisar desta senha para restaurar o backup, e ela não pode ser recuperada.</string>
     <string name="backup_now">Fazer backup agora</string>
