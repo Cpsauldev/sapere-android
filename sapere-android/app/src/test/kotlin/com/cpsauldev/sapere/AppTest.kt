@@ -411,7 +411,7 @@ class AppTest {
     @Test
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `swipes between the sections on a phone`() = launch { activity ->
-        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText("Coding review 1").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText("Annotate images and diagrams").fetchSemanticsNodes().isNotEmpty() }
         val place = compose.onNodeWithText("Pizarra").getBoundsInRoot()
         fun expect(section: String) {
             compose.waitForIdle()
@@ -462,9 +462,9 @@ class AppTest {
         expect("Apuntes")
 
         // Not while there are selected notes
-        compose.onNodeWithText("Coding review 1").performTouchInput { longClick() }
+        compose.onNodeWithText("Annotate images and diagrams").performTouchInput { longClick() }
         compose.onRoot().performTouchInput { swipeLeft() }
-        compose.onNodeWithText("Coding review 1").assertIsSelected()
+        compose.onNodeWithText("Annotate images and diagrams").assertIsSelected()
         press("Cancelar")
         expect("Apuntes")
         compose.onNodeWithContentDescription("Más").performClick()
