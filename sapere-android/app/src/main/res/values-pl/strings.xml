@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Nie udało się dodać PDF. Może być uszkodzony lub mieć hasło.</string>
     <string name="folders">Zapiski</string>
     <string name="whiteboard">Tablica</string>
+    <string name="tap_to_draw">Dotknij, aby rysować</string>
     <string name="settings">Ustawienia</string>
     <string name="trash">Kosz</string>
     <string name="trash_is_empty">Kosz jest pusty</string>

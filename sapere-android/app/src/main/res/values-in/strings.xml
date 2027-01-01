@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Tidak dapat menambahkan PDF. Mungkin rusak atau memiliki kata sandi.</string>
     <string name="folders">Catatan belajar</string>
     <string name="whiteboard">Papan tulis</string>
+    <string name="tap_to_draw">Ketuk untuk menggambar</string>
     <string name="settings">Setelan</string>
     <string name="trash">Sampah</string>
     <string name="trash_is_empty">Sampah kosong</string>

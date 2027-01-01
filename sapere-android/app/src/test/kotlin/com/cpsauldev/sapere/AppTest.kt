@@ -30,6 +30,7 @@ import androidx.activity.ComponentDialog
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
@@ -61,6 +62,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.text.TextLayoutResult
@@ -136,6 +138,9 @@ private val PAPER_LANGUAGES = listOf(
 )
 
 private const val TIMEOUT = 30_000L
+
+/** The sections of a phone are also a list, a horizontal one. */
+internal val isVerticalList = hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
 private val AUDIO = byteArrayOf(1, 2, 3)
 
@@ -405,6 +410,106 @@ class AppTest {
 
     @Test
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `swipes between the sections on a phone`() = launch { activity ->
+        compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText("Coding review 1").fetchSemanticsNodes().isNotEmpty() }
+        val place = compose.onNodeWithText("Pizarra").getBoundsInRoot()
+        fun expect(section: String) {
+            compose.waitForIdle()
+            compose.onNodeWithText(section).assertIsSelected()
+            // The names don't move
+            assertEquals(place, compose.onNodeWithText("Pizarra").getBoundsInRoot())
+        }
+        expect("Apuntes")
+        compose.onRoot().performTouchInput {
+            down(Offset(width * 0.8f, centerY))
+            repeat(10) { moveBy(Offset(-width * 0.045f, 0f)) }
+        }
+        screenshot("deslizar_a_medias")
+        compose.onRoot().performTouchInput { up() }
+        for (section in listOf("Libros", "Pizarra", "Ajustes")) {
+            expect(section)
+            if (section != "Ajustes") compose.onRoot().performTouchInput { swipeLeft() }
+        }
+        // There's nothing after the last one, and no swiping inside a topic
+        compose.onRoot().performTouchInput { swipeLeft() }
+        expect("Ajustes")
+        compose.onNodeWithText("Cuadernos").performClick()
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNodeWithText("Pizarra").assertDoesNotExist()
+        press("Atrás")
+
+        // The whiteboard opens when it's touched, and comes back to its section
+        compose.onRoot().performTouchInput { swipeRight() }
+        expect("Pizarra")
+        screenshot("deslizar_pizarra_vacia")
+        compose.onNodeWithText("Toca para dibujar").performClick()
+        waitForPainting()
+        draw(activity, MotionEvent.TOOL_TYPE_STYLUS)
+        press("Atrás")
+        expect("Pizarra")
+        waitFor { screenshot("deslizar_pizarra").let { image -> (0 until image.width).any { x -> hasInk(image, x) } } }
+
+        // Pressing the names works as before
+        compose.onNodeWithText("Libros").performClick()
+        expect("Libros")
+        compose.onNodeWithText("Pizarra").performClick()
+        waitForPainting()
+        press("Atrás")
+        expect("Libros")
+        compose.onNodeWithText("Ajustes").performClick()
+        expect("Ajustes")
+        activity.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        expect("Apuntes")
+
+        // Not while there are selected notes
+        compose.onNodeWithText("Coding review 1").performTouchInput { longClick() }
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.onNodeWithText("Coding review 1").assertIsSelected()
+        press("Cancelar")
+        expect("Apuntes")
+        compose.onNodeWithContentDescription("Más").performClick()
+        compose.onNodeWithText("Papelera").performClick()
+        compose.onNodeWithText("Pizarra").assertDoesNotExist()
+        press("Atrás")
+        expect("Apuntes")
+    }
+
+    /** Whether something is drawn in the middle part of the sheet, over the words. */
+    private fun hasInk(image: Bitmap, x: Int) =
+        (image.height * 6 / 10 until image.height * 85 / 100).any { y -> x in image.width / 10 until image.width * 9 / 10 && ColorUtils.calculateLuminance(image.getPixel(x, y)) < 0.1 }
+
+    @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `swipes without animations on electronic ink`() {
+        Settings.of(ApplicationProvider.getApplicationContext()).screen = ScreenChoice.Eink
+        launch {
+            for (section in listOf("Libros", "Pizarra", "Ajustes", "Ajustes")) {
+                compose.onRoot().performTouchInput { swipeLeft() }
+                compose.onNodeWithText(section).assertIsSelected()
+                if (section == "Pizarra") screenshot("deslizar_tinta")
+            }
+            compose.onRoot().performTouchInput { swipeRight() }
+            compose.onNodeWithText("Pizarra").assertIsSelected()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ar-w400dp-h850dp-xhdpi")
+    fun `swipes the other way in Arabic`() = launch {
+        val books = ApplicationProvider.getApplicationContext<Context>().getString(R.string.books)
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNodeWithText(books).assertIsSelected()
+        screenshot("deslizar_arabe")
+    }
+
+    @Test
+    fun `doesn't swipe on a tablet`() = launch {
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.onNodeWithText("Apuntes").assertIsSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `opens the topics of the settings on a phone`() = launch { activity ->
         compose.onNodeWithText("Ajustes").performClick()
         val topics = mapOf(
@@ -414,7 +519,7 @@ class AppTest {
         )
         for ((topic, setting) in topics) {
             compose.onNodeWithText(topic).assertIsDisplayed().performClick()
-            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(setting))
+            compose.onNode(isVerticalList).performScrollToNode(hasText(setting))
             compose.onNodeWithText("Apuntes").assertDoesNotExist()
             screenshot("tema_movil_$topic")
             compose.onNodeWithContentDescription("Atrás").performClick()
@@ -517,7 +622,7 @@ class AppTest {
                     settings.prefersGray = prefersGray
                     compose.onAllNodesWithText("Apuntes").onFirst().performClick()
                     waitForPainting()
-                    compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeDown() }
+                    compose.onNode(isVerticalList).performTouchInput { swipeDown() }
                     waitForPainting()
                     assertEquals(prefersGray, isGray(screenshot("tinta_${name}_cuadernos")))
                     openNote("Annotate images and diagrams")
@@ -625,7 +730,7 @@ class AppTest {
         compose.waitUntil(TIMEOUT) { store.open(last).use { it.cover != null } }
         assertEquals(CoverDesign.Waves, store.open(last).use { it.cover!!.design })
         waitForPainting()
-        compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeDown() }
+        compose.onNode(isVerticalList).performTouchInput { swipeDown() }
         waitForPainting()
         screenshot("portadas")
     }
@@ -1118,7 +1223,7 @@ class AppTest {
         try {
             launch {
                 openSettings("Acerca de")
-                compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
+                compose.onNode(isVerticalList).performScrollToNode(hasText("Licencias"))
                 compose.onNodeWithText("Invitar a un café").performScrollTo().performClick()
                 showsTipCode(it, name)
             }
@@ -1131,8 +1236,8 @@ class AppTest {
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `has the tips in the settings`() = launch {
         openSettings("Acerca de")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
-        compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
+        compose.onNode(isVerticalList).performScrollToNode(hasText("Licencias"))
+        compose.onNode(isVerticalList).performTouchInput { swipeUp() }
         screenshot("propina_ajustes")
         compose.onNodeWithText("Invitar a un café").performClick()
         assertTrue(Settings.of(ApplicationProvider.getApplicationContext()).hasOpenedTips)
@@ -1153,8 +1258,8 @@ class AppTest {
         assertFalse(Tips.isAsking)
         launch {
             openSettings("Acerca de")
-            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
-            compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
+            compose.onNode(isVerticalList).performScrollToNode(hasText("Licencias"))
+            compose.onNode(isVerticalList).performTouchInput { swipeUp() }
             screenshot("play_ajustes")
             compose.onNodeWithText("Invitar a un café").assertDoesNotExist()
             compose.onNodeWithText("Dar una estrella en GitHub").assertDoesNotExist()
@@ -1167,7 +1272,7 @@ class AppTest {
     @Test
     fun `shows the licenses`() = launch {
         openSettings("Acerca de")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Licencias"))
+        compose.onNode(isVerticalList).performScrollToNode(hasText("Licencias"))
         compose.onNodeWithText("Licencias").performClick()
         compose.waitUntil(TIMEOUT) {
             compose.onAllNodesWithText("SOFTWARE", substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -1192,8 +1297,8 @@ class AppTest {
         compose.onNodeWithText(about).performClick()
         val app = shadowOf(ApplicationProvider.getApplicationContext<Application>())
         for ((label, page) in pages) {
-            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(label))
-            compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
+            compose.onNode(isVerticalList).performScrollToNode(hasText(label))
+            compose.onNode(isVerticalList).performTouchInput { swipeUp() }
             compose.onNodeWithText(label).performClick()
             var opened: Intent? = null
             compose.waitUntil(TIMEOUT) { app.nextStartedActivity?.let { opened = it } != null }
@@ -1254,7 +1359,7 @@ class AppTest {
     @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
     fun `asks for the password of the backups`() = launch {
         openSettings("Nube y copias")
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Copia automática"))
+        compose.onNode(isVerticalList).performScrollToNode(hasText("Copia automática"))
         screenshot("copia_ajustes")
         compose.onNodeWithText("Copia automática").performClick()
         compose.onNodeWithText("Contraseña").performTextInput("corta")
@@ -2462,7 +2567,7 @@ class AppTest {
     }
 
     private fun scrollTo(name: String) = compose.waitUntil(TIMEOUT) {
-        runCatching { compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(name)) }.isSuccess
+        runCatching { compose.onNode(isVerticalList).performScrollToNode(hasText(name)) }.isSuccess
     }
 
     private fun openNote(name: String) {

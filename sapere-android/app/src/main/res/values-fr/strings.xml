@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Impossible d’ajouter le PDF. Il est peut-être endommagé ou protégé par un mot de passe.</string>
     <string name="folders">Cours</string>
     <string name="whiteboard">Tableau blanc</string>
+    <string name="tap_to_draw">Touchez pour dessiner</string>
     <string name="settings">Paramètres</string>
     <string name="trash">Corbeille</string>
     <string name="trash_is_empty">La corbeille est vide</string>

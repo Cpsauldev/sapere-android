@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Ne eblis aldoni la PDF. Eble ĝi estas difektita aŭ havas pasvorton.</string>
     <string name="folders">Lernonotoj</string>
     <string name="whiteboard">Blanka tabulo</string>
+    <string name="tap_to_draw">Tuŝu por desegni</string>
     <string name="settings">Agordoj</string>
     <string name="trash">Rubujo</string>
     <string name="trash_is_empty">La rubujo estas malplena</string>

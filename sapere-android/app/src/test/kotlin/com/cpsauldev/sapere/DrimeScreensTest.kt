@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
@@ -66,7 +65,7 @@ class DrimeScreensTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.onNodeWithText("Ajustes").performClick()
             compose.onNodeWithText("Nube y copias").performClick()
-            compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Conectar con Drime"))
+            compose.onNode(isVerticalList).performScrollToNode(hasText("Conectar con Drime"))
             screenshot("drime_${name}_ajustes")
             compose.onNodeWithText("Conectar con Drime").performClick()
             compose.onNodeWithText("Siguiente").assertExists()

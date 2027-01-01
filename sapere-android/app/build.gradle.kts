@@ -38,8 +38,8 @@ android {
         }
         minSdk = 26
         targetSdk = 37
-        versionCode = 300000
-        versionName = "3.0.0"
+        versionCode = 301000
+        versionName = "3.1.0"
         ndk { abiFilters += selectedAbi }
 
         // Where the crashes are sent, if the person turns it on. Without it, the app doesn't have that setting.

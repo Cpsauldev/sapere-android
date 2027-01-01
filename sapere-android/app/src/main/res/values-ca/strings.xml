@@ -134,6 +134,7 @@
     <string name="pdf_not_added">No s’ha pogut afegir el PDF. Pot estar malmès o tenir contrasenya.</string>
     <string name="folders">Apunts</string>
     <string name="whiteboard">Pissarra</string>
+    <string name="tap_to_draw">Toca per dibuixar</string>
     <string name="settings">Configuració</string>
     <string name="trash">Paperera</string>
     <string name="trash_is_empty">La paperera és buida</string>

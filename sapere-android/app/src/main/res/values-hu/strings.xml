@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Nem sikerült hozzáadni a PDF-et. Lehet, hogy sérült vagy jelszava van.</string>
     <string name="folders">Órai jegyzetek</string>
     <string name="whiteboard">Tábla</string>
+    <string name="tap_to_draw">Koppintson a rajzoláshoz</string>
     <string name="settings">Beállítások</string>
     <string name="trash">Kuka</string>
     <string name="trash_is_empty">A kuka üres</string>

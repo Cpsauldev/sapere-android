@@ -134,6 +134,7 @@
     <string name="pdf_not_added">PDF を追加できませんでした。破損しているか、パスワードが設定されている可能性があります。</string>
     <string name="folders">学習ノート</string>
     <string name="whiteboard">ホワイトボード</string>
+    <string name="tap_to_draw">タップして描く</string>
     <string name="settings">設定</string>
     <string name="trash">ゴミ箱</string>
     <string name="trash_is_empty">ゴミ箱は空です</string>

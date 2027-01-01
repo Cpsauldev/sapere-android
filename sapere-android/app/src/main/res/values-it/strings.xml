@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Impossibile aggiungere il PDF. Potrebbe essere danneggiato o avere una password.</string>
     <string name="folders">Appunti</string>
     <string name="whiteboard">Lavagna</string>
+    <string name="tap_to_draw">Tocca per disegnare</string>
     <string name="settings">Impostazioni</string>
     <string name="trash">Cestino</string>
     <string name="trash_is_empty">Il cestino è vuoto</string>

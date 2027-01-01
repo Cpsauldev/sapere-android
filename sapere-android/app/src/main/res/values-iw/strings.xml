@@ -134,6 +134,7 @@
     <string name="pdf_not_added">לא ניתן להוסיף את ה־PDF. ייתכן שהוא פגום או מוגן בסיסמה.</string>
     <string name="folders">סיכומים</string>
     <string name="whiteboard">לוח לבן</string>
+    <string name="tap_to_draw">יש להקיש כדי לצייר</string>
     <string name="settings">הגדרות</string>
     <string name="trash">אשפה</string>
     <string name="trash_is_empty">האשפה ריקה</string>

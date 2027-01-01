@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Não foi possível adicionar o PDF. Pode estar danificado ou ter senha.</string>
     <string name="folders">Anotações</string>
     <string name="whiteboard">Quadro branco</string>
+    <string name="tap_to_draw">Toque para desenhar</string>
     <string name="settings">Configurações</string>
     <string name="trash">Lixeira</string>
     <string name="trash_is_empty">A lixeira está vazia</string>

@@ -134,6 +134,7 @@
     <string name="pdf_not_added">تعذّرت إضافة ملف PDF. قد يكون تالفًا أو محميًا بكلمة مرور.</string>
     <string name="folders">المذكرات</string>
     <string name="whiteboard">السبورة</string>
+    <string name="tap_to_draw">اضغط للرسم</string>
     <string name="settings">الإعدادات</string>
     <string name="trash">سلة المهملات</string>
     <string name="trash_is_empty">سلة المهملات فارغة</string>

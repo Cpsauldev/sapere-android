@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
@@ -91,6 +92,7 @@ import com.cpsauldev.sapere.Settings
 import com.cpsauldev.sapere.assetsOf
 import com.cpsauldev.sapere.core.DOT_JOURNAL
 import com.cpsauldev.sapere.core.NoteFonts
+import com.cpsauldev.sapere.core.PageContent
 import com.cpsauldev.sapere.core.PagePainter
 import com.cpsauldev.sapere.core.dotJournal
 import com.cpsauldev.sapere.core.openPicture
@@ -375,7 +377,9 @@ private fun LibraryMenu(
         isOpen = false
         onClick()
     }
-    Box {
+    val distance = LocalSectionDistance.current
+    // Gone before it goes under the names of the sections
+    Box(Modifier.graphicsLayer { alpha = (1 - 7 * distance()).coerceIn(0f, 1f) }) {
         ActionButton(R.drawable.ic_more_vert, R.string.more) { isOpen = true }
         Menu(isOpen, { isOpen = false }) {
             Item(R.drawable.ic_download, R.string.import_notes, onImport)
@@ -531,17 +535,21 @@ private fun thumbnail(
     store.open(file).use { note ->
         store.assetsOf(note) { file }.use { assets ->
             note.cover?.let { return Thumbnail(it.photo?.let(assets::contents)?.let(::openPicture)?.let(::small), it) }
-            val page = note.page(0)
-            val scale = THUMBNAIL_WIDTH / page.width
-            val height = (page.height * scale).toInt().coerceIn(1, 2 * THUMBNAIL_WIDTH)
-            val bitmap = createBitmap(THUMBNAIL_WIDTH, height)
-            PagePainter(assets, fonts, invert, isGray = isGray).paint(Canvas(bitmap), page, Matrix().apply { setScale(scale, scale) })
+            val bitmap = PagePainter(assets, fonts, invert, isGray = isGray).picture(note.page(0), THUMBNAIL_WIDTH, 2 * THUMBNAIL_WIDTH)
             if (!store.isProtected(file)) saved.write(file, invert, bitmap, isGray)
             Thumbnail(bitmap.asImageBitmap(), cover = null)
         }
     }
 } catch (_: IOException) {
     null
+}
+
+/** The bottom of a very long page is left out. */
+internal fun PagePainter.picture(page: PageContent, width: Int, maxHeight: Int): Bitmap {
+    val scale = width / page.width
+    val bitmap = createBitmap(width, (page.height * scale).toInt().coerceIn(1, maxHeight))
+    paint(Canvas(bitmap), page, Matrix().apply { setScale(scale, scale) })
+    return bitmap
 }
 
 /** A photo doesn't need more pixels than a page. */

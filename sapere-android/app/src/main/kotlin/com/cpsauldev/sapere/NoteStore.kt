@@ -142,7 +142,8 @@ class NoteStore(val root: File, private val trash: File, val vault: Vault) {
 
     fun isWhiteboard(file: File) = file == whiteboard
 
-    private val whiteboard get() = File(root, "$WHITEBOARD.$NOTE_EXTENSION")
+    /** It may not exist yet. */
+    val whiteboard get() = File(root, "$WHITEBOARD.$NOTE_EXTENSION")
 
     /** Throws an IOException if there's something with that name already. */
     fun createFolder(name: String, parent: File): File = File(parent, cleanName(name)).also {

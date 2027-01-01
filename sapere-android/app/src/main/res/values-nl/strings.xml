@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Kan de pdf niet toevoegen. Misschien is die beschadigd of heeft die een wachtwoord.</string>
     <string name="folders">Dictaten</string>
     <string name="whiteboard">Whiteboard</string>
+    <string name="tap_to_draw">Tik om te tekenen</string>
     <string name="settings">Instellingen</string>
     <string name="trash">Prullenbak</string>
     <string name="trash_is_empty">De prullenbak is leeg</string>

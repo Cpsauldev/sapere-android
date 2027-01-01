@@ -134,6 +134,7 @@
     <string name="pdf_not_added">無法新增 PDF。它可能已損壞或設有密碼。</string>
     <string name="folders">學習筆記</string>
     <string name="whiteboard">白板</string>
+    <string name="tap_to_draw">輕觸即可繪圖</string>
     <string name="settings">設定</string>
     <string name="trash">回收桶</string>
     <string name="trash_is_empty">回收桶是空的</string>

@@ -134,6 +134,7 @@
     <string name="pdf_not_added">Не удалось добавить PDF. Возможно, он повреждён или защищён паролем.</string>
     <string name="folders">Конспекты</string>
     <string name="whiteboard">Доска</string>
+    <string name="tap_to_draw">Нажмите, чтобы рисовать</string>
     <string name="settings">Настройки</string>
     <string name="trash">Корзина</string>
     <string name="trash_is_empty">Корзина пуста</string>

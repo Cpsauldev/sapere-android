@@ -38,7 +38,7 @@ private const val PRINT_ALPHA = 150
 private const val PAGE_NUMBER_ALPHA = 128
 private const val PAGE_NUMBER_SIZE = 20f
 
-private const val PAPER = 0xFFFCFCFC.toInt()
+internal const val PAPER = 0xFFFCFCFC.toInt()
 
 /** The grain of the pencil can't be seen when it's smaller than this. */
 private const val MIN_PENCIL_SCALE = 0.9f

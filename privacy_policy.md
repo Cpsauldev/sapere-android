@@ -29,7 +29,7 @@ the Spanish Organic Law 3/2018 (LOPDGDD).
 There is no data protection officer, because it isn't mandatory in this case.
 
 The developer is the controller of the data that they receive, which is the one in
-sections 2.1 to 2.4. With the features in section 3, your device talks directly to a
+sections 2.1 to 2.5. With the features in section 3, your device talks directly to a
 service that you choose, and the developer receives nothing. Each service processes
 that data under its own policy.
 
@@ -109,6 +109,15 @@ GitHub logs the IP address of its visitors for security, under its [privacy
 statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 The developer doesn't receive those addresses. The legal basis is the legitimate
 interest in offering the page securely (Article 6(1)(f) of the GDPR).
+
+### 2.5. F-Droid downloads
+
+If you install or update Sapere from its F-Droid repository, the download goes through
+Cloudflare, which processes your IP address to deliver the file and protect the service.
+The developer only keeps how many downloads each version has per day, and whether they
+are made with the F-Droid app. Your IP address isn't kept, or anything else that
+identifies you. The legal basis is the legitimate interest in offering the downloads
+securely and knowing how many there are (Article 6(1)(f) of the GDPR).
 
 ## 3. Which data goes to the services that you choose?
 
@@ -207,7 +216,9 @@ The app asks for these permissions:
 
 The data that the developer receives isn't sold or handed over, unless the law
 requires it. [Sentry](https://sentry.io/privacy/) (Functional Software, Inc.) processes
-the crash reports on behalf of the developer.
+the crash reports on behalf of the developer, and
+[Cloudflare](https://www.cloudflare.com/privacypolicy/) (Cloudflare, Inc.) the F-Droid
+downloads.
 
 ## 6. Are there international transfers?
 
@@ -217,6 +228,10 @@ EU-U.S. Data Privacy Framework and on the standard contractual clauses of the Eu
 Commission, as [its document about
 transfers](https://sentry.io/astro-assets/trust/International-Data-Transfers-With-Sentry-2025-12-26.pdf)
 explains.
+
+Cloudflare is also a company from the United States, and delivers the downloads from
+servers in many countries. It relies on the same safeguards, as [its page about the
+GDPR](https://www.cloudflare.com/trust-hub/gdpr/) explains.
 
 The services in section 3 may also process data outside the European Economic Area, such
 as OpenAI, Google, Hugging Face, and GitHub, and so may Ko-fi, PayPal, and Stripe if you

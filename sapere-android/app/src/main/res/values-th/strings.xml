@@ -134,6 +134,7 @@
     <string name="pdf_not_added">เพิ่ม PDF ไม่ได้ ไฟล์อาจเสียหายหรือมีรหัสผ่าน</string>
     <string name="folders">บันทึกการเรียน</string>
     <string name="whiteboard">ไวท์บอร์ด</string>
+    <string name="tap_to_draw">แตะเพื่อวาด</string>
     <string name="settings">การตั้งค่า</string>
     <string name="trash">ถังขยะ</string>
     <string name="trash_is_empty">ถังขยะว่างเปล่า</string>

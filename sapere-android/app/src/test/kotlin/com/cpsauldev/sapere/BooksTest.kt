@@ -11,7 +11,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -145,7 +144,7 @@ class BooksTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.onNodeWithText("Libros").performClick()
             waitFor { compose.onAllNodesWithText("Todos").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNode(hasScrollToNodeAction()).performTouchInput {
+            compose.onNode(isVerticalList).performTouchInput {
                 down(center)
                 repeat(10) { moveBy(Offset(0f, (-34).dp.toPx())) }
                 // Without speed
@@ -173,7 +172,7 @@ class BooksTest {
             compose.onNodeWithText("Libros").performClick()
             waitFor { compose.onAllNodesWithText("Todos").fetchSemanticsNodes().isNotEmpty() }
             screenshot("secciones-libros-arriba")
-            compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() }
+            compose.onNode(isVerticalList).performTouchInput { swipeUp() }
             compose.waitForIdle()
             compose.onNodeWithText("Todos").assertIsNotDisplayed()
             compose.onNodeWithText("Apuntes").assertIsDisplayed()
