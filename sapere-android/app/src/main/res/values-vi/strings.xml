@@ -353,13 +353,14 @@
     <string name="eink_detected">Thiết bị này có màn hình mực điện tử. Chủ đề sáng và xám, không có hiệu ứng động.</string>
     <string name="eink_not_detected">Trên mực điện tử, chủ đề sáng và xám, không có hiệu ứng động</string>
     <string name="convert_to_text">Chuyển thành văn bản</string>
+    <string name="convert_page_to_text">Chuyển trang thành văn bản</string>
+    <string name="handwriting_converted">Chữ viết tay giờ đã là văn bản</string>
     <string name="handwriting_to_text">Chữ viết tay thành văn bản</string>
     <string name="preparing">Đang chuẩn bị…</string>
-    <string name="handwriting_details">Hình ảnh phần bạn khoanh được gửi đến OpenAI để chuyển thành văn bản. Việc này được tính vào gói ChatGPT của bạn. Văn bản có thể có lỗi.</string>
-    <string name="handwriting_details_gemini">Hình ảnh phần bạn khoanh được gửi đến Google bằng khóa API Gemini của bạn để chuyển thành văn bản. Văn bản có thể có lỗi.</string>
+    <string name="handwriting_details">Hình ảnh chữ viết tay của bạn được gửi đến OpenAI để chuyển thành văn bản, thay cho chữ viết tay trên trang. Việc này được tính vào gói ChatGPT của bạn. Văn bản có thể có lỗi.</string>
+    <string name="handwriting_details_gemini">Hình ảnh chữ viết tay của bạn được gửi đến Google bằng khóa API Gemini của bạn để chuyển thành văn bản, thay cho chữ viết tay trên trang. Văn bản có thể có lỗi.</string>
     <string name="reading_handwriting">Đang đọc chữ viết tay…</string>
-    <string name="no_text_found">Không có văn bản trong vùng chọn</string>
-    <string name="converted_text">Văn bản</string>
+    <string name="no_text_found">Không tìm thấy văn bản</string>
     <string name="ask_ai">Hỏi AI</string>
     <string name="reading_assistant">Trợ lý đọc</string>
     <string name="reading_assistant_details">Giải thích, dịch hoặc tóm tắt phần bạn khoanh, bằng ChatGPT hoặc Gemini</string>
@@ -495,6 +496,18 @@
     <string name="change_language">Đổi ngôn ngữ</string>
     <string name="listen_from_here">Nghe từ đây</string>
     <string name="voice_failed">Không thể đọc to sách. Hãy thử lại.</string>
+    <string name="crop">Cắt</string>
+    <string name="to_notebook">Vào ghi chú</string>
+    <string name="send_clipping">Gửi vào ghi chú</string>
+    <string name="last_used_note">Ghi chú bạn dùng gần đây nhất</string>
+    <string name="link_to_page">Liên kết đến trang</string>
+    <string name="link_to_page_details">Ở dưới hình, để quay lại sách</string>
+    <string name="clipping_not_sent">Không thể thêm vào ghi chú</string>
+    <string name="clipping_sent">Đã thêm vào “%1$s”</string>
+    <string name="open">Mở</string>
+    <string name="back_to_notebook">Quay lại ghi chú</string>
+    <string name="stay_here">Đọc tiếp tại đây</string>
+    <string name="book_missing">Sách này không có trên thiết bị này</string>
     <plurals name="selected">
         <item quantity="other">Đã chọn %d</item>
     </plurals>

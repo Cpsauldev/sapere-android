@@ -88,6 +88,8 @@ fun writeText(lines: List<TextLine>) = JSONArray().also { operations ->
 private fun JSONObject?.toMap(): Map<String, Any> =
     this?.keys()?.asSequence()?.filterNot(::isNull)?.associateWith(::get).orEmpty()
 
+private val TextLine.isBlank get() = isPlain && runs.all { it.text.isBlank() }
+
 /** The fonts for typed text, and the words that are printed on some papers. */
 class NoteFonts(context: Context) {
     private val assets = context.assets
@@ -132,6 +134,40 @@ class NoteTextStyle(private val lineHeight: Float, private val fonts: NoteFonts,
     /** How much of a page the text takes, from its top. */
     fun height(lines: List<TextLine>, pageWidth: Float) =
         if (lines.isEmpty()) 0f else top + layout(lines, pageWidth).height
+
+    /** [lines] with [text] after them. */
+    fun append(lines: List<TextLine>, text: String): List<TextLine> {
+        val before = lines.dropLastWhile { it.isBlank }
+        return (if (before.isEmpty()) before else before + plainLines("")) + plainLines(text)
+    }
+
+    /** [lines] with [text] at the height [y] of the page. It takes the place of the empty lines that are there. */
+    fun insert(lines: List<TextLine>, text: String, y: Float, pageWidth: Float): List<TextLine> {
+        val added = plainLines(text)
+        val row = ((y - top) / lineHeight).roundToInt().coerceAtLeast(0)
+        val layout = if (lines.isEmpty()) null else layout(lines, pageWidth)
+        val rows = layout?.lineCount ?: 0
+        if (layout == null || row >= rows) return lines + List(row - rows) { plainLines("").single() } + added
+        // Not in the middle of a line that takes several rows
+        val start = layout.getLineStart(row)
+        val index = layout.text.take(start).count { it == '\n' } + if (start > 0 && layout.text[start - 1] != '\n') 1 else 0
+        val space = layout(added, pageWidth).lineCount
+        val after = lines.drop(index)
+        return lines.take(index) + added + after.drop(after.take(space).takeWhile { it.isBlank }.size)
+    }
+
+    /** Separates the lines that fit on a page from the rest. There is always something in the first ones. */
+    fun split(lines: List<TextLine>, pageWidth: Float, pageHeight: Float): Pair<List<TextLine>, List<TextLine>> {
+        if (height(lines, pageWidth) <= pageHeight) return lines to emptyList()
+        val layout = layout(lines, pageWidth)
+        val row = (0..<layout.lineCount).first { top + layout.getLineBottom(it) > pageHeight }
+        val count = layout.text.take(layout.getLineStart(row)).count { it == '\n' }.coerceAtLeast(1)
+        return lines.take(count) to lines.drop(count)
+    }
+
+    private fun plainLines(text: String) = text.lines().map { line ->
+        TextLine(if (line.isEmpty()) emptyList() else listOf(TextRun(line, emptyMap())), emptyMap())
+    }
 
     private fun layout(lines: List<TextLine>, pageWidth: Float): StaticLayout {
         val text = format(lines)

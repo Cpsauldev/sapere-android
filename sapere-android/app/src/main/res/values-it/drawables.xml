@@ -1,0 +1,4 @@
+<resources>
+    <!-- "AI" is written the other way around -->
+    <item type="drawable" name="ic_ask_ai">@drawable/ic_ask_ia</item>
+</resources>

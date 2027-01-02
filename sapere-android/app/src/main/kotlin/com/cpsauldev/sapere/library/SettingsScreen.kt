@@ -500,7 +500,7 @@ private fun Assistant() {
     }
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Group(R.string.reading_assistant) {
-        action(R.drawable.ic_star_shine, R.string.ai_services, details) { isOpen = true }
+        action(R.drawable.ic_ask_ai, R.string.ai_services, details) { isOpen = true }
     }
     if (isOpen) AssistantAccountSheet { isOpen = false }
 }

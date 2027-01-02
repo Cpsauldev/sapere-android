@@ -3,7 +3,6 @@ package com.cpsauldev.sapere
 import android.Manifest
 import android.app.Activity
 import android.app.Application
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -95,6 +94,7 @@ import com.cpsauldev.sapere.core.Heading
 import com.cpsauldev.sapere.core.PageContent
 import com.cpsauldev.sapere.core.Note
 import com.cpsauldev.sapere.core.NoteFonts
+import com.cpsauldev.sapere.core.TextLine
 import com.cpsauldev.sapere.core.PagePainter
 import com.cpsauldev.sapere.core.ReadingTask
 import com.cpsauldev.sapere.core.Shape
@@ -113,6 +113,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -1428,28 +1429,113 @@ class AppTest {
     private fun convertsHandwriting(name: String) = withChatGpt { openAi ->
         openAi.answer = listOf("[NO TEXT]")
         launch { activity ->
-            openNote("Third year projects")
+            val title = "Third year projects"
+            val before = store.open(noteFile(title)).use { it.strokes(0).size }
+            openNote(title)
             waitForPainting()
-            press("Seleccionar")
-            drag(activity, path = circle(0.5f, 0.5f, 0.45f))
-            press("Convertir en texto")
+            press("Convertir la página en texto")
             // Nothing is sent before the person knows where it goes
             compose.onNodeWithText("Se envía a OpenAI", substring = true).assertExists()
-            screenshot("${name}_aviso")
+            saveSheet("${name}_aviso")
             assertEquals(0, openAi.lastQuestion.length())
             compose.onNodeWithText("Convertir en texto").performClick()
-            waitForText("No hay texto en la selección")
+            waitForText("No se ha encontrado texto")
 
             openAi.answer = listOf("Hola\n", "mundo ")
             compose.onNodeWithText("Reintentar").performClick()
-            waitForText("Hola\nmundo")
+            waitForText("La escritura ahora es texto")
+            waitForPainting()
             screenshot(name)
-            compose.onNodeWithText("Hola\nmundo").performTextReplacement("Hola, mundo")
-            compose.onNodeWithText("Copiar").performClick()
-            val context = ApplicationProvider.getApplicationContext<Context>()
-            val clipboard = context.getSystemService(ClipboardManager::class.java)
-            compose.waitUntil { clipboard.primaryClip?.getItemAt(0)?.text == "Hola, mundo" }
+            assertEquals(0, readView(activity) { it.note.strokes(0).size })
+            compose.onNodeWithContentDescription("Convertir la página en texto").assertIsNotEnabled()
+
+            // One step brings everything back
+            compose.onNodeWithText("Deshacer").performClick()
+            waitForPainting()
+            assertEquals(before, readView(activity) { it.note.strokes(0).size })
+            assertNull(readView(activity) { it.note.text(0) })
+
+            // Now the person knows it
+            press("Convertir la página en texto")
+            waitForText("La escritura ahora es texto")
+            // Undoing would undo what is written later instead
+            draw(activity, MotionEvent.TOOL_TYPE_STYLUS)
+            compose.waitUntil(TIMEOUT) { compose.onAllNodesWithText("La escritura ahora es texto").fetchSemanticsNodes().isEmpty() }
+            val text = closeAndRead(title) { note -> note.strokes(0).size to readText(note.text(0)!!).map { line -> line.runs.joinToString("") { it.text } } }
+            assertEquals(1 to listOf("Hola", "mundo"), text)
         }
+    }
+
+    @Test
+    fun `converts only what is circled to text`() = withChatGpt { openAi ->
+        openAi.answer = listOf("Hola")
+        Settings.of(ApplicationProvider.getApplicationContext()).sendsHandwriting = true
+        launch { activity ->
+            openNote("Golden ratio")
+            waitForPainting()
+            val before = readView(activity) { it.note.strokes(0).size }
+            press("Seleccionar")
+            drag(activity, path = circle(0.45f, 0.35f, 0.2f))
+            press("Convertir en texto")
+            waitForText("La escritura ahora es texto")
+            waitForPainting()
+            screenshot("trozo_a_texto")
+            assertTrue(readView(activity) { it.note.strokes(0).size } in 1..<before)
+            val lines = readView(activity) { readText(it.note.text(0)!!) }
+            // At the height of what was circled
+            assertTrue("${lines.size}", lines.size > 3)
+            assertEquals("Hola", lines.last().runs.single().text)
+            compose.onNodeWithText("Deshacer").performClick()
+            waitForPainting()
+            assertEquals(before, readView(activity) { it.note.strokes(0).size })
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "es-w400dp-h850dp-xhdpi")
+    fun `converts to text on electronic ink, with more pages if it doesn't fit`() = withChatGpt { openAi ->
+        openAi.answer = listOf((1..120).joinToString("\n") { "Línea $it" })
+        val settings = Settings.of(ApplicationProvider.getApplicationContext())
+        settings.screen = ScreenChoice.Eink
+        settings.sendsHandwriting = true
+        try {
+            launch { activity ->
+                openNote("Golden ratio")
+                waitForPainting()
+                val pages = readView(activity) { it.note.pageCount }
+                press("Convertir la página en texto")
+                waitForText("La escritura ahora es texto")
+                waitForPainting()
+                screenshot("escritura_a_texto_tinta")
+                assertTrue(readView(activity) { it.note.pageCount } > pages)
+                compose.onNodeWithText("Deshacer").performClick()
+                waitForPainting()
+                assertEquals(pages, readView(activity) { it.note.pageCount })
+            }
+        } finally {
+            settings.screen = ScreenChoice.Automatic
+        }
+    }
+
+    @Test
+    fun `puts text where there is space`() {
+        val style = NoteTextStyle(40f, NoteFonts(ApplicationProvider.getApplicationContext()), invert = false)
+        fun lines(vararg texts: String) = readText(JSONArray().put(JSONObject().put("insert", texts.joinToString("") { "$it\n" })))
+        fun List<TextLine>.texts() = map { line -> line.runs.joinToString("") { it.text } }
+        fun insert(at: Int, text: String, vararg before: String) = style.insert(lines(*before), text, style.top + at * 40f, 1000f).texts()
+        assertEquals(listOf("", "", "new"), insert(2, "new"))
+        assertEquals(listOf("one", "", "new"), insert(2, "new", "one"))
+        assertEquals(listOf("one", "new", "two"), insert(1, "new", "one", "", "two"))
+        assertEquals(listOf("one", "new", "lines", "two"), insert(1, "new\nlines", "one", "", "two"))
+        assertEquals(listOf("new", "one"), insert(0, "new", "one"))
+        // Not in the middle of a long line
+        val long = "long ".repeat(60).trim()
+        assertEquals(listOf(long, "new", "two"), insert(1, "new", long, "two"))
+        assertEquals(listOf("one", "", "new"), style.append(lines("one", "", ""), "new").texts())
+        assertEquals(listOf("new"), style.append(emptyList(), "new").texts())
+        val (first, rest) = style.split(lines("one", "two", "three"), 1000f, style.top + 90f)
+        assertEquals(listOf("one", "two") to listOf("three"), first.texts() to rest.texts())
+        assertEquals(1, style.split(lines(long, "two"), 1000f, 50f).first.size)
     }
 
     private fun waitForText(text: String) =
@@ -1487,9 +1573,11 @@ class AppTest {
                 compose.onNodeWithText("Se envía a Google", substring = true).assertExists()
                 screenshot("gemini_aviso")
                 compose.onNodeWithText("Convertir en texto").performClick()
-                waitForText("Hola, mundo")
+                waitForText("La escritura ahora es texto")
+                assertEquals("Hola, mundo", readView(activity) { readText(it.note.text(0)!!).last().runs.single().text })
             }
         } finally {
+            settings.sendsHandwriting = false
             settings.usesGemini = false
             ReadingAssistant.use(null)
             google.server.close()
@@ -1507,6 +1595,7 @@ class AppTest {
         try {
             action(openAi)
         } finally {
+            Settings.of(ApplicationProvider.getApplicationContext()).sendsHandwriting = false
             ReadingAssistant.use(null)
             openAi.server.close()
         }

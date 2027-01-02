@@ -61,7 +61,7 @@ internal object NativeCore {
 
     @JvmStatic external fun setPagePattern(handle: Long, page: Int, pattern: String?)
 
-    @JvmStatic external fun insertPage(handle: Long, page: Int)
+    @JvmStatic external fun insertPage(handle: Long, page: Int, isSameEdit: Boolean)
     @JvmStatic external fun fillHeight(handle: Long, ratio: Float)
     @JvmStatic external fun fitScreen(handle: Long, ratio: Float, textHeight: Float)
     @JvmStatic external fun duplicatePage(handle: Long, page: Int)

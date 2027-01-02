@@ -353,13 +353,14 @@
     <string name="eink_detected">Perangkat ini memiliki layar e-ink. Temanya terang dan abu-abu, tanpa animasi.</string>
     <string name="eink_not_detected">Di e-ink, temanya terang dan abu-abu, tanpa animasi</string>
     <string name="convert_to_text">Ubah menjadi teks</string>
+    <string name="convert_page_to_text">Ubah halaman menjadi teks</string>
+    <string name="handwriting_converted">Tulisan tangan kini menjadi teks</string>
     <string name="handwriting_to_text">Tulisan tangan ke teks</string>
     <string name="preparing">Menyiapkan…</string>
-    <string name="handwriting_details">Gambar bagian yang Anda lingkari dikirim ke OpenAI untuk diubah menjadi teks. Ini dihitung dalam paket ChatGPT Anda. Teksnya mungkin mengandung kesalahan.</string>
-    <string name="handwriting_details_gemini">Gambar bagian yang Anda lingkari dikirim ke Google untuk diubah menjadi teks, dengan kunci API Gemini Anda. Teksnya mungkin mengandung kesalahan.</string>
+    <string name="handwriting_details">Gambar tulisan tangan Anda dikirim ke OpenAI untuk diubah menjadi teks, yang menggantikannya di halaman. Ini dihitung dalam paket ChatGPT Anda. Teksnya mungkin mengandung kesalahan.</string>
+    <string name="handwriting_details_gemini">Gambar tulisan tangan Anda dikirim ke Google, dengan kunci API Gemini Anda, untuk diubah menjadi teks, yang menggantikannya di halaman. Teksnya mungkin mengandung kesalahan.</string>
     <string name="reading_handwriting">Membaca tulisan tangan…</string>
-    <string name="no_text_found">Tidak ada teks dalam pilihan</string>
-    <string name="converted_text">Teks</string>
+    <string name="no_text_found">Tidak ada teks yang ditemukan</string>
     <string name="ask_ai">Tanya AI</string>
     <string name="reading_assistant">Asisten membaca</string>
     <string name="reading_assistant_details">Menjelaskan, menerjemahkan, atau meringkas yang Anda lingkari, dengan ChatGPT atau Gemini</string>
@@ -495,6 +496,18 @@
     <string name="change_language">Ubah bahasa</string>
     <string name="listen_from_here">Dengarkan dari sini</string>
     <string name="voice_failed">Buku tidak dapat dibacakan. Coba lagi.</string>
+    <string name="crop">Potong</string>
+    <string name="to_notebook">Ke catatan</string>
+    <string name="send_clipping">Kirim ke catatan</string>
+    <string name="last_used_note">Yang terakhir Anda gunakan</string>
+    <string name="link_to_page">Tautan ke halaman</string>
+    <string name="link_to_page_details">Di bawah gambar, untuk kembali ke buku</string>
+    <string name="clipping_not_sent">Tidak dapat ditambahkan ke catatan</string>
+    <string name="clipping_sent">Ditambahkan ke “%1$s”</string>
+    <string name="open">Buka</string>
+    <string name="back_to_notebook">Kembali ke catatan</string>
+    <string name="stay_here">Lanjut membaca di sini</string>
+    <string name="book_missing">Buku ini tidak ada di perangkat ini</string>
     <plurals name="selected">
         <item quantity="other">%d dipilih</item>
     </plurals>

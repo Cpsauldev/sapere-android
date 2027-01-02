@@ -1,0 +1,4 @@
+• Put parts of a book in your notebooks: hold a line and choose crop. A link below opens the book at that page.
+• In books, the pen highlights text, and circling something crops it or asks the AI.
+• A shorter menu when you hold text.
+• The abc button changes the handwriting of a page, or what you circle, into text. Converting a whole page removes its drawings too; undo brings all back.

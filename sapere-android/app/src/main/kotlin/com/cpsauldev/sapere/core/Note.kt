@@ -266,12 +266,15 @@ class Note private constructor(private var handle: Long) : Closeable {
     }
 
     /** Adds an image that is in the file number [asset]. */
-    fun addImage(page: Int, asset: Int, extension: String, width: Float, height: Float, bounds: RectF) = use {
+    fun addImage(
+        page: Int, asset: Int, extension: String, width: Float, height: Float, bounds: RectF, link: BookLink? = null,
+    ) = use {
         val image = JSONObject()
             .put("id", 0).put("e", extension).put("i", page).put("v", true).put("f", 1)
             .put("x", bounds.left.toDouble()).put("y", bounds.top.toDouble())
             .put("w", bounds.width().toDouble()).put("h", bounds.height().toDouble())
             .put("nw", width.toDouble()).put("nh", height.toDouble()).put("a", asset)
+            .putOpt("bl", link?.toJson())
         Selection(NativeCore.addImage(it, page, image.toString()))
     }
 
@@ -332,7 +335,8 @@ class Note private constructor(private var handle: Long) : Closeable {
 
     fun setPagePattern(page: Int, pattern: String?) = use { NativeCore.setPagePattern(it, page, pattern) }
 
-    fun insertPage(page: Int) = use { NativeCore.insertPage(it, page) }
+    /** With [isSameEdit], it's undone together with the previous change. */
+    fun insertPage(page: Int, isSameEdit: Boolean = false) = use { NativeCore.insertPage(it, page, isSameEdit) }
     fun duplicatePage(page: Int) = use { NativeCore.duplicatePage(it, page) }
     fun deletePage(page: Int) = use { NativeCore.deletePage(it, page) }
     fun clearPage(page: Int) = use { NativeCore.clearPage(it, page) }

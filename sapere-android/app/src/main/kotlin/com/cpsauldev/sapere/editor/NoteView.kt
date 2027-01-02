@@ -32,16 +32,20 @@ import com.cpsauldev.sapere.ScreenMode
 import com.cpsauldev.sapere.ai.icon
 import com.cpsauldev.sapere.createLenovoPenOverlay
 import com.cpsauldev.sapere.createPenOverlay
+import com.cpsauldev.sapere.core.BookLink
 import com.cpsauldev.sapere.core.MarginNote
 import com.cpsauldev.sapere.core.Note
 import com.cpsauldev.sapere.core.NoteAssets
 import com.cpsauldev.sapere.core.NoteFonts
 import com.cpsauldev.sapere.core.PagePainter
 import com.cpsauldev.sapere.core.Pen
+import com.cpsauldev.sapere.core.PenMark
 import com.cpsauldev.sapere.core.PencilTexture
 import com.cpsauldev.sapere.core.ReadingTask
 import com.cpsauldev.sapere.core.Selection
 import com.cpsauldev.sapere.core.Shape
+import com.cpsauldev.sapere.core.linkBounds
+import com.cpsauldev.sapere.core.penMark
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.hypot
@@ -109,6 +113,7 @@ private const val PAPER_RATIO = 1.4f
 private const val HANDLE_RADIUS = 8f
 private const val HANDLE_REACH = 24f
 private const val TAP_REACH = 8f
+private const val LINK_REACH = 48f
 
 /** In the units of the page. */
 private const val MIN_RESIZED_SIDE = 10f
@@ -157,6 +162,8 @@ data class NoteViewOptions(
     val showsPairs: Boolean = false,
     /** Paper that is a bit taller than the screen has no margins at the sides. */
     val fitsWidth: Boolean = false,
+    /** The pen marks a book instead of writing on it. */
+    val readsWithPen: Boolean = false,
 )
 
 /**
@@ -169,7 +176,7 @@ data class NoteViewOptions(
 @SuppressLint("ViewConstructor")
 class NoteView(
     context: Context,
-    private val note: Note,
+    val note: Note,
     assets: NoteAssets,
     private val fonts: NoteFonts,
     invert: Boolean,
@@ -235,6 +242,20 @@ class NoteView(
     var onHold: ((page: Int, start: PointF, end: PointF) -> Boolean)? = null
 
     var onOpenMarginNote: (page: Int, note: MarginNote) -> Unit = { _, _ -> }
+
+    /** The link of a picture, which goes to a book. */
+    var onOpenLink: (link: BookLink) -> Unit = {}
+
+    /** The pen has drawn a line on a book, which has the x and y of each point. */
+    var onPen: (page: Int, line: FloatArray, mark: PenMark) -> Unit = { _, _, _ -> }
+
+    /** Where a link goes: a part of a page. */
+    var shownArea: Pair<Int, RectF>? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
 
     /** The selection was resized from the corner of the page and then moved, maybe to another page. */
     var onTransform: (toPage: Int, scale: Float, x: Float, y: Float) -> Unit = { _, _, _, _ -> }
@@ -478,6 +499,7 @@ class NoteView(
     private fun paintCurrentStroke(canvas: Canvas) {
         val pen = tool.pen
         if (gesture is Gesture.Lasso) canvas.drawPath(lassoPath(), dashes())
+        if (gesture is Gesture.Read) canvas.drawPath(lassoPath(), dashes().apply { pathEffect = null })
         // The circle would leave a trace on electronic ink
         if (gesture is Gesture.Erase && length > 0 && !options.isEink) {
             border.color = PagePainter.inverted(ERASER_COLOR, invertsColors(drawnPage))
@@ -500,8 +522,9 @@ class NoteView(
     private val startHold = Runnable {
         val page = pageAt(downX)
         val start = onPage(page, downX, downY).let { (x, y) -> PointF(x, y) }
-        if (gesture !is Gesture.Pan || !canBeTap || onHold?.invoke(page, start, start) != true) return@Runnable
+        if (gesture !is Gesture.Pan && gesture !is Gesture.Read || !canBeTap || onHold?.invoke(page, start, start) != true) return@Runnable
         canBeTap = false
+        length = 0
         choosePage(page)
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         gesture = Gesture.Hold(heldPointer, page, start)
@@ -688,6 +711,7 @@ class NoteView(
         if (passage != null && passage.lines.isEmpty()) canvas.drawRect(passage.area, dashes())
         marker.color = ColorUtils.setAlphaComponent(accentColor, MARKER_ALPHA)
         for (line in passage?.lines.orEmpty()) canvas.drawRect(line, marker)
+        shownArea?.takeIf { it.first == page }?.let { canvas.drawRect(it.second, dashes().apply { pathEffect = null }) }
         val floating = floating?.takeIf { it.page == page } ?: return
         val dashes = dashes()
         canvas.drawRect(floating.current, dashes)
@@ -727,6 +751,32 @@ class NoteView(
     private fun marginNoteAt(page: Int, x: Float, y: Float): MarginNote? {
         val (pageX, pageY) = onPage(page, x, y)
         return marginNotes(page).lastOrNull { (_, place) -> place.contains(pageX, pageY) }?.first
+    }
+
+    // Links to books
+
+    /** The link that is there, or null. The ones of a picture that is selected move with it. */
+    private fun linkAt(page: Int, event: MotionEvent): BookLink? {
+        if (selection != null) return null
+        val (x, y) = onPage(page, event.x, event.y)
+        val images = renderer.picture(page)?.content?.images.orEmpty()
+        return images.lastOrNull { image ->
+            val bounds = image.linkBounds() ?: return@lastOrNull false
+            // A finger isn't as precise, but something can be written next to it
+            val missing = if (event.isFromPen() || options.writesWithFinger) 0f else (onScreen(LINK_REACH) - bounds.height()) / 2
+            if (missing > 0) bounds.inset(-missing, -missing)
+            bounds.contains(x, y)
+        }?.link
+    }
+
+    /** Where a part of a page is on the screen. */
+    fun toScreen(page: Int, area: RectF) = RectF(area).also { camera.toScreen(page).mapRect(it) }
+
+    /** What part of a page is there on the screen. */
+    fun toPage(page: Int, area: RectF): RectF {
+        val (left, top) = onPage(page, area.left, area.top)
+        val (right, bottom) = onPage(page, area.right, area.bottom)
+        return RectF(left, top, right, bottom)
     }
 
     /** A length in dp as it is on the page. */
@@ -916,6 +966,9 @@ class NoteView(
         class Erase(pointer: Int, val page: Int) : Gesture(pointer)
         class Lasso(pointer: Int, val page: Int, val erases: Boolean = false) : Gesture(pointer)
 
+        /** Marks a book with the pen. */
+        class Read(pointer: Int, val page: Int) : Gesture(pointer)
+
         /** Moves the selection. It was touched at this distance from its corner. */
         class Drag(pointer: Int, val x: Float, val y: Float) : Gesture(pointer)
 
@@ -965,8 +1018,8 @@ class NoteView(
     private var lastTap: PointF? = null
     private var lastTapTime = 0L
 
-    /** The margin note whose button is being pressed. */
-    private var touchedNote: Pair<Int, MarginNote>? = null
+    /** What the button that is being pressed does, which is the one of a margin note or a link. */
+    private var touched: (() -> Unit)? = null
     private var lastPenTime: Long? = null
 
     // Drawing isn't a click, and the page buttons do the same as taps
@@ -982,10 +1035,15 @@ class NoteView(
                 downX = event.x
                 downY = event.y
                 canBeTap = true
-                touchedNote = pageAt(event.x).let { page ->
-                    marginNoteAt(page, event.x, event.y)?.let { page to it }
+                val page = pageAt(event.x)
+                val marginNote = marginNoteAt(page, event.x, event.y)
+                val link = linkAt(page, event)
+                touched = when {
+                    marginNote != null -> ({ onOpenMarginNote(page, marginNote) })
+                    link != null -> ({ onOpenLink(link) })
+                    else -> null
                 }
-                if (touchedNote == null) begin(event) else gesture = Gesture.Ignored
+                if (touched == null) begin(event) else gesture = Gesture.Ignored
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 canBeTap = false
@@ -1011,7 +1069,7 @@ class NoteView(
             }
             MotionEvent.ACTION_UP -> {
                 removeCallbacks(startHold)
-                touchedNote?.takeIf { canBeTap }?.let { (page, note) -> onOpenMarginNote(page, note) }
+                touched?.takeIf { canBeTap }?.invoke()
                 finish(event)
                 gesture = null
                 setMoving(false)
@@ -1022,7 +1080,7 @@ class NoteView(
                 canBeTap = false
                 removeCallbacks(startHold)
                 when (val current = gesture) {
-                    is Gesture.Draw, is Gesture.Lasso -> discardStroke()
+                    is Gesture.Draw, is Gesture.Lasso, is Gesture.Read -> discardStroke()
                     is Gesture.Erase -> onFinishErasing()
                     is Gesture.Drag, is Gesture.Resize -> dropSelection()
                     is Gesture.Pan -> showPage(camera.page)
@@ -1051,7 +1109,9 @@ class NoteView(
                 onPage(selected.page, x, y).let { contains(it.first, it.second) }
             }
         } == true
-        val writes = tool != Tool.Text && (!note.isReadOnly || tool == Tool.Laser) &&
+        val erases = event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER || event.isButtonPressed(MotionEvent.BUTTON_STYLUS_PRIMARY)
+        val reads = !isFinger && options.readsWithPen && !erases
+        val writes = !reads && tool != Tool.Text && (!note.isReadOnly || tool == Tool.Laser) &&
             (!isFinger || options.writesWithFinger || touchesSelection)
         if (turn != null) {
             // Don't write while the page is still moving
@@ -1062,8 +1122,8 @@ class NoteView(
             }
         }
         if (!writes) {
-            anchor(beginPan(event), event)
-            if (onHold != null && tool != Tool.Text) {
+            if (reads) beginReading(event) else anchor(beginPan(event), event)
+            if (onHold != null && (reads || tool != Tool.Text)) {
                 heldPointer = event.getPointerId(0)
                 postDelayed(startHold, ViewConfiguration.getLongPressTimeout().toLong())
             }
@@ -1075,17 +1135,23 @@ class NoteView(
         val page = pageAt(event.x)
         choosePage(page)
         val pointer = event.getPointerId(0)
-        val erases = tool == Tool.Eraser || event.getToolType(0) == MotionEvent.TOOL_TYPE_ERASER ||
-            event.isButtonPressed(MotionEvent.BUTTON_STYLUS_PRIMARY)
         drawnPage = page
         length = 0
         gesture = when {
             tool == Tool.Eraser && options.erasesByCircling && !note.isReadOnly -> Gesture.Lasso(pointer, page, erases = true)
-            erases && !note.isReadOnly -> Gesture.Erase(pointer, page)
+            (erases || tool == Tool.Eraser) && !note.isReadOnly -> Gesture.Erase(pointer, page)
             tool == Tool.Select -> beginSelecting(pointer, page, event.x, event.y)
             else -> Gesture.Draw(pointer, page)
         }
         if (tool.pen == Pen.Shape) postDelayed(guessShape, GUESS_DELAY)
+        move(event)
+    }
+
+    private fun beginReading(event: MotionEvent) {
+        parent.requestDisallowInterceptTouchEvent(true)
+        drawnPage = pageAt(event.x)
+        length = 0
+        gesture = Gesture.Read(event.getPointerId(0), drawnPage)
         move(event)
     }
 
@@ -1128,6 +1194,12 @@ class NoteView(
                 if (index < 0) return
                 forEachPoint(event, index) { x, y, _ -> addPoint(current.page, x, y, 0f) }
                 invalidate()
+            }
+            is Gesture.Read -> {
+                val index = event.findPointerIndex(current.pointer)
+                if (index < 0) return
+                forEachPoint(event, index) { x, y, _ -> addPoint(current.page, x, y, 0f) }
+                if (!canBeTap) invalidate()
             }
             is Gesture.Drag, is Gesture.Resize -> {
                 val index = event.findPointerIndex(current.pointer)
@@ -1257,6 +1329,7 @@ class NoteView(
                 if (turnTo != null) showPage(turnTo) else finishLasso(current)
                 discardStroke()
             }
+            is Gesture.Read -> finishReading(current, event)
             is Gesture.Drag, is Gesture.Resize -> {
                 move(event)
                 dropSelection()
@@ -1265,6 +1338,20 @@ class NoteView(
             else -> {}
         }
     }
+
+    private fun finishReading(read: Gesture.Read, event: MotionEvent) {
+        val line = drawnLine()
+        discardStroke()
+        if (!canBeTap) return onPen(read.page, line, penMark(line, onScreen(1f)))
+        // A tap is the same with the pen and with a finger
+        val turnTo = pageForTap(event, isWriting = false, canBePalm = false)
+        if (turnTo != null) return showPage(turnTo)
+        choosePage(read.page)
+        if (isDoubleTap(event, DOUBLE_TAP_REACH, canBePalm = false)) onDoubleTap(false)
+    }
+
+    /** The x and y of each point. */
+    private fun drawnLine() = FloatArray(length / 3 * 2) { points[it / 2 * 3 + it % 2] }
 
     private fun keepStroke(page: Int) {
         val outline = outline ?: return
@@ -1282,7 +1369,7 @@ class NoteView(
 
     private fun finishLasso(gesture: Gesture.Lasso) {
         val page = gesture.page
-        val lasso = FloatArray(length / 3 * 2) { points[it / 2 * 3 + it % 2] }
+        val lasso = drawnLine()
         val isTap = lasso.size < 6 || canBeTap
         val reach = onScreen(TAP_REACH)
         when {
@@ -1345,8 +1432,9 @@ class NoteView(
     }
 
     /** [maxDistance] is in dp. */
-    private fun isDoubleTap(event: MotionEvent, maxDistance: Float): Boolean {
-        if (!options.hasDoubleTap || !canBeTap || event.eventTime - event.downTime > TAP_TIME || isPalm(event)) return false
+    private fun isDoubleTap(event: MotionEvent, maxDistance: Float, canBePalm: Boolean = true): Boolean {
+        if (!options.hasDoubleTap || !canBeTap || event.eventTime - event.downTime > TAP_TIME) return false
+        if (canBePalm && isPalm(event)) return false
         val reach = maxDistance * resources.displayMetrics.density
         val isSecond = lastTap?.let { hypot(event.x - it.x, event.y - it.y) < reach } == true &&
             event.downTime - lastTapTime < DOUBLE_TAP_TIME
@@ -1359,9 +1447,9 @@ class NoteView(
     private fun isPalm(event: MotionEvent) = lastPenTime?.let { event.eventTime - it < PALM_TIME } == true
 
     /** The page to turn to if this was a tap on the edge of the screen. */
-    private fun pageForTap(event: MotionEvent, isWriting: Boolean): Int? {
+    private fun pageForTap(event: MotionEvent, isWriting: Boolean, canBePalm: Boolean = true): Int? {
         if (!options.tapTurnsPages || !canBeTap || event.eventTime - event.downTime > TAP_TIME) return null
-        if (isPalm(event)) return null
+        if (canBePalm && isPalm(event)) return null
         val edge = when {
             // Leave more space for taking notes
             isWriting -> 32 * resources.displayMetrics.density

@@ -1,6 +1,6 @@
 # Privacy policy of Sapere
 
-Last changed on January 1, 2027.
+Last changed on January 2, 2027.
 
 This policy explains which data Sapere, the Android app for notebooks and books,
 processes, and what happens to it. It follows Regulation (EU) 2016/679 (GDPR) and
@@ -168,8 +168,8 @@ app in them. That depends on your device and your account.
 
 It explains, translates, or summarizes a passage, works with formulas, and turns
 handwriting into text. It needs your ChatGPT account or your own Gemini key. Each time
-that you use it, the app sends an image of what you circled or selected, and what you
-want to do with it. It doesn't send the rest of the notebook or the book.
+that you use it, the app sends an image of what you circled or selected, or of the
+writing on the page if you turn all of it into text, and what you want to do with it. It doesn't send the rest of the notebook or the book.
 
 - **ChatGPT**: OpenAI receives it. When you sign in, the app sends a random identifier
   of the installation, and receives and keeps your email address and the identifier of

@@ -1,7 +1,6 @@
 package com.cpsauldev.sapere.editor
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.PointF
@@ -17,15 +16,20 @@ import androidx.core.graphics.createBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cpsauldev.sapere.NoteStore
+import com.cpsauldev.sapere.SentClipping
 import com.cpsauldev.sapere.Settings
 import com.cpsauldev.sapere.assetsOf
+import com.cpsauldev.sapere.books.Cutting
+import com.cpsauldev.sapere.books.toPng
 import com.cpsauldev.sapere.core.Background
+import com.cpsauldev.sapere.core.BookLink
 import com.cpsauldev.sapere.core.Cover
 import com.cpsauldev.sapere.core.Heading
 import com.cpsauldev.sapere.core.MarginNote
 import com.cpsauldev.sapere.core.Note
 import com.cpsauldev.sapere.core.NoteFonts
 import com.cpsauldev.sapere.core.NoteImage
+import com.cpsauldev.sapere.core.NoteTextStyle
 import com.cpsauldev.sapere.core.PagePainter
 import com.cpsauldev.sapere.core.PageText
 import com.cpsauldev.sapere.core.Pen
@@ -33,12 +37,12 @@ import com.cpsauldev.sapere.core.Recording
 import com.cpsauldev.sapere.core.Selection
 import com.cpsauldev.sapere.core.TextLine
 import com.cpsauldev.sapere.core.TextRun
+import com.cpsauldev.sapere.core.addClipping
 import com.cpsauldev.sapere.core.measureImage
 import com.cpsauldev.sapere.core.readText
 import com.cpsauldev.sapere.core.writeText
 import com.cpsauldev.sapere.displayName
 import com.cpsauldev.sapere.readAll
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -67,6 +71,19 @@ private const val PASSAGE_MARGIN = 8f
 /** In pixels, for the reading assistant. */
 private const val MAX_PASSAGE_SIDE = 1600f
 
+/** The same for a part of a book that goes to a note, where it can be made larger. */
+private const val MAX_CLIPPING_SIDE = 2400f
+private const val MAX_CLIPPING_SCALE = 3f
+
+// What the frame has around at first, as parts of the page. It can be changed later.
+private const val CROP_MARGIN = 0.05f
+private const val CROP_WIDTH = 0.8f
+private const val CROP_HEIGHT = 0.3f
+private const val MIN_CROP_SIDE = 36f
+
+/** A line of the pen that is less high than this is over only one line of text. */
+private const val PEN_LINE = 26f
+
 private const val DUPLICATE_OFFSET = 25f
 
 /** In the coordinates of a page. */
@@ -78,6 +95,12 @@ private const val HIGHLIGHT_HEIGHT = 1f
 /** Text of a PDF, and where each of its lines is. */
 class Passage(val page: Int, val text: String, val lines: List<RectF>)
 
+/** A part of a page of a book that the person cuts out, in the coordinates of the page. */
+class PageCrop(val page: Int, val area: RectF)
+
+/** What the person does with it. */
+enum class CropUse { Ask, Copy, Send }
+
 /** A failure to tell the person about. */
 enum class Problem {
     Open, Save, AddImage, AddPdf, Rename, Export, AddAudio, Record, PlayAudio,
@@ -87,6 +110,9 @@ enum class Problem {
 
     /** Android doesn't let an app record when it isn't on screen. */
     RecordingStopped,
+
+    /** A link goes to a book that isn't here. */
+    BookMissing,
 }
 
 class EditorViewModel(
@@ -113,7 +139,10 @@ class EditorViewModel(
     var problem by mutableStateOf<Problem?>(null)
 
     private var toolBeforeEraser = Tool.FountainPen
-    private var currentTool by mutableStateOf(settings.lastTool.takeIf { it in Tool.available(settings.isEink) } ?: Tool.FountainPen)
+    private var currentTool by mutableStateOf(
+        // Books open to read them
+        settings.lastTool.takeIf { it in Tool.available(settings.isEink) && !(isBook && it == Tool.Text) } ?: Tool.FountainPen,
+    )
     var tool
         get() = currentTool
         set(value) {
@@ -196,6 +225,9 @@ class EditorViewModel(
                 hasInlineAssets = opened.inlineAssetCount > 0
                 note = opened
                 refresh()
+                viewModelScope.launch {
+                    store.sent.collect { if (it.file == this@EditorViewModel.file) it.page.complete(addClipping(it)) }
+                }
             } catch (_: IOException) {
                 problem = Problem.Open
             } finally {
@@ -249,6 +281,13 @@ class EditorViewModel(
         }
     }
 
+    /** Waits until it's read, if it's being read. */
+    private suspend fun readTextOf(page: Int): PageText? {
+        readText(page)
+        readingText?.join()
+        return textOf(page)
+    }
+
     private fun textOf(page: Int) = pageText?.takeIf { it.first == page }?.second
 
     /** The text that is selected in a PDF. */
@@ -269,6 +308,28 @@ class EditorViewModel(
         val range = text.between(points[0], points[1], points[end], points[end + 1]) ?: return false
         mark(page, text.lines(range), Pen.Highlighter, color)
         return true
+    }
+
+    /** Highlights the words that the pen has gone over, with the x and y of each point. Without text, it leaves what was drawn. */
+    fun markAlong(page: Int, line: FloatArray) {
+        if (line.size < 4) return
+        viewModelScope.launch {
+            val text = readTextOf(page)
+            if (text == null || text.text.isBlank()) {
+                val points = FloatArray(line.size / 2 * 3) { if (it % 3 == 2) Float.NaN else line[it / 3 * 2 + it % 3] }
+                edit { it.add(page, Pen.Highlighter, settings.color(Tool.Highlighter), settings.size(Tool.Highlighter), points, true) }
+                return@launch
+            }
+            // The hand doesn't draw straight lines
+            val heights = line.filterIndexed { index, _ -> index % 2 == 1 }
+            val isStraight = heights.max() - heights.min() < PEN_LINE
+            fun height(index: Int) = if (isStraight) heights.average().toFloat() else line[index]
+            val end = line.size - 2
+            val range = text.between(line[0], height(1), line[end], height(end + 1)) ?: return@launch
+            val words = listOfNotNull(range, text.wordAround(range.first), text.wordAround(range.last))
+            val lines = text.lines(words.minOf { it.first }..words.maxOf { it.last })
+            mark(page, lines, Pen.Highlighter, settings.color(Tool.Highlighter))
+        }
     }
 
     private fun mark(page: Int, lines: List<RectF>, pen: Pen, color: Int): Unit = edit { note ->
@@ -377,6 +438,69 @@ class EditorViewModel(
         if (selection?.lines?.isNotEmpty() == true) selection = null
     }
 
+    // Cutting out a part of a book
+
+    /** The frame to choose what to cut out is over it. */
+    var cropping by mutableStateOf<PageCrop?>(null)
+
+    /** What the person has chosen with it, until it's done. */
+    var cropped by mutableStateOf<Pair<CropUse, PageCrop>?>(null)
+
+    /** Selects text where a finger is held down, or shows the frame if there isn't any. Returns whether it did something. */
+    fun hold(page: Int, start: PointF, end: PointF): Boolean {
+        if (selectText(page, start, end)) return true
+        // It may have text that isn't read yet
+        if (start !== end || pageText?.first != page) return false
+        val note = note ?: return false
+        val width = note.pageWidth(page) * CROP_WIDTH
+        val height = note.pageHeight(page) * CROP_HEIGHT
+        val left = (start.x - width / 2).coerceIn(0f, note.pageWidth(page) - width)
+        val top = (start.y - height / 2).coerceIn(0f, note.pageHeight(page) - height)
+        cropping = PageCrop(page, RectF(left, top, left + width, top + height))
+        return true
+    }
+
+    /** Shows the frame around the lines that are selected. */
+    fun cropPassage() {
+        val note = note ?: return
+        val selected = selection ?: return
+        val margin = note.pageWidth(selected.page) * CROP_MARGIN
+        val area = RectF(margin, selected.area.top, note.pageWidth(selected.page) - margin, selected.area.bottom)
+        selection = null
+        crop(selected.page, area)
+    }
+
+    /** Shows the frame around what the pen has circled. */
+    fun cropAround(page: Int, line: FloatArray) {
+        val x = line.filterIndexed { index, _ -> index % 2 == 0 }
+        val y = line.filterIndexed { index, _ -> index % 2 == 1 }
+        crop(page, RectF(x.min(), y.min(), x.max(), y.max()))
+    }
+
+    private fun crop(page: Int, area: RectF) {
+        val note = note ?: return
+        val missing = ((MIN_CROP_SIDE - area.height()) / 2).coerceAtLeast(PASSAGE_MARGIN)
+        area.inset(0f, -missing)
+        if (area.intersect(0f, 0f, note.pageWidth(page), note.pageHeight(page))) cropping = PageCrop(page, area)
+    }
+
+    /** What is in the frame, for a note. */
+    suspend fun cut(crop: PageCrop, fonts: NoteFonts, link: BookLink): Cutting {
+        val picture = pictureOf(crop.page, crop.area, fonts, MAX_CLIPPING_SIDE, MAX_CLIPPING_SCALE)
+        return Cutting(picture, crop.area.width() / checkNotNull(note).pageWidth(crop.page), link)
+    }
+
+    /** Adds what was sent from a book while this note is open, and returns its page. Null if it can't. */
+    private suspend fun addClipping(sent: SentClipping): Int? {
+        val note = note?.takeUnless { it.isReadOnly } ?: return null
+        val asset = trying(Problem.AddImage) { store.addAsset(file, note, sent.clipping.picture) } ?: return null
+        var page: Int? = null
+        edit { page = it.addClipping(currentPage, asset, sent.clipping, sent.fonts)?.first }
+        page?.let { pageToShow = it }
+        save()
+        return page
+    }
+
     private fun select(page: Int, selected: Selection) {
         val area = note?.bounds(page, selected)
         selection = if (area == null) null else PageSelection(page, selected, area)
@@ -385,21 +509,84 @@ class EditorViewModel(
     // Reading assistant
 
     /** A PNG of what is selected, with everything that is there. */
-    suspend fun selectedPicture(fonts: NoteFonts): ByteArray = withContext(Dispatchers.Default) {
-        val note = checkNotNull(note)
+    suspend fun selectedPicture(fonts: NoteFonts): ByteArray {
         val selected = checkNotNull(selection)
-        val area = RectF(selected.area)
-        // Letters at the edges may be outside
-        area.inset(-PASSAGE_MARGIN, -PASSAGE_MARGIN)
-        area.intersect(0f, 0f, note.pageWidth(selected.page), note.pageHeight(selected.page))
-        val scale = min(2f, MAX_PASSAGE_SIDE / maxOf(area.width(), area.height()))
+        return pictureAround(selected.page, selected.area, fonts)
+    }
+
+    /** Letters at the edges may be outside. */
+    private suspend fun pictureAround(page: Int, area: RectF, fonts: NoteFonts) =
+        pictureOf(page, RectF(area).apply { inset(-PASSAGE_MARGIN, -PASSAGE_MARGIN) }, fonts)
+
+    /** A PNG of a part of a page, with everything that is there. */
+    suspend fun pictureOf(
+        page: Int, part: RectF, fonts: NoteFonts, maxSide: Float = MAX_PASSAGE_SIDE, maxScale: Float = 2f,
+    ): ByteArray = withContext(Dispatchers.Default) {
+        val note = checkNotNull(note)
+        val area = RectF(part)
+        area.intersect(0f, 0f, note.pageWidth(page), note.pageHeight(page))
+        val scale = min(maxScale, maxSide / maxOf(area.width(), area.height()))
         val picture = createBitmap(ceil(area.width() * scale).toInt(), ceil(area.height() * scale).toInt())
         val toPixels = Matrix().apply {
             setTranslate(-area.left, -area.top)
             postScale(scale, scale)
         }
-        PagePainter(assets, fonts, invert = false).paint(Canvas(picture), note.page(selected.page), toPixels)
-        ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        PagePainter(assets, fonts, invert = false).paint(Canvas(picture), note.page(page), toPixels)
+        picture.toPng()
+    }
+
+    // Handwriting to text
+
+    /** The change that converted handwriting, in [changes], while it's the last one. */
+    var conversion by mutableStateOf<Int?>(null)
+
+    fun hasStrokes(page: Int) = note?.takeIf { page < it.pageCount }?.strokes(page)?.isNotEmpty() == true
+
+    /** Like [convert], with everything that is written on a page. The text starts at the top, or after the one that is there. */
+    suspend fun convertPage(page: Int, fonts: NoteFonts, read: suspend (ByteArray) -> String): Boolean {
+        val strokes = Selection(checkNotNull(note).strokes(page).map { it.id }.toSet(), emptySet())
+        return convert(page, strokes, isWholePage = true, fonts, read)
+    }
+
+    /** Like [convert], with the selected strokes. The text starts at their height. */
+    suspend fun convertSelection(fonts: NoteFonts, read: suspend (ByteArray) -> String): Boolean {
+        val selected = checkNotNull(selection)
+        return convert(selected.page, Selection(selected.selection.strokes, emptySet()), isWholePage = false, fonts, read)
+    }
+
+    /**
+     * Puts typed text in the place of handwriting. [read] gets a PNG of it and gives its text.
+     * Returns false if there isn't any, and nothing changes then.
+     */
+    private suspend fun convert(
+        page: Int,
+        strokes: Selection,
+        isWholePage: Boolean,
+        fonts: NoteFonts,
+        read: suspend (ByteArray) -> String,
+    ): Boolean {
+        val area = note?.bounds(page, strokes) ?: return false
+        val text = read(pictureAround(page, area, fonts))
+        if (text.isBlank()) return false
+        edit { note ->
+            val style = NoteTextStyle(note.background.lineHeight, fonts, invert = false)
+            val width = note.pageWidth(page)
+            val before = readText(note.text(page) ?: JSONArray())
+            var rest = if (isWholePage) style.append(before, text) else style.insert(before, text, area.top, width)
+            note.delete(page, strokes)
+            var next = page
+            while (true) {
+                // The whiteboard is only one sheet
+                val (lines, others) = if (isBoard) rest to emptyList() else style.split(rest, width, note.pageHeight(next))
+                note.setText(next, writeText(lines), isSameEdit = true)
+                rest = others
+                if (rest.isEmpty()) break
+                note.insertPage(++next, isSameEdit = true)
+            }
+            selection = null
+        }
+        conversion = changes
+        return true
     }
 
     fun addMarginNote(page: Int, marginNote: MarginNote): Unit = edit { it.addMarginNote(page, marginNote) }

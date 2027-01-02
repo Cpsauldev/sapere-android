@@ -59,6 +59,8 @@ class NoteImage(json: JSONObject) {
         val y = json.optDouble("y", 0.0).toFloat()
         RectF(x, y, x + json.optDouble("w", 0.0).toFloat(), y + json.optDouble("h", 0.0).toFloat())
     }
+    /** Where it's from, if it was cut out of a book. */
+    val link = json.optJSONObject("bl")?.let(BookLink::read)
     private val fit = Fit.entries.getOrElse(json.optInt("f", 1)) { Fit.Contain }
 
     /** Where an image of this size goes if it's the background of a page. */

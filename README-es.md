@@ -76,8 +76,8 @@ al que sustituye. Está medido en un ordenador, no en una tablet.
   propia clave de API de Gemini.
 - Rodea algo en un cuaderno, o selecciónalo en un libro, para que te lo explique, traduzca
   o resuma. También pasa a limpio fórmulas.
-- Convierte en texto lo escrito a mano.
-- Solo se envía lo que rodeas o seleccionas, a OpenAI o a Google, y solo cuando lo pides.
+- Cambia por texto la escritura de una página entera, o solo lo que rodeas.
+- Solo se envía lo que rodeas o seleccionas, o lo escrito en la página que conviertes, a OpenAI o a Google, y solo cuando lo pides.
 
 ### Cuadernos
 

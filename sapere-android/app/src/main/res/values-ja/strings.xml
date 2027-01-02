@@ -353,13 +353,14 @@
     <string name="eink_detected">このデバイスは電子ペーパー画面です。テーマは明るいグレーで、アニメーションはありません。</string>
     <string name="eink_not_detected">電子ペーパーでは、テーマは明るいグレーで、アニメーションはありません</string>
     <string name="convert_to_text">テキストに変換</string>
+    <string name="convert_page_to_text">ページをテキストに変換</string>
+    <string name="handwriting_converted">手書きがテキストになりました</string>
     <string name="handwriting_to_text">手書きをテキストに</string>
     <string name="preparing">準備中…</string>
-    <string name="handwriting_details">囲んだ部分の画像を OpenAI に送信してテキストに変換します。ChatGPT プランの使用量に含まれます。テキストには誤りが含まれることがあります。</string>
-    <string name="handwriting_details_gemini">囲んだ部分の画像を、あなたの Gemini API キーで Google に送信してテキストに変換します。テキストには誤りが含まれることがあります。</string>
+    <string name="handwriting_details">手書きの画像を OpenAI に送信してテキストに変換し、ページ上の手書きと置き換えます。ChatGPT プランの使用量に含まれます。テキストには誤りが含まれることがあります。</string>
+    <string name="handwriting_details_gemini">手書きの画像を、あなたの Gemini API キーで Google に送信してテキストに変換し、ページ上の手書きと置き換えます。テキストには誤りが含まれることがあります。</string>
     <string name="reading_handwriting">手書きを読み取り中…</string>
-    <string name="no_text_found">選択範囲に文字がありません</string>
-    <string name="converted_text">テキスト</string>
+    <string name="no_text_found">テキストが見つかりませんでした</string>
     <string name="ask_ai">AI に質問</string>
     <string name="reading_assistant">読書アシスタント</string>
     <string name="reading_assistant_details">囲んだ部分を ChatGPT または Gemini で説明、翻訳、要約します</string>
@@ -495,6 +496,18 @@
     <string name="change_language">言語を変更</string>
     <string name="listen_from_here">ここから聴く</string>
     <string name="voice_failed">本を読み上げられませんでした。もう一度お試しください。</string>
+    <string name="crop">切り抜く</string>
+    <string name="to_notebook">ノートへ</string>
+    <string name="send_clipping">ノートに送る</string>
+    <string name="last_used_note">最後に使ったノート</string>
+    <string name="link_to_page">ページへのリンク</string>
+    <string name="link_to_page_details">画像の下に付き、本に戻れます</string>
+    <string name="clipping_not_sent">ノートに追加できませんでした</string>
+    <string name="clipping_sent">「%1$s」に追加しました</string>
+    <string name="open">開く</string>
+    <string name="back_to_notebook">ノートに戻る</string>
+    <string name="stay_here">ここから読み続ける</string>
+    <string name="book_missing">この本はこの端末にありません</string>
     <plurals name="selected">
         <item quantity="other">%d 件を選択中</item>
     </plurals>

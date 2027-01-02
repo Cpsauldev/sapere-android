@@ -944,11 +944,12 @@ pub unsafe extern "system" fn Java_com_cpsauldev_sapere_core_NativeCore_insertPa
     _: JClass,
     handle: jlong,
     page: jint,
+    is_same_edit: jboolean,
 ) {
     throwing(&mut env, (), |_| {
         // SAFETY: guaranteed by the caller
         let mut editor = unsafe { editor(handle) };
-        editor.insert_page(usize::try_from(page)?);
+        editor.insert_page(usize::try_from(page)?, is_same_edit != 0);
         Ok(())
     });
 }

@@ -2,6 +2,7 @@ package com.cpsauldev.sapere.editor
 
 import android.content.Context
 import android.graphics.Rect
+import android.graphics.RectF
 import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -42,8 +43,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -57,7 +60,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -65,9 +70,12 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toAndroidRect
+import androidx.compose.ui.graphics.toAndroidRectF
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -94,6 +102,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cpsauldev.sapere.Eink
@@ -105,18 +114,31 @@ import com.cpsauldev.sapere.NoteStore
 import com.cpsauldev.sapere.PenGesture
 import com.cpsauldev.sapere.R
 import com.cpsauldev.sapere.Settings
+import com.cpsauldev.sapere.ai.AssistantSheet
 import com.cpsauldev.sapere.ai.MarginNoteSheet
+import com.cpsauldev.sapere.books.BookStore
+import com.cpsauldev.sapere.books.ClipSheet
+import com.cpsauldev.sapere.books.CropFrame
+import com.cpsauldev.sapere.books.Cutting
+import com.cpsauldev.sapere.books.ReaderActivity
+import com.cpsauldev.sapere.books.copyCutting
+import com.cpsauldev.sapere.books.find
+import com.cpsauldev.sapere.books.tellSent
+import com.cpsauldev.sapere.core.BookLink
 import com.cpsauldev.sapere.core.MarginNote
 import com.cpsauldev.sapere.core.Note
+import com.cpsauldev.sapere.core.PenMark
 import com.cpsauldev.sapere.core.openPicture
 import com.cpsauldev.sapere.invertsPages
 import com.cpsauldev.sapere.isTall
 import com.cpsauldev.sapere.isWide
 import com.cpsauldev.sapere.library.CoverSheet
+import com.cpsauldev.sapere.ai.HandwritingSheet
 import com.cpsauldev.sapere.noteFonts
 import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val TEXT_DELAY = 200L
 
@@ -150,6 +172,12 @@ fun EditorScreen(
     onPage: (page: Int, count: Int) -> Unit = { _, _ -> },
     /** The note is the pages of a book, which is a PDF. */
     isBook: Boolean = false,
+    /** Where a link of a note goes: a part of a page. */
+    shownArea: Pair<Int, RectF>? = null,
+    /** What goes with a part of the book that is put in a note. */
+    linkTo: (suspend (page: Int, area: RectF) -> BookLink)? = null,
+    /** The person starts or stops choosing what to cut out of a book. */
+    onCropping: (Boolean) -> Unit = {},
     /** The note is the whiteboard, which is as big as the screen. */
     isBoard: Boolean = false,
     onClose: () -> Unit,
@@ -171,6 +199,14 @@ fun EditorScreen(
     /** Whether the screen and the pages leave space for two together. */
     var fitsPairs by remember { mutableStateOf(false) }
 
+    var shownPages by remember { mutableStateOf(0..0) }
+    /** The page that is being converted to text. */
+    var pageToConvert by remember { mutableStateOf<Int?>(null) }
+    pageToConvert?.let { page ->
+        val fonts = noteFonts()
+        HandwritingSheet({ editor.convertPage(page, fonts, it) }) { pageToConvert = null }
+    }
+
     var showsAudio by rememberSaveable { mutableStateOf(false) }
     var isNaming by rememberSaveable { mutableStateOf(false) }
     var isChoosingCover by rememberSaveable { mutableStateOf(false) }
@@ -178,6 +214,7 @@ fun EditorScreen(
     val file = editor.file
 
     LaunchedEffect(file) { onMove(file) }
+    LaunchedEffect(editor.cropping != null) { onCropping(editor.cropping != null) }
     LaunchedEffect(editor.note != null, pageToShow) {
         val note = editor.note
         if (note == null || pageToShow == null) return@LaunchedEffect
@@ -212,9 +249,20 @@ fun EditorScreen(
             Problem.PlayAudio -> R.string.audio_not_played
             Problem.Microphone -> R.string.microphone_denied
             Problem.RecordingStopped -> R.string.recording_stopped
+            Problem.BookMissing -> R.string.book_missing
         }
         messages.showSnackbar(resources.getString(message))
         editor.problem = null
+    }
+    LaunchedEffect(editor.conversion, editor.changes) {
+        val conversion = editor.conversion ?: return@LaunchedEffect
+        // After another change, this would undo that one
+        if (conversion == editor.changes) {
+            val message = resources.getString(R.string.handwriting_converted)
+            val result = messages.showSnackbar(message, resources.getString(R.string.undo), duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) editor.pageToShow = editor.undo()
+        }
+        editor.conversion = null
     }
     if (isFullScreen) HideSystemBars()
     if (isNaming) {
@@ -267,6 +315,11 @@ fun EditorScreen(
                         if (!note.isReadOnly) {
                             InsertMenu(editor, context) { showsAudio = true }
                         }
+                        if (!note.isReadOnly && !isBook) {
+                            // When there are two, the first one that isn't converted yet
+                            val page = remember(editor.changes, shownPages) { shownPages.firstOrNull(editor::hasStrokes) }
+                            ActionButton(R.drawable.ic_abc, R.string.convert_page_to_text, page != null) { pageToConvert = page }
+                        }
                         val onPaper = { sheet = Sheet.Paper }.takeUnless { note.isReadOnly }
                         val isWide = isWide()
                         if (isWide && onPaper != null) ActionButton(R.drawable.ic_grid_on, R.string.paper, onClick = onPaper)
@@ -296,9 +349,12 @@ fun EditorScreen(
                 OpenNote(
                     editor, note, settings, cleanings, constraints.maxHeight, isFullScreen,
                     onPages = { sheet = Sheet.Pages },
+                    shownArea,
                     onFitsPairs = { fitsPairs = it },
+                    onShownPages = { shownPages = it },
                     onAudio = { showsAudio = true },
                 ) { isFullScreen = it }
+                if (linkTo != null) Cropping(editor, fixedTitle ?: file.nameWithoutExtension, messages, linkTo)
                 if (showsAudio) AudioSheet(editor, note.isReadOnly, settings.isEink) { showsAudio = false }
                 when (sheet) {
                     Sheet.Pages, Sheet.Contents -> PagesSheet(
@@ -460,7 +516,9 @@ private fun OpenNote(
     isFullScreen: Boolean,
     /** Shows every page. */
     onPages: () -> Unit,
+    shownArea: Pair<Int, RectF>?,
     onFitsPairs: (Boolean) -> Unit,
+    onShownPages: (IntRange) -> Unit,
     /** Shows the recordings. */
     onAudio: () -> Unit,
     onFullScreen: (Boolean) -> Unit,
@@ -484,6 +542,8 @@ private fun OpenNote(
 
     val fitsPairs = layout?.fitsPairs == true
     LaunchedEffect(fitsPairs) { onFitsPairs(fitsPairs) }
+    val shownPages = layout?.shownPages
+    LaunchedEffect(shownPages) { shownPages?.let(onShownPages) }
     LaunchedEffect(cleanings) { if (cleanings > 0) layout?.pages?.clean() }
     LaunchedEffect(editor.pageToShow, layout) {
         val page = editor.pageToShow ?: return@LaunchedEffect
@@ -513,6 +573,12 @@ private fun OpenNote(
         }
     }
     val showsTools = !isFullScreen || settings.showsToolbarInFullScreen
+    /** Books open to read them, whatever the notes do. */
+    var showsBookTools by rememberSaveable { mutableStateOf(false) }
+    val areToolsShown = if (editor.isBook) showsBookTools else settings.showsTools
+    fun showTools(areShown: Boolean) {
+        if (editor.isBook) showsBookTools = areShown else settings.showsTools = areShown
+    }
     /** Whether the tools were brought back in full screen, where there is only an arrow for them. */
     var isBroughtBack by rememberSaveable(isFullScreen) { mutableStateOf(false) }
     var isChoosingPen by rememberSaveable { mutableStateOf(false) }
@@ -520,7 +586,7 @@ private fun OpenNote(
     // The keyboard and the format of the text already take a lot of space
     LaunchedEffect(editor.tool) {
         if (editor.tool == Tool.Text && !note.isReadOnly) {
-            settings.showsTools = false
+            showTools(false)
             isBroughtBack = false
         }
     }
@@ -560,7 +626,11 @@ private fun OpenNote(
                                 isChoosingPen = false
                                 editor.leaveText()
                             }
-                            if (editor.isBook) onHold = editor::selectText
+                            if (editor.isBook) onHold = editor::hold
+                            onPen = { page, line, mark ->
+                                if (mark == PenMark.Around) editor.cropAround(page, line) else editor.markAlong(page, line)
+                            }
+                            onOpenLink = { link -> openLink(context, editor, link) }
                             onShortcut = { keyCode, event ->
                                 editor.useShortcut(context, keyCode, event) { layout?.showChange(it) }
                             }
@@ -590,9 +660,11 @@ private fun OpenNote(
                     it.pages.edgeColor = edge
                     it.pages.onAccentColor = onAccent
                     it.pages.selection = editor.selection
+                    it.pages.shownArea = shownArea
+                    val isReading = editor.isBook && !areToolsShown && !isBroughtBack
                     it.pages.options = NoteViewOptions(
                         // A book is mostly read, so the finger only writes with the tools at hand
-                        settings.writesWithFinger && (!editor.isBook || settings.showsTools || isBroughtBack),
+                        settings.writesWithFinger && !isReading,
                         settings.swipeTurnsPages,
                         settings.tapTurnsPages,
                         // It isn't in the menu then
@@ -603,13 +675,14 @@ private fun OpenNote(
                         settings.isEink,
                         // Without the bars a page would grow, and then not fit with them. A board can shrink again.
                         settings.fillsScreen && (editor.isBoard || !isFullScreen),
-                        settings.isEink && settings.hasFastInk,
-                        settings.isEink && settings.usesInkingMode && Eink.hasInkingMode,
+                        settings.isEink && settings.hasFastInk && !isReading,
+                        settings.isEink && settings.usesInkingMode && Eink.hasInkingMode && !isReading,
                         settings.erasesByCircling,
                         settings.pagesUntilClean,
                         settings.doubleTapHidesBars,
                         settings.showsPairs,
                         settings.fillsScreen,
+                        isReading,
                     )
                     // The banner is apart from the page, and there is nothing to type then
                     it.pages.fullHeight = if (note.isReadOnly) 0 else fullHeight
@@ -648,7 +721,7 @@ private fun OpenNote(
             val hasFinger = isTall() && settings.showsFingerButton
             val selection = editor.selection.takeUnless { note.isReadOnly }
             // Its options take the place of the tools
-            val isOpen = (if (showsTools) settings.showsTools else isBroughtBack) && selection == null
+            val isOpen = (if (showsTools) areToolsShown else isBroughtBack) && selection == null
             val place = rememberToolsPlace(editor, settings, note, area, isOpen, hasFinger)
             val isAtLeft = place.isAtLeft
             val isAside = place.aside < TOOLS_BUTTON_SIZE
@@ -669,7 +742,8 @@ private fun OpenNote(
                 val y = if (x in 0..mostX) tools.top else tools.top + with(density) { BUTTON_HEIGHT.roundToPx() }
                 IntOffset(x.coerceIn(0, mostX), y.coerceIn(0, (space.height - size.height).coerceAtLeast(0)))
             }
-            CompactButtons {
+            // Only the page is under the frame
+            if (editor.cropping == null) CompactButtons {
                 // The options of a selection go in the same place
                 if (showsPageBar && selection == null) {
                     PageBar(editor, note, layout, place, onPages, Modifier.align(AbsoluteAlignment.BottomLeft)) { coversPages("page bar") }
@@ -683,7 +757,7 @@ private fun OpenNote(
                     ToolsButton(
                         editor, settings, note, place, isOpen, Modifier.align(AbsoluteAlignment.TopLeft).coversPages("tools button"),
                         onClick = {
-                            if (showsTools) settings.showsTools = !isOpen else isBroughtBack = !isOpen
+                            if (showsTools) showTools(!isOpen) else isBroughtBack = !isOpen
                             editor.unselect()
                         },
                         onMoved = { layout?.pages?.clean() },
@@ -706,6 +780,25 @@ private fun OpenNote(
                     val end = if (isAside || place.above < place.below) Alignment.BottomCenter else Alignment.TopCenter
                     SelectionBar(editor, selection, settings, Modifier.align(end).besideTools().coversPages("selection"))
                 }
+            }
+            val pages = layout?.pages
+            val crop = editor.cropping
+            if (crop != null && pages != null) {
+                val page = note.page(crop.page)
+                val limits = pages.toScreen(crop.page, RectF(0f, 0f, page.width, page.height)).toComposeRect()
+                fun choose(use: CropUse): (ComposeRect) -> Unit = {
+                    editor.cropping = null
+                    editor.cropped = use to PageCrop(crop.page, pages.toPage(crop.page, it.toAndroidRectF()))
+                }
+                CropFrame(
+                    remember(crop, area) { pages.toScreen(crop.page, crop.area).toComposeRect() },
+                    limits.intersect(ComposeRect(0f, 0f, area.width.toFloat(), area.height.toFloat())),
+                    settings.isEink,
+                    onClose = { editor.cropping = null },
+                    onAsk = choose(CropUse.Ask),
+                    onCopy = choose(CropUse.Copy),
+                    onSend = choose(CropUse.Send),
+                )
             }
         }
     }
@@ -800,6 +893,47 @@ fun ActionButton(
 ) {
     val width = LocalButtonWidth.current
     IconButton(onClick, if (width != null) Modifier.size(width, 40.dp) else Modifier, enabled = isEnabled) { Icon(painterResource(icon), stringResource(label)) }
+}
+
+/** What the person does with what they have cut out of a book. */
+@Composable
+private fun Cropping(
+    editor: EditorViewModel, title: String, messages: SnackbarHostState, linkTo: suspend (page: Int, area: RectF) -> BookLink,
+) {
+    val context = LocalContext.current
+    val fonts = noteFonts()
+    val scope = rememberCoroutineScope()
+    val (use, crop) = editor.cropped ?: return
+    val close = { editor.cropped = null }
+    if (use == CropUse.Ask) {
+        AssistantSheet(
+            takePicture = { editor.pictureOf(crop.page, crop.area, fonts) },
+            onAnswer = { task, answer -> editor.addMarginNote(crop.page, MarginNote(task, answer, crop.area)) },
+            onClose = close,
+        )
+        return
+    }
+    val cutting by produceState<Cutting?>(null, crop) { value = editor.cut(crop, fonts, linkTo(crop.page, crop.area)) }
+    val cut = cutting ?: return
+    if (use == CropUse.Copy) {
+        LaunchedEffect(cut) {
+            copyCutting(context, cut, fonts)
+            close()
+        }
+        return
+    }
+    ClipSheet(cut, title, close) { note ->
+        close()
+        scope.launch { messages.tellSent(context, note) }
+    }
+}
+
+/** Opens the book of a link where it was cut out. */
+private fun openLink(context: Context, editor: EditorViewModel, link: BookLink) {
+    editor.viewModelScope.launch {
+        val book = BookStore.of(context).find(link)
+        if (book == null) editor.problem = Problem.BookMissing else ReaderActivity.visit(context, book, link)
+    }
 }
 
 /** Returns whether the gesture has a use here. */

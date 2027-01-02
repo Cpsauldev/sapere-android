@@ -353,13 +353,14 @@
     <string name="eink_detected">此裝置使用電子紙螢幕。主題為淺色灰度，沒有動畫。</string>
     <string name="eink_not_detected">在電子紙螢幕上，主題為淺色灰度，沒有動畫</string>
     <string name="convert_to_text">轉換為文字</string>
+    <string name="convert_page_to_text">將頁面轉換為文字</string>
+    <string name="handwriting_converted">手寫內容已變為文字</string>
     <string name="handwriting_to_text">手寫轉文字</string>
     <string name="preparing">正在準備…</string>
-    <string name="handwriting_details">你圈出內容的圖片會傳送給 OpenAI 以轉換為文字，並計入你的 ChatGPT 方案。文字可能有誤。</string>
-    <string name="handwriting_details_gemini">你圈出內容的圖片會透過你的 Gemini API 金鑰傳送給 Google 以轉換為文字。文字可能有誤。</string>
+    <string name="handwriting_details">你手寫內容的圖片會傳送給 OpenAI 以轉換為文字，並取代頁面上的手寫內容。這會計入你的 ChatGPT 方案。文字可能有誤。</string>
+    <string name="handwriting_details_gemini">你手寫內容的圖片會透過你的 Gemini API 金鑰傳送給 Google 以轉換為文字，並取代頁面上的手寫內容。文字可能有誤。</string>
     <string name="reading_handwriting">正在識別手寫內容…</string>
-    <string name="no_text_found">所選內容中沒有文字</string>
-    <string name="converted_text">文字</string>
+    <string name="no_text_found">找不到文字</string>
     <string name="ask_ai">詢問 AI</string>
     <string name="reading_assistant">閱讀助手</string>
     <string name="reading_assistant_details">使用 ChatGPT 或 Gemini 解釋、翻譯或總結你圈出的內容</string>
@@ -495,6 +496,18 @@
     <string name="change_language">變更語言</string>
     <string name="listen_from_here">從這裡開始聽</string>
     <string name="voice_failed">無法朗讀此書。請再試一次。</string>
+    <string name="crop">裁切</string>
+    <string name="to_notebook">加到筆記</string>
+    <string name="send_clipping">傳送到筆記</string>
+    <string name="last_used_note">你上次使用的筆記</string>
+    <string name="link_to_page">連結到頁面</string>
+    <string name="link_to_page_details">在圖片下方，可返回書中</string>
+    <string name="clipping_not_sent">無法加到筆記</string>
+    <string name="clipping_sent">已加到「%1$s」</string>
+    <string name="open">開啟</string>
+    <string name="back_to_notebook">返回筆記</string>
+    <string name="stay_here">在這裡繼續閱讀</string>
+    <string name="book_missing">這本書不在此裝置上</string>
     <plurals name="selected">
         <item quantity="other">已選取 %d 項</item>
     </plurals>

@@ -37,6 +37,11 @@ class PageText(val text: String, private val boxes: List<RectF?>) {
     /** The word that is there, or null. */
     fun wordAt(x: Float, y: Float): IntRange? {
         val index = nearest(x, y) ?: return null
+        return wordAround(index)
+    }
+
+    /** The word that a letter is in, or null if it isn't a letter. */
+    fun wordAround(index: Int): IntRange? {
         if (!text[index].isPartOfWord) return null
         var first = index
         var last = index

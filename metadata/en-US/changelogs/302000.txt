@@ -1,3 +1,0 @@
-• The welcome offers to keep a copy of your notebooks and books with Drime or Nextcloud. It's optional, and encrypted with your password.
-• The first screen links the legal notice and the privacy policy.
-• The automatic backup doesn't name one cloud anymore: you choose where it goes. Your scheduled backup goes on as it was.

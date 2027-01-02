@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
 import android.text.Layout
@@ -35,6 +36,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import org.readium.r2.navigator.Decoration
@@ -62,6 +64,12 @@ private const val SHOWS_VOICE = """Array.from(document.querySelectorAll('[data-g
 /** How long the navigator can take to show the place where the person was. */
 private const val SETTLE_TIME = 1500L
 
+/** In the pixels of CSS. A line of the pen that is less high than this is over only one line of text. */
+private const val PEN_LINE = 18f
+
+/** In how many places to look for text, in each direction. */
+private const val SAMPLES = 9
+
 /** Reading until here is finishing it, because the last pages are often about the publisher. */
 private const val FINISHED = 0.995f
 
@@ -73,11 +81,77 @@ private const val PICTURE_MARGIN = 24
 /** What is selected in the book, and where it is on the screen. */
 class BookSelection(val place: Locator, val text: String, val area: RectF?)
 
+/** A page of an EPUB that is being cut. */
+class Cropping(
+    /** What is on the screen, because the page itself can change under the frame. */
+    val page: Bitmap,
+    val start: RectF,
+    /** What the person was selecting or has circled, if there is text. */
+    val selected: BookSelection?,
+)
+
+/** Where a link of a note goes. */
+class Visit(val place: String, val area: RectF?)
+
+/**
+ * Selects the words that are at some points of the page, and the ones between them. Languages without spaces
+ * aren't completed to whole words, which would be whole sentences. Returns whether there are any.
+ */
+private const val SELECT_AT = """(function(points, reach) {
+    const found = [];
+    for (const [x, y] of points) {
+        const caret = document.caretRangeFromPoint(x, y);
+        if (!caret || caret.startContainer.nodeType !== Node.TEXT_NODE) continue;
+        const text = caret.startContainer;
+        const letter = document.createRange();
+        const start = Math.max(Math.min(caret.startOffset, text.length - 1), 0);
+        letter.setStart(text, start);
+        letter.setEnd(text, Math.min(start + 1, text.length));
+        const box = letter.getBoundingClientRect();
+        const space = box.height * reach;
+        if (y < box.top - space || y > box.bottom + space || reach === 0 && (x < box.left - box.height || x > box.right + box.height)) continue;
+        found.push(caret);
+    }
+    if (found.length === 0) return false;
+    found.sort((one, other) => one.compareBoundaryPoints(Range.START_TO_START, other));
+    const first = found[0], last = found[found.length - 1];
+    const isLetter = (text, index) => {
+        const letter = text.data[index];
+        return letter !== undefined && /[\p{L}\p{N}\p{M}]/u.test(letter) && !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u.test(letter);
+    };
+    let start = first.startOffset, end = last.startOffset;
+    while (isLetter(first.startContainer, start - 1)) start--;
+    while (isLetter(last.startContainer, end)) end++;
+    // The caret can be at the space before the word
+    while (/\s/.test(first.startContainer.data[start] ?? '')) start++;
+    const range = document.createRange();
+    range.setStart(first.startContainer, start);
+    range.setEnd(last.startContainer, end);
+    if (range.toString().trim() === '') return false;
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return true;
+})"""
+
+/** The sides of the picture that is at a point of the page, or null. */
+private const val PICTURE_AT = """(function(x, y) {
+    const picture = document.elementFromPoint(x, y)?.closest('img, svg, math, picture, figure, table, canvas');
+    if (!picture) return null;
+    const box = picture.getBoundingClientRect();
+    return [box.left, box.top, box.right, box.bottom];
+})"""
+
 /** An entry of the table of contents. */
 class Chapter(val link: Link, val depth: Int)
 
 @OptIn(ExperimentalReadiumApi::class)
-class ReaderViewModel(private val application: Application, private val id: String) : ViewModel() {
+class ReaderViewModel(
+    private val application: Application,
+    private val id: String,
+    /** Where to open it, if it's from a link of a note. */
+    visit: Visit? = null,
+) : ViewModel() {
     val store = BookStore.of(application)
     val settings = Settings.of(application)
     val book get() = store[id]
@@ -134,6 +208,28 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     private var wasFinished = true
     private var turned = 0
 
+    /** The person is only looking at this place, so where they were reading stays the same. Null if they go on from there. */
+    var visit by mutableStateOf(visit)
+        private set
+
+    /** The frame to cut something out is on the screen. */
+    var cropping by mutableStateOf<Cropping?>(null)
+
+    /** Nothing can be over the page for a moment, because it's about to be cut. */
+    var isCapturing by mutableStateOf(false)
+
+    /** A picture to ask the reading assistant about, and its text if it has any. */
+    var askedPicture by mutableStateOf<Pair<ByteArray, BookSelection?>?>(null)
+
+    /** What was cut out of a page, until the person chooses where it goes. */
+    var cutting by mutableStateOf<Cutting?>(null)
+
+    /** Something that was just highlighted and where it is, to choose another color. */
+    var recoloring by mutableStateOf<Pair<String, RectF?>?>(null)
+
+    /** The selection is for the app, so the person doesn't see what to do with it. */
+    private var isLooking = false
+
     /** What the person asks the reading assistant about. */
     var askedAbout by mutableStateOf<BookSelection?>(null)
 
@@ -177,7 +273,9 @@ class ReaderViewModel(private val application: Application, private val id: Stri
                 val opened = withContext(Dispatchers.Default) {
                     Publications.of(application).open(store.file(book)).also { positions = it.positions() }
                 }
-                place = readLocator(book.place)
+                val visited = visit?.place?.let(::readLocator)
+                place = visited ?: readLocator(book.place)
+                if (visited?.text?.highlight != null) shownResult = visited
                 publication = opened
             } catch (error: IOException) {
                 Log.w("Reader", "Couldn't open the book", error)
@@ -201,7 +299,7 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     // Pages
 
     /** Nothing is over the pages. */
-    val canTurn get() = navigator != null && openDrawing == null && openAnnotation == null && wordToLookUp == null && askedAbout == null
+    val canTurn get() = navigator != null && !isCapturing && cropping == null && cutting == null && askedPicture == null && openDrawing == null && openAnnotation == null && wordToLookUp == null && askedAbout == null
 
     fun turn(isForward: Boolean) {
         val isEink = settings.isEink
@@ -214,6 +312,7 @@ class ReaderViewModel(private val application: Application, private val id: Stri
 
     fun pageTurned() {
         clearSelection()
+        recoloring = null
         shownResult = null
         if (!settings.isEink || settings.pagesUntilClean <= 0) return
         turned++
@@ -235,7 +334,7 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     private fun arrived(there: String) {
         store.arrivals -= id
         // The voice is what they're following
-        if (!isSpoken) show(there)
+        if (!isSpoken && visit == null) show(there)
     }
 
     private fun show(saved: String) {
@@ -252,7 +351,7 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     }
 
     /** The place after this one where the person got to on another device. */
-    val further get() = store.further[id].takeIf { !isSpoken }
+    val further get() = store.further[id].takeIf { !isSpoken && visit == null }
 
     fun forgetFurther() {
         store.further -= id
@@ -302,6 +401,7 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     val progress get() = if (isLastPage) 1f else place?.let(::progressOf) ?: 0f
 
     fun savePlace() {
+        if (visit != null) return
         val place = place ?: return
         val progress = this.progress
         store.update(id, hasMoved = place != settled) {
@@ -313,9 +413,24 @@ class ReaderViewModel(private val application: Application, private val id: Stri
     }
 
     /** The page of a PDF. */
-    fun showedPage(page: Int, count: Int) = store.update(id) {
-        val progress = if (count > 1) page / (count - 1f) else 0f
-        it.copy(place = "$page", progress = progress, isFinished = it.isFinished || count > 1 && progress >= FINISHED)
+    fun showedPage(page: Int, count: Int) {
+        shownPage = page to count
+        if (visit != null) return
+        store.update(id) {
+            val progress = if (count > 1) page / (count - 1f) else 0f
+            it.copy(place = "$page", progress = progress, isFinished = it.isFinished || count > 1 && progress >= FINISHED)
+        }
+    }
+
+    private var shownPage: Pair<Int, Int>? = null
+
+    /** The person reads on from the place of a link. */
+    fun stayHere() {
+        visit = null
+        shownResult = null
+        settled = null
+        shownPage?.let { (page, count) -> showedPage(page, count) }
+        savePlace()
     }
 
     fun go(to: Locator) {
@@ -438,8 +553,10 @@ class ReaderViewModel(private val application: Application, private val id: Stri
 
     /** The person is selecting something. */
     fun selectionChanged() {
+        if (isLooking) return
         viewModelScope.launch {
             val selected = navigator?.currentSelection() ?: return@launch
+            if (isLooking) return@launch
             val text = selected.locator.text.highlight?.trim()
             selection = if (text.isNullOrEmpty()) null else BookSelection(selected.locator, text, selected.rect)
         }
@@ -447,6 +564,77 @@ class ReaderViewModel(private val application: Application, private val id: Stri
 
     fun selectionEnded() {
         selection = null
+    }
+
+    /** The text at some [points] of the page, which have their x and y in the pixels of its CSS. */
+    private suspend fun textAt(points: List<Pair<Float, Float>>, reach: Float): BookSelection? {
+        val navigator = navigator ?: return null
+        isLooking = true
+        try {
+            val places = points.joinToString(",", "[", "]") { (x, y) -> "[$x,$y]" }
+            if (navigator.evaluateJavascript("$SELECT_AT($places, $reach)") != "true") return null
+            val selected = navigator.currentSelection() ?: return null
+            val text = selected.locator.text.highlight?.trim()
+            return if (text.isNullOrEmpty()) null else BookSelection(selected.locator, text, selected.rect)
+        } finally {
+            navigator.clearSelection()
+            isLooking = false
+        }
+    }
+
+    /** Highlights the words that the pen has gone over. [points] are in the pixels of CSS. */
+    fun markAlong(points: FloatArray) {
+        val y = points.filterIndexed { index, _ -> index % 2 == 1 }
+        // The hand doesn't draw straight lines
+        val isStraight = y.max() - y.min() < PEN_LINE
+        fun end(index: Int) = points[index] to if (isStraight) y.average().toFloat() else points[index + 1]
+        viewModelScope.launch {
+            textAt(listOf(end(0), end(points.size - 2)), reach = 0.6f)?.let { annotate(selected = it) }
+        }
+    }
+
+    /** The text in a part of the page, which is in the pixels of CSS. */
+    suspend fun textInside(area: RectF): BookSelection? = textAt(
+        List(SAMPLES * SAMPLES) {
+            area.left + area.width() * (it % SAMPLES + 0.5f) / SAMPLES to area.top + area.height() * (it / SAMPLES + 0.5f) / SAMPLES
+        },
+        reach = 0f,
+    )
+
+    /** The picture at a point of the page, which is in the pixels of CSS. Null if there isn't any. */
+    suspend fun pictureAt(x: Float, y: Float): RectF? {
+        val sides = navigator?.evaluateJavascript("$PICTURE_AT($x, $y)") ?: return null
+        return try {
+            JSONArray(sides).let { RectF(it.getDouble(0).toFloat(), it.getDouble(1).toFloat(), it.getDouble(2).toFloat(), it.getDouble(3).toFloat()) }
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
+    /** Cuts a part out of the page that is on the screen, in its pixels. */
+    suspend fun cut(cropping: Cropping, area: Rect): Cutting? {
+        val book = book ?: return null
+        val place = cropping.selected?.place ?: place ?: return null
+        if (!area.intersect(0, 0, cropping.page.width, cropping.page.height)) return null
+        val picture = withContext(Dispatchers.Default) {
+            Bitmap.createBitmap(cropping.page, area.left, area.top, area.width(), area.height()).toPng()
+        }
+        val link = store.linkTo(application, book, place.toJSON().toString(), progressOf(place))
+        return Cutting(picture, area.width().toFloat() / cropping.page.width, link)
+    }
+
+    /** Highlights what is selected, and then offers the other colors. */
+    fun highlight() {
+        val area = selection?.area
+        val annotation = annotate() ?: return
+        if (!settings.prefersGray) recoloring = annotation.id to area
+    }
+
+    fun recolor(color: Int) {
+        val (annotation, _) = recoloring ?: return
+        settings.bookHighlight = color
+        change(annotation) { it.copy(color = color) }
+        recoloring = null
     }
 
     fun clearSelection() {
@@ -568,9 +756,9 @@ class ReaderViewModel(private val application: Application, private val id: Stri
         ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
 
-    class Factory(private val application: Application, private val id: String) : ViewModelProvider.Factory {
+    class Factory(private val application: Application, private val id: String, private val visit: Visit?) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = ReaderViewModel(application, id) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = ReaderViewModel(application, id, visit) as T
     }
 }
 

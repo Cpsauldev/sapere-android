@@ -85,7 +85,8 @@ fun AssistantSheet(
     onAnswer: (ReadingTask, String) -> Unit,
     onClose: () -> Unit,
     @StringRes question: Int = R.string.assistant_choose,
-    @StringRes saved: Int = R.string.assistant_saved,
+    /** Null if the answer isn't kept. */
+    @StringRes saved: Int? = R.string.assistant_saved,
 ) {
     val assistant = ReadingAssistant.of(LocalContext.current)
     val resources = LocalResources.current
@@ -145,7 +146,7 @@ fun AssistantSheet(
             problem == null -> Text(stringResource(R.string.assistant_thinking))
         }
         problem?.let { Problem(it) }
-        if (isDone) Text(stringResource(saved), style = MaterialTheme.typography.bodySmall)
+        if (isDone && saved != null) Text(stringResource(saved), style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Text(usedService(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
             UsageButton()

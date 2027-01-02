@@ -19,7 +19,7 @@ enum class ThemeChoice { System, Light, Dark }
 /** What only makes sense on one device, or what the person has to decide on each one. */
 private val NOT_COPIED = setOf(
     "deviceId", "screen", "grayColors", "vaultEnvelope", "chatGptInstallation", "syncsInBackground", "sendsCrashes", "hasDecidedCrashes",
-    "hasSeenWelcome", "hasSeenAi", "useDays", "lastUseDay", "tipAsks", "tipAskDay", "hasOpenedTips",
+    "hasSeenWelcome", "hasSeenAi", "sendsHandwritingToOpenAi", "sendsHandwritingToGoogle", "useDays", "lastUseDay", "tipAsks", "tipAskDay", "hasOpenedTips",
 )
 
 /** What the person has chosen. The screens update when it changes. */
@@ -146,6 +146,15 @@ class Settings internal constructor(private val saved: SharedPreferences) {
     /** Uses the person's key of Gemini instead of their ChatGPT plan. */
     var usesGemini by setting(false)
 
+    /** Whether the person knows that their handwriting is sent there to convert it to text. */
+    private var sendsHandwritingToOpenAi by setting(false)
+    private var sendsHandwritingToGoogle by setting(false)
+
+    /** For the service in use. */
+    var sendsHandwriting
+        get() = if (usesGemini) sendsHandwritingToGoogle else sendsHandwritingToOpenAi
+        set(value) = if (usesGemini) sendsHandwritingToGoogle = value else sendsHandwritingToOpenAi = value
+
     /** Empty for the one that Google recommends. */
     var geminiModel by setting("")
 
@@ -167,6 +176,9 @@ class Settings internal constructor(private val saved: SharedPreferences) {
 
     /** The one that was used last to highlight text in a book. */
     var bookHighlight by setting(0)
+
+    /** The parts of books that are sent to a note have a link to go back to their page. */
+    var linksClippings by setting(true)
 
     /** The voices that read the books aloud, one for each language, and how fast they are. */
     var bookVoices by setting("")

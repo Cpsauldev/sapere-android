@@ -104,6 +104,7 @@ class PagePainter(
         val bounds = RectF(0f, 0f, page.width, page.height)
         val invert = inverts(page)
         for (image in page.images) assets.paint(canvas, image, bounds, isBackground = false, toPixels, invert)
+        for (image in page.images) paintLink(canvas, image, invert)
 
         val (highlights, others) = page.strokes.partition { it.pen == Pen.Highlighter }
         paintHighlights(canvas, highlights, invert)

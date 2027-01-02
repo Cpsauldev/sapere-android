@@ -5,10 +5,13 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.cpsauldev.sapere.core.DOT_JOURNAL
 import com.cpsauldev.sapere.core.Background
+import com.cpsauldev.sapere.core.Clipping
 import com.cpsauldev.sapere.core.Cover
 import com.cpsauldev.sapere.core.Note
 import com.cpsauldev.sapere.core.NoteAssets
+import com.cpsauldev.sapere.core.NoteFonts
 import com.cpsauldev.sapere.core.PreparedPage
+import com.cpsauldev.sapere.core.addClipping
 import com.cpsauldev.sapere.core.measureAudio
 import com.cpsauldev.sapere.core.measurePdf
 import com.cpsauldev.sapere.vault.Envelope
@@ -23,10 +26,14 @@ import java.text.Collator
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 const val NOTE_EXTENSION = "sbn2"
 
@@ -49,6 +56,17 @@ enum class NoteOrder { NameUp, NameDown, Newest, Oldest }
 class FolderContents(val folders: List<File>, val notes: List<File>) {
     val isEmpty get() = folders.isEmpty() && notes.isEmpty()
 }
+
+/** How long the editor can take to add something to the note that it has open. */
+private const val EDITOR_TIME = 10_000L
+
+/** Something for the editor that has this note open. [page] is where it ends up, or null if it can't be added. */
+class SentClipping(
+    val file: File,
+    val clipping: Clipping,
+    val fonts: NoteFonts,
+    val page: CompletableDeferred<Int?> = CompletableDeferred(),
+)
 
 /** A deleted note. [file] is where it's now, and [path] where it was in the notes. */
 class Trashed(val file: File, val path: String, val deletedAt: Long)
@@ -228,6 +246,41 @@ class NoteStore(val root: File, private val trash: File, val vault: Vault) {
         note.cover = if (photo == null) cover else cover?.copy(photo = addAsset(file, note, photo))
         saveNote(file, note.write(note.initialPage))
         deleteUnusedAssets(file, note.usedAssets())
+    }
+
+    // Parts of books
+
+    /** What is sent to the notes that are open. */
+    val sent = MutableSharedFlow<SentClipping>()
+
+    /** Adds a part of a book where the person was in a note, and returns its page. Throws an IOException if it can't. */
+    suspend fun send(file: File, clipping: Clipping, fonts: NoteFonts): Int {
+        if (!isOpen(file)) return change { add(file, clipping, fonts) }
+        val toEditor = SentClipping(file, clipping, fonts)
+        return withTimeoutOrNull(EDITOR_TIME) {
+            // The note may still be opening
+            sent.subscriptionCount.first { it > 0 }
+            sent.emit(toEditor)
+            toEditor.page.await()
+        } ?: throw IOException("The editor couldn't add it")
+    }
+
+    private fun add(file: File, clipping: Clipping, fonts: NoteFonts): Int = open(file).use { note ->
+        if (note.isReadOnly) throw IOException("A newer app saved the note")
+        saveInlineAssets(file, note)
+        val asset = addAsset(file, note, clipping.picture)
+        val (page, _) = note.addClipping(note.initialPage, asset, clipping, fonts) ?: throw IOException("Not a picture")
+        // So that it's there when the note opens
+        saveNote(file, note.write(page))
+        page
+    }
+
+    /** Whether something can be added now, which needs the password if it's protected. */
+    fun canAdd(file: File) = envelopeOf(file)?.let { vault.keyFor(it) != null } ?: true
+
+    /** The note of this app at [path], or null if it isn't one. */
+    fun noteAt(path: String): File? = File(path).canonicalFile.let { place ->
+        list().find { it.canonicalFile == place }
     }
 
     // Trash

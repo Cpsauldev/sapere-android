@@ -9,5 +9,5 @@ import com.cpsauldev.sapere.library.Group
 fun AiUses() = Group {
     note(R.drawable.ic_lasso_select, R.string.ai_use_select)
     note(R.drawable.ic_auto_stories, R.string.ai_use_books)
-    note(R.drawable.ic_star_shine, R.string.ai_use_ask)
+    note(R.drawable.ic_ask_ai, R.string.ai_use_ask)
 }

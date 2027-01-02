@@ -353,13 +353,14 @@
     <string name="eink_detected">อุปกรณ์นี้มีหน้าจอหมึกอิเล็กทรอนิกส์ ธีมจะสว่างและเป็นสีเทา ไม่มีภาพเคลื่อนไหว</string>
     <string name="eink_not_detected">บนหมึกอิเล็กทรอนิกส์ ธีมจะสว่างและเป็นสีเทา ไม่มีภาพเคลื่อนไหว</string>
     <string name="convert_to_text">แปลงเป็นข้อความ</string>
+    <string name="convert_page_to_text">แปลงหน้านี้เป็นข้อความ</string>
+    <string name="handwriting_converted">ลายมือเป็นข้อความแล้ว</string>
     <string name="handwriting_to_text">ลายมือเป็นข้อความ</string>
     <string name="preparing">กำลังเตรียม…</string>
-    <string name="handwriting_details">ระบบจะส่งภาพส่วนที่คุณวงไว้ให้ OpenAI เพื่อแปลงเป็นข้อความ โดยนับรวมในแพ็กเกจ ChatGPT ของคุณ ข้อความอาจมีข้อผิดพลาด</string>
-    <string name="handwriting_details_gemini">ระบบจะส่งภาพส่วนที่คุณวงไว้ให้ Google เพื่อแปลงเป็นข้อความ ด้วยคีย์ API ของ Gemini ของคุณ ข้อความอาจมีข้อผิดพลาด</string>
+    <string name="handwriting_details">ระบบจะส่งภาพลายมือของคุณให้ OpenAI เพื่อแปลงเป็นข้อความ ซึ่งจะแทนที่ลายมือบนหน้า โดยนับรวมในแพ็กเกจ ChatGPT ของคุณ ข้อความอาจมีข้อผิดพลาด</string>
+    <string name="handwriting_details_gemini">ระบบจะส่งภาพลายมือของคุณให้ Google ด้วยคีย์ API ของ Gemini ของคุณ เพื่อแปลงเป็นข้อความ ซึ่งจะแทนที่ลายมือบนหน้า ข้อความอาจมีข้อผิดพลาด</string>
     <string name="reading_handwriting">กำลังอ่านลายมือ…</string>
-    <string name="no_text_found">ไม่มีข้อความในส่วนที่เลือก</string>
-    <string name="converted_text">ข้อความ</string>
+    <string name="no_text_found">ไม่พบข้อความ</string>
     <string name="ask_ai">ถาม AI</string>
     <string name="reading_assistant">ผู้ช่วยการอ่าน</string>
     <string name="reading_assistant_details">อธิบาย แปล หรือสรุปสิ่งที่คุณวงไว้ ด้วย ChatGPT หรือ Gemini</string>
@@ -495,6 +496,18 @@
     <string name="change_language">เปลี่ยนภาษา</string>
     <string name="listen_from_here">ฟังจากตรงนี้</string>
     <string name="voice_failed">อ่านออกเสียงหนังสือไม่ได้ ลองอีกครั้ง</string>
+    <string name="crop">ครอบตัด</string>
+    <string name="to_notebook">ไปยังโน้ต</string>
+    <string name="send_clipping">ส่งไปยังโน้ต</string>
+    <string name="last_used_note">โน้ตที่คุณใช้ล่าสุด</string>
+    <string name="link_to_page">ลิงก์ไปยังหน้า</string>
+    <string name="link_to_page_details">อยู่ใต้รูปภาพ เพื่อกลับไปที่หนังสือ</string>
+    <string name="clipping_not_sent">เพิ่มลงในโน้ตไม่ได้</string>
+    <string name="clipping_sent">เพิ่มลงใน “%1$s” แล้ว</string>
+    <string name="open">เปิด</string>
+    <string name="back_to_notebook">กลับไปที่โน้ต</string>
+    <string name="stay_here">อ่านต่อที่นี่</string>
+    <string name="book_missing">หนังสือเล่มนี้ไม่ได้อยู่ในอุปกรณ์นี้</string>
     <plurals name="selected">
         <item quantity="other">เลือกแล้ว %d รายการ</item>
     </plurals>

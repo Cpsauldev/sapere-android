@@ -1,6 +1,7 @@
 package com.cpsauldev.sapere
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -46,6 +47,9 @@ import java.io.IOException
 import kotlinx.coroutines.launch
 
 private const val OPEN_NOTE = "openNote"
+
+/** Other apps can also ask for it, so it only opens notes of this one. */
+private const val SHOW_NOTE = "com.cpsauldev.sapere.SHOW_NOTE"
 private const val OPENED = "opened"
 private const val SECTION = "section"
 
@@ -148,6 +152,14 @@ class MainActivity : ComponentActivity() {
         openNote = note.path
     }
 
+    /** If it's already open, it stays as it is. */
+    private fun show(path: String) {
+        lifecycleScope.launch {
+            val note = store.change { noteAt(path) } ?: return@launch
+            if (openNote?.let(::File)?.canonicalFile != note.canonicalFile) open(note)
+        }
+    }
+
     private fun openWhiteboard() {
         lifecycleScope.launch {
             try {
@@ -172,6 +184,7 @@ class MainActivity : ComponentActivity() {
 
     /** Imports the note or PDF that another app opened or shared with this one. */
     private fun openFrom(intent: Intent) {
+        if (intent.action == SHOW_NOTE) return show(intent.getStringExtra(OPEN_NOTE).orEmpty())
         val uri = when (intent.action) {
             Intent.ACTION_VIEW -> intent.data
             Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
@@ -201,5 +214,12 @@ class MainActivity : ComponentActivity() {
     private fun notImported(uri: Uri) {
         val message = getString(R.string.not_imported, displayName(this, uri))
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    companion object {
+        /** Shows a note, over what there is. */
+        fun openNote(context: Context, note: File) = context.startActivity(
+            Intent(context, MainActivity::class.java).setAction(SHOW_NOTE).putExtra(OPEN_NOTE, note.path),
+        )
     }
 }

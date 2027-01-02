@@ -166,7 +166,7 @@ private fun Step(step: WelcomeStep, settings: Settings) = Box(Modifier.fillMaxSi
                 Details(R.string.change_later)
             }
             WelcomeStep.Ai -> {
-                Picture(R.drawable.ic_star_shine)
+                Picture(R.drawable.ic_ask_ai)
                 Title(R.string.welcome_ai)
                 AiUses()
                 ConnectRows(ReadingAssistant.of(LocalContext.current))

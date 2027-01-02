@@ -75,8 +75,8 @@ that it replaces. It was measured on a computer, not on a tablet.
   your own Gemini API key.
 - Circle something in a notebook, or select it in a book, to have it explained,
   translated, or summarized. It also writes out formulas.
-- Convert handwriting to text.
-- Only what you circle or select is sent, to OpenAI or to Google, and only when you ask.
+- Turn the handwriting of a whole page, or only what you circle, into text.
+- Only what you circle or select, or the writing on the page that you convert, is sent, to OpenAI or to Google, and only when you ask.
 
 ### Notebooks
 

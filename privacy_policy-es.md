@@ -1,6 +1,6 @@
 # Política de privacidad de Sapere
 
-Última modificación: 1 de enero de 2027.
+Última modificación: 2 de enero de 2027.
 
 Esta política explica qué datos trata Sapere, la app para Android de cuadernos y
 libros, y qué ocurre con ellos. Sigue el Reglamento (UE) 2016/679 (RGPD) y la Ley
@@ -170,8 +170,8 @@ incluir en ellas los datos de la app. Depende de tu dispositivo y de tu cuenta.
 Sirve para explicar, traducir o resumir un fragmento, trabajar con fórmulas y pasar
 la escritura a mano a texto. Necesita tu cuenta de ChatGPT o tu propia clave de
 Gemini. Cada vez que la usas, la app envía una imagen de lo que has rodeado o
-seleccionado, y qué quieres hacer con ello. No envía el resto del cuaderno ni del
-libro.
+seleccionado, o de lo escrito en la página si la conviertes entera en texto, y qué
+quieres hacer con ello. No envía el resto del cuaderno ni del libro.
 
 - **ChatGPT**: lo recibe OpenAI. Al iniciar sesión, la app le envía un identificador
   aleatorio de la instalación, y recibe y guarda tu correo y el identificador de tu

@@ -689,12 +689,16 @@ impl Editor {
 
     // Pages
 
-    /// Adds an empty page, as big as the one before it.
-    pub fn insert_page(&mut self, index: usize) {
+    /// Adds an empty page, as big as the one before it. With `is_same_edit`,
+    /// it's undone together with the previous edit.
+    pub fn insert_page(&mut self, index: usize, is_same_edit: bool) {
         let index = index.min(self.page_count());
         let neighbor = self.state.pages.get(index.saturating_sub(1));
         let size = neighbor.map_or(DEFAULT_PAGE_SIZE, |page| page.size);
-        self.edit(|state| state.pages.insert(index, blank_page(size)));
+        let before = self.state.clone();
+        self.state.pages.insert(index, blank_page(size));
+        self.is_erasing = false;
+        self.commit(before, is_same_edit);
     }
 
     /// Makes the paper taller, to at least `ratio` times its width. Documents
@@ -1345,7 +1349,7 @@ mod tests {
         let mut editor = Editor::new(Note::read(&bytes).unwrap().into_owned());
         assert_eq!(editor.headings(), both);
 
-        editor.insert_page(0);
+        editor.insert_page(0, false);
         editor.move_page(2, 0);
         let moved = json!([{"n": "Células", "l": 1, "p": 0}, {"n": "Tema 1", "l": 0, "p": 2}]);
         assert_eq!(editor.headings(), moved);
@@ -1375,7 +1379,7 @@ mod tests {
 
         // It goes with the page, also when it's empty
         editor.clear_page(0);
-        editor.insert_page(0);
+        editor.insert_page(0, false);
         assert!(editor.content(0).get("pattern").is_none());
         assert_eq!(pattern(&editor, 1), "monthly");
 
@@ -1388,7 +1392,7 @@ mod tests {
     #[test]
     fn recordings_go_with_their_page() {
         let mut editor = Editor::new(Note::new());
-        editor.insert_page(0);
+        editor.insert_page(0, false);
         editor.add(0, line(Pen::Pencil, 100.0));
         let recording = json!({"a": 2, "n": "Clase", "d": 61_000, "t": 1_798_000_000_000_i64});
         let on_page = |page: usize| {
@@ -1401,7 +1405,7 @@ mod tests {
         editor.undo(0);
         assert_eq!(editor.recordings(), on_page(0));
         editor.redo(0);
-        editor.insert_page(0);
+        editor.insert_page(0, false);
         editor.duplicate_page(1);
         editor.clear_page(1);
         assert_eq!(editor.recordings(), on_page(1));
@@ -1676,7 +1680,7 @@ mod tests {
         assert_eq!(editor.page_count(), 3);
         editor.move_page(1, 0);
         assert_eq!(editor.items(0).len(), 2);
-        editor.insert_page(1);
+        editor.insert_page(1, false);
         assert!(editor.items(1).is_empty());
         editor.delete_page(0);
         editor.clear_page(1);
@@ -1725,6 +1729,28 @@ mod tests {
         assert_eq!(editor.undo(0), Some(0));
         assert_eq!(editor.content(0)["q"], serde_json::Value::Null);
         assert!(!editor.can_undo());
+    }
+
+    #[test]
+    fn handwriting_that_becomes_text_is_undone_together() {
+        let mut editor = Editor::new(Note::new());
+        editor.add(0, line(Pen::Fountain, 100.0));
+        let pages = editor.page_count();
+        let selection = Selection {
+            strokes: editor.items(0).iter().map(|item| item.id).collect(),
+            images: Vec::new(),
+        };
+        editor.delete(0, &selection);
+        editor.set_text(0, json!([{"insert": "Hi\n"}]), true);
+        editor.insert_page(1, true);
+        editor.set_text(1, json!([{"insert": "there\n"}]), true);
+        assert!(editor.items(0).is_empty());
+        assert_eq!(editor.undo(0), Some(0));
+        assert_eq!(editor.items(0).len(), 1);
+        assert_eq!(editor.content(0)["q"], serde_json::Value::Null);
+        assert_eq!(editor.page_count(), pages);
+        assert_eq!(editor.redo(0), Some(0));
+        assert_eq!(editor.content(1)["q"][0]["insert"], "there\n");
     }
 
     #[test]

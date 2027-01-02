@@ -599,7 +599,9 @@ private fun SelectionOptions(editor: EditorViewModel, selection: PageSelection, 
     val context = LocalContext.current
     var isAsking by remember { mutableStateOf(false) }
     val fonts = noteFonts()
-    ActionButton(R.drawable.ic_star_shine, R.string.ask_ai) { isAsking = true }
+    val passage = editor.passage
+    val askAi = @Composable { ActionButton(R.drawable.ic_ask_ai, R.string.ask_ai) { isAsking = true } }
+    if (passage == null) askAi()
     if (isAsking) {
         AssistantSheet(
             takePicture = { editor.selectedPicture(fonts) },
@@ -607,7 +609,7 @@ private fun SelectionOptions(editor: EditorViewModel, selection: PageSelection, 
             onClose = { isAsking = false },
         )
     }
-    editor.passage?.let { PassageOptions(editor, it, settings) }
+    passage?.let { PassageOptions(editor, it, settings, askAi) }
     if (selection.selection.isEmpty) return
     ActionButton(R.drawable.ic_content_cut, R.string.cut) { editor.copySelection(context, isCut = true) }
     ActionButton(R.drawable.ic_content_copy, R.string.copy) { editor.copySelection(context, isCut = false) }
@@ -616,7 +618,7 @@ private fun SelectionOptions(editor: EditorViewModel, selection: PageSelection, 
     if (selection.selection.strokes.isNotEmpty()) {
         var isConverting by remember { mutableStateOf(false) }
         ActionButton(R.drawable.ic_abc, R.string.convert_to_text) { isConverting = true }
-        if (isConverting) HandwritingSheet({ editor.selectedPicture(fonts) }) { isConverting = false }
+        if (isConverting) HandwritingSheet({ editor.convertSelection(fonts, it) }) { isConverting = false }
         Colors(Tool.ShapePen.colors(settings.prefersGray), null, settings, editor::selectColor)
     }
     editor.changes
@@ -641,16 +643,18 @@ private fun SelectionOptions(editor: EditorViewModel, selection: PageSelection, 
 
 /** For the text of a PDF. */
 @Composable
-private fun PassageOptions(editor: EditorViewModel, passage: Passage, settings: Settings) {
+private fun PassageOptions(editor: EditorViewModel, passage: Passage, settings: Settings, askAi: @Composable () -> Unit) {
     val context = LocalContext.current
     var isLookingUp by remember(passage) { mutableStateOf(false) }
     if (isLookingUp) DefinitionSheet(passage.text, language = null) { isLookingUp = false }
-    ActionButton(R.drawable.ic_dictionary, R.string.dictionary) { isLookingUp = true }
+    // What is used the most is first, like in the other books
+    val canWrite = editor.note?.isReadOnly == false
+    if (canWrite) ActionButton(R.drawable.ic_ink_highlighter, R.string.highlighter) { editor.highlightPassage(settings.color(Tool.Highlighter)) }
     ActionButton(R.drawable.ic_content_copy, R.string.copy) { copy(context, passage.text) }
-    val note = editor.note ?: return
-    if (note.isReadOnly) return
-    ActionButton(R.drawable.ic_format_underlined, R.string.underline) { editor.underlinePassage(settings.color(Tool.BallpointPen)) }
-    ActionButton(R.drawable.ic_ink_highlighter, R.string.highlighter) { editor.highlightPassage(settings.color(Tool.Highlighter)) }
+    if (editor.isBook) ActionButton(R.drawable.ic_crop, R.string.crop, onClick = editor::cropPassage)
+    askAi()
+    if (canWrite) ActionButton(R.drawable.ic_format_underlined, R.string.underline) { editor.underlinePassage(settings.color(Tool.BallpointPen)) }
+    ActionButton(R.drawable.ic_dictionary, R.string.dictionary) { isLookingUp = true }
 }
 
 @Composable

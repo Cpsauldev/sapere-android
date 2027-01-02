@@ -14,6 +14,7 @@ import android.view.ViewGroup.LayoutParams
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +22,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -42,6 +41,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,23 +54,34 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect as PageRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toAndroidRect
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toComposeRect
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
@@ -83,13 +95,17 @@ import com.cpsauldev.sapere.R
 import com.cpsauldev.sapere.Settings
 import com.cpsauldev.sapere.ai.AssistantSheet
 import com.cpsauldev.sapere.core.PagePainter
+import com.cpsauldev.sapere.core.PenMark
+import com.cpsauldev.sapere.core.penMark
 import com.cpsauldev.sapere.editor.ActionButton
 import com.cpsauldev.sapere.editor.EditorScreen
 import com.cpsauldev.sapere.editor.HIGHLIGHTER_COLORS
 import com.cpsauldev.sapere.isDarkTheme
 import com.cpsauldev.sapere.library.Empty
+import com.cpsauldev.sapere.noteFonts
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import org.readium.r2.navigator.DecorableNavigator
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
@@ -108,6 +124,9 @@ private const val FOUND = "found"
 /** The sentence that is read aloud. */
 internal const val SPOKEN = "spoken"
 private const val PAGES = "pages"
+
+/** How many frames it takes the selection and the bars to go away. The page is in a process of its own. */
+private const val FRAMES_TO_CLEAR = 6
 
 /** The part of the width on each side that turns the page. */
 private const val EDGE = 0.25f
@@ -131,18 +150,25 @@ fun ReaderScreen(reader: ReaderViewModel, onClose: () -> Unit) {
         }
         book == null -> {}
         book.type == BookType.Pdf -> Box {
+            val context = LocalContext.current
+            var isCropping by remember { mutableStateOf(false) }
             EditorScreen(
                 reader.store.notes(book),
                 reader.store.pdfNote(book),
                 fixedTitle = book.title,
-                initialPage = remember { book.place.toIntOrNull() ?: 0 },
+                initialPage = remember { (reader.visit?.place ?: book.place).toIntOrNull() ?: 0 },
                 pageToShow = reader.pageToShow,
                 onPageShown = { reader.pageToShow = null },
                 onPage = reader::showedPage,
                 isBook = true,
+                shownArea = reader.visit?.let { visit -> visit.area?.let { (visit.place.toIntOrNull() ?: 0) to it } },
+                linkTo = { page, area -> reader.store.linkTo(context, book, "$page", progress = 0f, page, area) },
+                onCropping = { isCropping = it },
                 onClose = onClose,
             )
-            FurtherBar(reader, Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = TOP_BAR_HEIGHT))
+            val atTop = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = TOP_BAR_HEIGHT)
+            FurtherBar(reader, atTop)
+            if (!isCropping) VisitBar(reader, atTop, onClose)
         }
         publication != null -> OpenBook(reader, book, publication, onClose)
         // Nothing while it opens, because an indicator would only flash
@@ -159,6 +185,27 @@ private fun OpenBook(reader: ReaderViewModel, book: Book, publication: Publicati
     var showsBars by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf<ReaderSheet?>(null) }
     val drawing = reader.openDrawing
+    var frame by remember { mutableStateOf<PageFrame?>(null) }
+    val messages = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val window = LocalActivity.current?.window
+    val density = LocalDensity.current
+
+    /** Shows the frame to cut out a part of the page. */
+    fun crop(area: RectF, selected: BookSelection?) {
+        val page = frame ?: return
+        showsBars = false
+        reader.isCapturing = true
+        reader.clearSelection()
+        scope.launch {
+            // Until the page doesn't have anything over it
+            repeat(FRAMES_TO_CLEAR) { withFrameNanos {} }
+            val picture = window?.let { page.capture(it) }
+            reader.isCapturing = false
+            if (picture != null) reader.cropping = Cropping(picture, area, selected)
+        }
+    }
+
     // The sheet tells it
     LaunchedEffect(reader.speaker.hasFailed) { if (reader.speaker.hasFailed) sheet = ReaderSheet.Voice }
 
@@ -168,13 +215,43 @@ private fun OpenBook(reader: ReaderViewModel, book: Book, publication: Publicati
         // The same size with and without bars, so that the text doesn't move
         Box(Modifier.windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))) {
             val bottom = if (reader.isSpoken) FOOTER_HEIGHT + PLAYER_HEIGHT else FOOTER_HEIGHT
-            Pages(reader, publication, settings, colors, Modifier.fillMaxSize().padding(bottom = bottom)) {
-                showsBars = !showsBars
-            }
+            Pages(
+                reader, publication, settings, colors, Modifier.fillMaxSize().padding(bottom = bottom),
+                onFrame = { frame = it },
+                onCircled = { area ->
+                    scope.launch { crop(area, frame?.toPage(area)?.let { reader.textInside(it) }) }
+                },
+                onHold = { x, y ->
+                    scope.launch {
+                        val page = frame ?: return@launch
+                        val (pageX, pageY) = page.toPage(floatArrayOf(x, y))?.let { it[0] to it[1] } ?: return@launch
+                        val picture = reader.pictureAt(pageX, pageY)?.let(page::fromPage) ?: return@launch
+                        if (reader.selection == null) crop(picture, null)
+                    }
+                },
+            ) { showsBars = !showsBars }
             Footer(reader, colors, Modifier.align(Alignment.BottomCenter))
+            reader.cropping?.let { Cropping(reader, it, Modifier.fillMaxSize().padding(bottom = bottom)) }
             // Its area is in the pages
+            reader.recoloring?.let { (annotation, area) ->
+                val color = book.annotations.find { it.id == annotation }?.color
+                OverPage(settings.isEink, Modifier.fillMaxSize().padding(bottom = bottom).nextTo(area)) {
+                    Row(Modifier.padding(4.dp, 2.dp)) { HighlightColors(settings, color, reader::recolor) }
+                }
+            }
             reader.selection?.let { selected ->
-                SelectionBar(reader, selected, Modifier.fillMaxSize().padding(bottom = bottom)) {
+                val onCrop = {
+                    selected.area?.let { area ->
+                        val line = with(density) {
+                            val missing = maxOf(3.dp.toPx(), (26.dp.toPx() - area.height()) / 2)
+                            val width = frame?.width ?: 0
+                            RectF(width * 0.05f, area.top - missing, width * 0.95f, area.bottom + missing)
+                        }
+                        crop(line, selected)
+                    }
+                    Unit
+                }
+                SelectionBar(reader, selected, Modifier.fillMaxSize().padding(bottom = bottom), onCrop) {
                     if (reader.hasVoice) {
                         reader.listenFrom(selected)
                         showsBars = false
@@ -195,7 +272,12 @@ private fun OpenBook(reader: ReaderViewModel, book: Book, publication: Publicati
             ) { sheet = ReaderSheet.Voice }
         }
         val top = if (showsBars) TOP_BAR_HEIGHT else 0.dp
-        if (drawing == null) FurtherBar(reader, Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = top))
+        if (drawing == null && !reader.isCapturing && reader.cropping == null) {
+            val atTop = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = top)
+            FurtherBar(reader, atTop)
+            VisitBar(reader, atTop, onClose)
+        }
+        SnackbarHost(messages, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = FOOTER_HEIGHT))
     }
     val close = { sheet = null }
     when (sheet) {
@@ -236,11 +318,80 @@ private fun OpenBook(reader: ReaderViewModel, book: Book, publication: Publicati
             saved = R.string.assistant_saved_book,
         )
     }
+    reader.askedPicture?.let { (picture, text) ->
+        AssistantSheet(
+            takePicture = { picture },
+            onAnswer = { _, answer -> if (text != null) reader.annotate(note = answer, selected = text) },
+            onClose = { reader.askedPicture = null },
+            question = R.string.assistant_choose_book,
+            saved = R.string.assistant_saved_book.takeIf { text != null },
+        )
+    }
+    val context = LocalContext.current
+    reader.cutting?.let { cutting ->
+        ClipSheet(cutting, book.title, onClose = { reader.cutting = null }) { note ->
+            reader.cutting = null
+            scope.launch { messages.tellSent(context, note) }
+        }
+    }
     if (drawing != null) {
         reader.drawing(drawing)?.let { file ->
             EditorScreen(reader.store.notes(book), file, fixedTitle = stringResource(R.string.handwritten_note)) {
                 reader.openDrawing = null
             }
+        }
+    }
+}
+
+/** The frame over the page, which stays as it was. */
+@Composable
+private fun Cropping(reader: ReaderViewModel, cropping: Cropping, modifier: Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val fonts = noteFonts()
+    val page = cropping.page
+    val onPage = PageRect(0f, 0f, page.width.toFloat(), page.height.toFloat())
+
+    fun cut(use: suspend (Cutting) -> Unit): (PageRect) -> Unit = { area ->
+        scope.launch {
+            val cutting = reader.cut(cropping, area.roundToIntRect().toAndroidRect())
+            if (cutting != null) use(cutting)
+            reader.cropping = null
+        }
+    }
+    // The page is different after turning the screen
+    Box(modifier.onSizeChanged { if (it != IntSize(page.width, page.height)) reader.cropping = null }) {
+        Image(remember(page) { page.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+        CropFrame(
+            remember(cropping) { cropping.start.toComposeRect() },
+            onPage,
+            reader.settings.isEink,
+            onClose = { reader.cropping = null },
+            onAsk = cut { reader.askedPicture = it.picture to cropping.selected },
+            onCopy = cut { copyCutting(context, it, fonts) },
+            onSend = cut { reader.cutting = it },
+        )
+    }
+}
+
+/** Goes back to the note whose link opened the book here. */
+@Composable
+private fun VisitBar(reader: ReaderViewModel, modifier: Modifier, onBack: () -> Unit) {
+    if (reader.visit == null) return
+    val isEink = reader.settings.isEink
+    Surface(
+        modifier.padding(16.dp, 8.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = if (isEink) 0.dp else 3.dp,
+        border = if (isEink) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
+    ) {
+        Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onBack) {
+                Icon(painterResource(R.drawable.ic_arrow_back), null, Modifier.size(20.dp))
+                Text(stringResource(R.string.back_to_notebook), Modifier.padding(start = 8.dp))
+            }
+            ActionButton(R.drawable.ic_close, R.string.stay_here, onClick = reader::stayHere)
         }
     }
 }
@@ -291,11 +442,20 @@ private fun Pages(
     settings: Settings,
     colors: PageColors,
     modifier: Modifier,
+    onFrame: (PageFrame) -> Unit,
+    /** The pen has gone around a part of the page. */
+    onCircled: (RectF) -> Unit,
+    onHold: (x: Float, y: Float) -> Unit,
     onCenterTap: () -> Unit,
 ) {
     val activity = LocalActivity.current as FragmentActivity
     val container = remember { View.generateViewId() }
     val preferences = settings.bookPreferences(colors)
+
+    // The view keeps the first ones
+    val circled by rememberUpdatedState(onCircled)
+    val held by rememberUpdatedState(onHold)
+    val penColor = MaterialTheme.colorScheme.primary.toArgb()
 
     fun isRightToLeft() = reader.navigator?.overflow?.value?.readingProgression == ReadingProgression.RTL
     AndroidView(
@@ -307,12 +467,25 @@ private fun Pages(
                 )
                 isSelecting = { reader.selection != null }
                 onSwipe = { toLeft -> if (settings.swipeTurnsPages) reader.turn(toLeft != isRightToLeft()) }
+                onPen = { points ->
+                    reader.recoloring = null
+                    if (penMark(points, resources.displayMetrics.density) == PenMark.Around) {
+                        val x = points.filterIndexed { index, _ -> index % 2 == 0 }
+                        val y = points.filterIndexed { index, _ -> index % 2 == 1 }
+                        circled(RectF(x.min(), y.min(), x.max(), y.max()))
+                    } else {
+                        toPage(points)?.let(reader::markAlong)
+                    }
+                }
+                this.onHold = { x, y -> held(x, y) }
+                onFrame(this)
             }
         },
         modifier,
     ) {
         it.holdsPages = settings.isEink || !settings.swipeTurnsPages
         it.isGray = settings.prefersGray
+        it.penColor = penColor
     }
 
     DisposableEffect(publication) {
@@ -344,6 +517,10 @@ private fun Pages(
             override fun onTap(event: TapEvent): Boolean {
                 if (reader.selection != null) {
                     reader.clearSelection()
+                    return true
+                }
+                if (reader.recoloring != null) {
+                    reader.recoloring = null
                     return true
                 }
                 val x = event.point.x / navigator.publicationView.width
@@ -488,44 +665,37 @@ private fun BoxScope.Bars(reader: ReaderViewModel, book: Book, onSheet: (ReaderS
 
 /** What can be done with the text that is selected, next to it. It's never over it. */
 @Composable
-private fun SelectionBar(reader: ReaderViewModel, selected: BookSelection, modifier: Modifier, onListen: () -> Unit) {
+internal fun SelectionBar(reader: ReaderViewModel, selected: BookSelection, modifier: Modifier, onCrop: () -> Unit, onListen: () -> Unit) {
     val context = LocalContext.current
     val settings = reader.settings
-    val isEink = settings.isEink
     var showsMore by remember { mutableStateOf(false) }
-    Surface(
-        modifier.nextTo(selected.area).width(IntrinsicSize.Min),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = if (isEink) 0.dp else 6.dp,
-        border = if (isEink) BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else null,
-    ) {
-        Column(Modifier.padding(horizontal = 4.dp)) {
+    OverPage(settings.isEink, modifier.nextTo(selected.area)) {
+        Column(Modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                HighlightColor(settings, reader.highlightColor, stringResource(R.string.highlighter)) { reader.annotate() }
-                ActionButton(R.drawable.ic_format_underlined, R.string.underline) { reader.annotate(isUnderline = true) }
+                HighlightColor(settings, reader.highlightColor, stringResource(R.string.highlighter), onClick = reader::highlight)
                 ActionButton(R.drawable.ic_edit_note, R.string.note) { reader.openAnnotation = reader.annotate()?.id }
-                ActionButton(R.drawable.ic_dictionary, R.string.dictionary) {
-                    reader.wordToLookUp = selected.text
-                    reader.clearSelection()
-                }
-                // Electronic ink readers are too slow for the voice, and many have no speaker
-                if (!isEink) ActionButton(R.drawable.ic_play_arrow, R.string.listen_from_here, onClick = onListen)
                 ActionButton(R.drawable.ic_content_copy, R.string.copy) {
                     copy(context, selected.text)
+                    reader.clearSelection()
+                }
+                ActionButton(R.drawable.ic_crop, R.string.crop, onClick = onCrop)
+                ActionButton(R.drawable.ic_ask_ai, R.string.ask_ai) {
+                    reader.askedAbout = selected
                     reader.clearSelection()
                 }
                 ActionButton(R.drawable.ic_more_vert, R.string.more) { showsMore = !showsMore }
             }
             // A menu in a window of its own would end the selection
             if (showsMore) {
-                if (!settings.prefersGray) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) { HighlightColors(settings, null) { reader.annotate(it) } }
-                }
-                MoreAction(R.drawable.ic_stylus, R.string.handwritten_note) { reader.annotate()?.let(reader::draw) }
-                MoreAction(R.drawable.ic_star_shine, R.string.ask_ai) {
-                    reader.askedAbout = selected
-                    reader.clearSelection()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ActionButton(R.drawable.ic_format_underlined, R.string.underline) { reader.annotate(isUnderline = true) }
+                    ActionButton(R.drawable.ic_stylus, R.string.handwritten_note) { reader.annotate()?.let(reader::draw) }
+                    ActionButton(R.drawable.ic_dictionary, R.string.dictionary) {
+                        reader.wordToLookUp = selected.text
+                        reader.clearSelection()
+                    }
+                    // Electronic ink readers are too slow for the voice, and many have no speaker
+                    if (!settings.isEink) ActionButton(R.drawable.ic_play_arrow, R.string.listen_from_here, onClick = onListen)
                 }
             }
         }
@@ -533,14 +703,14 @@ private fun SelectionBar(reader: ReaderViewModel, selected: BookSelection, modif
 }
 
 @Composable
-private fun MoreAction(icon: Int, label: Int, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().clip(CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 12.dp),
-    Arrangement.spacedBy(12.dp),
-    Alignment.CenterVertically,
-) {
-    Icon(painterResource(icon), null)
-    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-}
+private fun OverPage(isEink: Boolean, modifier: Modifier, content: @Composable () -> Unit) = Surface(
+    modifier,
+    shape = RoundedCornerShape(24.dp),
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    shadowElevation = if (isEink) 0.dp else 6.dp,
+    border = if (isEink) BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else null,
+    content = content,
+)
 
 /** Above an area, or below it if there isn't room. If there isn't room there either, at the bottom. */
 private fun Modifier.nextTo(area: RectF?) = layout { measurable, constraints ->
